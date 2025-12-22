@@ -119,7 +119,7 @@ namespace CC.Data.Services
 		{
 			get
 			{
-				return new FixedRoles[] { FixedRoles.AgencyUser, FixedRoles.Ser, FixedRoles.AgencyUserAndReviewer, FixedRoles.SerAndReviewer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant };
+				return new FixedRoles[] { FixedRoles.AgencyUser, FixedRoles.Ser, FixedRoles.AgencyUserAndReviewer, FixedRoles.SerAndReviewer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.DafEvaluator, FixedRoles.DafReviewer };
 			}
 		}
 		public override bool CanAccessInternalRemarks

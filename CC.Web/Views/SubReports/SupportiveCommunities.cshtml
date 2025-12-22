@@ -54,7 +54,7 @@
                 { "aTargets": [8], "sName": "MonthsReported", "sClass": "required number" },
                 { "aTargets": [9], "sName": "Amount", "sClass": "required number", "mRender": function (val) { return renderDecimal(val); } },
 				{ "aTargets": [10], "sName": "Reported", "mRender": function (val) { if (val) return 'True'; else return 'False'; } },
-
+                { "aTargets": [11], "sName": "UniqueCircumstances", "sTitle": "Unique Circumstances", "sClass": "" },
             @if (Model.CanBeEdited)
             {
 
@@ -70,7 +70,7 @@
 						"mRender": function (val, type, full) {
 
 							var res = editLink;
-							if (full[0] && '@(User.IsInRole(FixedRoles.Admin.ToString()) || User.IsInRole(FixedRoles.Ser.ToString()) || User.IsInRole(FixedRoles.AgencyUser.ToString()) || User.IsInRole(FixedRoles.SerAndReviewer.ToString()) || User.IsInRole(FixedRoles.AgencyUserAndReviewer.ToString()))' == 'True') res += deleteLink;
+							if (full[0] && '@(User.IsInRole(FixedRoles.Admin.ToString()) || User.IsInRole(FixedRoles.Ser.ToString()) || User.IsInRole(FixedRoles.AgencyUser.ToString()) || User.IsInRole(FixedRoles.SerAndReviewer.ToString()) || User.IsInRole(FixedRoles.AgencyUserAndReviewer.ToString()) || User.IsInRole(FixedRoles.SuperUser.ToString()) )' == 'True') res += deleteLink;
 							else if(!full[0]) res = addLink;
 							return res;
 						}
@@ -441,7 +441,7 @@
             @if (User.IsInRole(FixedRoles.Admin))
             {
                 <!--<th class="edit decimal" data-name="HouseHoldMonthlyCost" data-type="decimal">-->
-                <th  data-name="HouseHoldMonthlyCost" data-type="decimal">
+                <th data-name="HouseHoldMonthlyCost" data-type="decimal">
                     CC Subsidy
                 </th>
             }
@@ -451,7 +451,7 @@
                     CC Subsidy
                 </th>
             }
-            @if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.AgencyUser) || User.IsInRole(FixedRoles.Ser) || User.IsInRole(FixedRoles.AgencyUserAndReviewer) || User.IsInRole(FixedRoles.SerAndReviewer))
+            @if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.AgencyUser) || User.IsInRole(FixedRoles.Ser) || User.IsInRole(FixedRoles.AgencyUserAndReviewer) || User.IsInRole(FixedRoles.SerAndReviewer) || User.IsInRole(FixedRoles.SuperUser))
             {
                 <th class="edit" data-name="MonthReported" data-type="int">
                     Months reported
@@ -468,6 +468,9 @@
             </th>
             <th>
                 Reported
+            </th>
+            <th class="edit" data-name="UniqueCircumstances">
+                Unique Circumstances
             </th>
             @if (Model.CanBeEdited)
             {

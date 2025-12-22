@@ -66,7 +66,7 @@ AS
             ,GovHours
             ,gfhours
 			,gfstartdate --29
-			,gfenddate  --29
+			--,gfenddate  --29
             ,MAFDate
             ,MAF105Date
 			,HAS2Date --by IZ
@@ -85,7 +85,7 @@ AS
                     ghc.Value as GovHours,
                     gfh.Value as gfhours,
 					gfh.StartDate as gfstartdate, --29
-					gfh.EndDate as gfenddate,	--29
+					--gfh.EndDate as gfenddate,	--29
             mafdate, maf105date,
 			has2date, --by IZ
                     (select max(mxsd.StartDate) from (
@@ -155,7 +155,7 @@ AS
             ,GovHours
             ,gfhours
 			,gfstartdate
-			,gfenddate
+			--,gfenddate
             ,MAFDate
             ,MAF105Date
 			,HAS2Date -- by IZ

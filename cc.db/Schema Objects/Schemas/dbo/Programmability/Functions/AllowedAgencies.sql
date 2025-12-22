@@ -14,7 +14,7 @@ BEGIN
 	select @roleId = roleid from users where id = @userId
 
 	--all agencies for admins/gpos
-	if @roleId in (1, 16, 256, 1024)
+	if @roleId in (1, 16, 256, 1024, 6)
 		begin
 		insert into @returntable 
 		select id from Agencies

@@ -478,6 +478,38 @@ namespace CC.Data
             }
         }
         private ICollection<AppBudgetServiceAudit> _appBudgetServiceAudits;
+    
+        public virtual ICollection<ApprovedAppBudgetService> ApprovedAppBudgetServices
+        {
+            get
+            {
+                if (_approvedAppBudgetServices == null)
+                {
+                    var newCollection = new FixupCollection<ApprovedAppBudgetService>();
+                    newCollection.CollectionChanged += FixupApprovedAppBudgetServices;
+                    _approvedAppBudgetServices = newCollection;
+                }
+                return _approvedAppBudgetServices;
+            }
+            set
+            {
+                if (!ReferenceEquals(_approvedAppBudgetServices, value))
+                {
+                    var previousValue = _approvedAppBudgetServices as FixupCollection<ApprovedAppBudgetService>;
+                    if (previousValue != null)
+                    {
+                        previousValue.CollectionChanged -= FixupApprovedAppBudgetServices;
+                    }
+                    _approvedAppBudgetServices = value;
+                    var newValue = value as FixupCollection<ApprovedAppBudgetService>;
+                    if (newValue != null)
+                    {
+                        newValue.CollectionChanged += FixupApprovedAppBudgetServices;
+                    }
+                }
+            }
+        }
+        private ICollection<ApprovedAppBudgetService> _approvedAppBudgetServices;
 
         #endregion
 
@@ -686,6 +718,28 @@ namespace CC.Data
                     if (ReferenceEquals(item.AppBudget, this))
                     {
                         item.AppBudget = null;
+                    }
+                }
+            }
+        }
+    
+        private void FixupApprovedAppBudgetServices(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.NewItems != null)
+            {
+                foreach (ApprovedAppBudgetService item in e.NewItems)
+                {
+                    item.AppBudgets = this;
+                }
+            }
+    
+            if (e.OldItems != null)
+            {
+                foreach (ApprovedAppBudgetService item in e.OldItems)
+                {
+                    if (ReferenceEquals(item.AppBudgets, this))
+                    {
+                        item.AppBudgets = null;
                     }
                 }
             }

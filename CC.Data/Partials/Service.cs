@@ -57,7 +57,9 @@ namespace CC.Data
 			[Display(Name="Client Events Count")]
 			ClientEventsCount = 16,
             [Display(Name = "Client Amount")]
-            ClientAmount = 17
+            ClientAmount = 17,
+            [Display(Name = "EAP")]
+            EAP = 18,
         }
 		public enum ServiceTypes
 		{

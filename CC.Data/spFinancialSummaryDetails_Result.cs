@@ -114,6 +114,18 @@ namespace CC.Data
             get;
             set;
         }
+    
+        public string Remarks
+        {
+            get;
+            set;
+        }
+    
+        public Nullable<decimal> Total
+        {
+            get;
+            set;
+        }
 
         #endregion
 

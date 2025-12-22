@@ -1,54 +1,59 @@
-﻿@model IEnumerable<CC.Data.CfsAmount>
+﻿@using CC.Web.Areas.Admin.Controllers
+@model IEnumerable<CfsAmountsController.CfsAmountIndexRow>
+@*@model IEnumerable<CC.Data.CfsAmount>*@
 @{
     ViewBag.Title = "CFS Amounts";
 }
 
 @section Header
 {
-	@if (Model.Any())
-	{
-		<script type="text/javascript">
-			$(document).ready(function () {
-				$('table.grid').dataTable({
-					"bJQueryUI": true,
-					"sPaginationType": "full_numbers",
-					"aaSorting": [[0, "asc"]], //cap name asc
-					"aoColumnDefs": [
-						{ "aTargets": [-1], "bSortable": false},//the column with links,
+    @if (Model.Any())
+    {
+        <script type="text/javascript">
+            $(document).ready(function () {
+                $('table.grid').dataTable({
+                    "bJQueryUI": true,
+                    "sPaginationType": "full_numbers",
+                    "aaSorting": [[0, "asc"]], //cap name asc
+                    "aoColumnDefs": [
+                        { "aTargets": [-1], "bSortable": false },//the column with links,
 
-					]
-				});
-			});
-		</script>
-	}
+                    ]
+                });
+            });
+        </script>
+    }
 }
 <h2>@ViewBag.Title</h2>
 @Html.Grid(Model).Columns(column =>
 {
 
-    column.For(f => f.Year).Named("Year");
-    column.For(f => f.CurrencyId).Format("{0:F}").Named("CUR");
-    column.For(f => string.Join(", ", f.CountryNames)).Named("Countries");
-    column.For(f => Html.DisplayFor(a => f.Level)).Named("Level");
-    column.For(f => Html.DisplayFor(a => f.Amount)).Named("Amount");
-    column.For(f => Html.ActionLink("Details", "Details", new { id = f.Id }));
+    column.For(f => f.Cfs.Year).Named("Year");
+    column.For(f => f.Cfs.CurrencyId).Format("{0:F}").Named("CUR");
+    //column.For(f => string.Join(", ", f.CountryNames)).Named("Countries");
+    column.For(f => f.CountryName).Named("Country");
+    column.For(f => f.GroupName).Named("SER");
+    //column.For(f => f.GroupName).Named("SER");
+    column.For(f => Html.DisplayFor(a => f.Cfs.Level)).Named("Level");
+    column.For(f => Html.DisplayFor(a => f.Cfs.Amount)).Named("Amount");
+    column.For(f => Html.ActionLink("Details", "Details", new { id = f.Cfs.Id }));
     if (User.IsInRole(CC.Data.FixedRoles.Admin.ToString()))
     {
-        column.For(f => Html.ActionLink("Edit", "Edit", new { id = f.Id }));
-        column.For(f => Html.ActionLink("Copy To Next Year", "Copy", new { id = f.Id }));
-        column.For(f => Html.ActionLink("Delete", "Delete", new { id = f.Id }, new { onclick = "javascript: return confirm('CFS Amount will be deleted');" }));
+        column.For(f => Html.ActionLink("Edit", "Edit", new { id = f.Cfs.Id }));
+        column.For(f => Html.ActionLink("Copy To Next Year", "Copy", new { id = f.Cfs.Id }));
+        column.For(f => Html.ActionLink("Delete", "Delete", new { id = f.Cfs.Id }, new { onclick = "javascript: return confirm('CFS Amount will be deleted');" }));
     }
 })
-@if(User.IsInRole(CC.Data.FixedRoles.Admin.ToString()))
+@if (User.IsInRole(CC.Data.FixedRoles.Admin.ToString()) || User.IsInRole(CC.Data.FixedRoles.SuperUser.ToString()))
 {
-	<p>
-		<a href="@Url.Action("Create")" class="button">Create new CFS Amount</a>
-	</p>
+    <p>
+        <a href="@Url.Action("Create")" class="button">Create new CFS Amount</a>
+    </p>
 }
 <fieldset>
-	<div class="editor-item">
-		<button type="button" id="exportBtn">Export to Excel</button>
-	</div>
+    <div class="editor-item">
+        <button type="button" id="exportBtn">Export to Excel</button>
+    </div>
 </fieldset>
 <script>
 	$('#exportBtn').click(function () {

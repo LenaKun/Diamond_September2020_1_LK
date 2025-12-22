@@ -1,4 +1,4 @@
-﻿// T4 code generation is enabled for model 'D:\Current\Latest_Development\Diamond_Latest\Code\CC.Data\CcDbModel.edmx'. 
+﻿// T4 code generation is enabled for model 'C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\CcDbModel.edmx'. 
 // To enable legacy code generation, change the value of the 'Code Generation Strategy' designer
 // property to 'Legacy ObjectContext'. This property is available in the Properties Window when the model
 // is open in the designer.

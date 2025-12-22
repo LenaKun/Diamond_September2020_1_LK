@@ -2,7 +2,9 @@
 	[ClientId] [int] NOT NULL,
 	[StartDate] [date] NOT NULL,
 	[WeeklyHours] [dbo].[shortDec] NOT NULL,
- CONSTRAINT [PK_UnmetNeeds] PRIMARY KEY CLUSTERED 
+ [UpdatedAt] DATETIME NULL, 
+    [UpdatedBy] INT NULL, 
+    CONSTRAINT [PK_UnmetNeeds] PRIMARY KEY CLUSTERED 
 (
 	[ClientId] ASC,
 	[StartDate] ASC
@@ -30,3 +32,10 @@ GO
 
 ALTER TABLE [dbo].[UnmetNeeds] CHECK CONSTRAINT [CK_UnmetNeeds_WeeklyHours]
 GO
+
+
+
+		
+
+		
+		

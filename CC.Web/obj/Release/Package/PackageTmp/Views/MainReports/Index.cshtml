@@ -317,7 +317,7 @@
 		});
 		function initDataTable() {
 			var sorting = [[2, "desc"], [0, "asc"], [1, "asc"]];
-			if ('@(User.IsInRole(FixedRoles.RegionAssistant) || User.IsInRole(FixedRoles.RegionOfficer) || User.IsInRole(FixedRoles.GlobalOfficer))' == "True") {
+			if ('@(User.IsInRole(FixedRoles.RegionAssistant) || User.IsInRole(FixedRoles.RegionOfficer) || User.IsInRole(FixedRoles.GlobalOfficer) || User.IsInRole(FixedRoles.SuperUser))' == "True") {
 				sorting = [[5, "asc"]];
 			}
 			var oDataTable = tableElement.dataTable({
@@ -367,7 +367,7 @@
 		};
 	});
 </script>
-@if (Model.Permissions.CanCreateMainReport)
+@if (Model.Permissions.CanCreateMainReport )
 {
 	<fieldset>
 		<a href="@Url.Action("SelectApp")" class="button">Create New Financial Report </a>

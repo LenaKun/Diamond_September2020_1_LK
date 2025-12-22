@@ -28,7 +28,8 @@ namespace CC.Web.Controllers
 	{
 		private readonly log4net.ILog _logger = log4net.LogManager.GetLogger(typeof(ClientsController));
 		protected ccEntities db = new ccEntities();
-
+      
+        
 		public CcRepository _repo = null;
 		public CcRepository Repo
 		{
@@ -200,6 +201,7 @@ namespace CC.Web.Controllers
 	{
 		public override void ExecuteResult(ControllerContext context)
 		{
+
 			if (context == null)
 			{
 				throw new ArgumentNullException("context");
@@ -226,6 +228,7 @@ namespace CC.Web.Controllers
 			}
 			if (Data != null)
 			{
+				
 				var str = Newtonsoft.Json.JsonConvert.SerializeObject(Data, new Newtonsoft.Json.Converters.IsoDateTimeConverter());
 
 				response.Output.Write(str);

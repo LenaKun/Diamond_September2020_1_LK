@@ -5,6 +5,7 @@ using System.Web;
 using System.Web.Mvc;
 using CC.Web.Models;
 using CC.Data;
+using DocumentFormat.OpenXml.Drawing.Charts;
 
 namespace CC.Web.Controllers
 {
@@ -21,7 +22,8 @@ namespace CC.Web.Controllers
 		, FixedRoles.SerAndReviewer
 		, FixedRoles.AgencyUserAndReviewer
 		, FixedRoles.DafEvaluator
-		, FixedRoles.DafReviewer)]
+		, FixedRoles.DafReviewer
+        ,FixedRoles.SuperUser)]
 	public class FinancialSummaryController : PrivateCcControllerBase
 	{
 		public FinancialSummaryController()
@@ -43,7 +45,10 @@ namespace CC.Web.Controllers
 			try
 			{
 				var result = model.GetJqResult(db, Permissions);
-				return this.MyJsonResult(result);
+                //param.iTotalRecords = db.Clients.Where(this.Permissions.ClientsFilter).Count();
+                //param.iTotalDisplayRecords = data.Count();
+                //param.aaData = data.Skip(param.iDisplayStart).Take(param.iDisplayLength).AsEnumerable();
+                return this.MyJsonResult(result);
 			}
 			catch
 			{

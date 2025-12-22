@@ -71,7 +71,7 @@ namespace CC.Web.Helpers
 						Order = order,
 						UploadDate = DateTime.Now,
 						IsLandingPage = isLandingPage,
-						FileEnding = fileName.Substring(fileName.LastIndexOf('.'), fileName.Length - fileName.LastIndexOf('.'))
+						FileEnding = fileName.Substring(fileName.LastIndexOf('.')  , fileName.Length - fileName.LastIndexOf('.') )
 					};
 					db.Files.AddObject(newfile);
 					try

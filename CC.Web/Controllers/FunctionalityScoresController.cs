@@ -28,23 +28,49 @@ namespace CC.Web.Controllers
 			return View(model);
 		}
 
-		/// <summary>
-		/// 
-		/// </summary>
-		/// <param name="Id"></param>
-		/// <returns></returns>
-		public JsonResult IndexDataTable(Models.FunctionalityScoresIndexModel model)
+       // public string CurrentHomeCareApprovalStatus { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="Id"></param>
+        /// <returns></returns>
+        public JsonResult IndexDataTable(Models.FunctionalityScoresIndexModel model)
 		{
 
 
 			var data = Repo.FunctionalityScores.Select
 				.Include(f => f.User)
 				.Include(f => f.FunctionalityLevel.RelatedFunctionalityLevel)
-				.Where(f => f.ClientId == model.Id);
+               //.Include(f => f.FunctionalityScores.Select(d => d.FunctionalityLevel))
+                .Where(f => f.ClientId == model.Id);
+
+
 
 			var client = Repo.Clients.Select.Single(f => f.Id == model.Id);
 
-			bool sortDesc = HttpContext.Request["sSortDir_0"] == "desc";
+			client.CurrentHomeCareApprovalStatus = (from a in db.ClientHcStatuses
+													where a.ClientId == client.Id
+													where a.StartDate <= DateTime.Now
+													orderby a.StartDate descending
+													//where a.HcStatus != null
+													// select a.HcStatus.Name).FirstOrDefault().ToString();
+													select a.HcStatus.Name).FirstOrDefault();//.ToString();
+
+            var YearStartDate = (from a in db.FunctionalityScores
+                                          where a.ClientId == client.Id
+                                          where a.StartDate <= DateTime.Now
+                                          orderby a.StartDate descending
+                                          select a.StartDate.Year).FirstOrDefault();
+
+          //  var CurrentHomeCareApprovalStatus = client.CurrentHomeCareApprovalStatus.ToString();
+            string CurrentHomeCareApprovalStatus = Convert.ToString(client.CurrentHomeCareApprovalStatus);
+            var YearStartDate1 = YearStartDate == 0 ? 0 : YearStartDate;
+          //  if (data != null)
+            //{ YearStartDate = data. 0 : client.FunctionalityScores.OrderByDescending(s => s.StartDate).FirstOrDefault().StartDate.Year; }
+            
+        
+
+        bool sortDesc = HttpContext.Request["sSortDir_0"] == "desc";
 			switch (HttpContext.Request["iSortCol_0"])
 			{
 				case "0":
@@ -76,10 +102,9 @@ namespace CC.Web.Controllers
 
 			var skipped = data.Skip(model.iDisplayStart).Take(model.iDisplayLength);
 
+           
 
-
-
-			return this.MyJsonResult(new
+            return this.MyJsonResult(new
 			{
 				sEcho = Request["sEcho"],
 				iTotalRecords = data.Count(),
@@ -91,8 +116,8 @@ namespace CC.Web.Controllers
 						Score = f.DiagnosticScore.ToString(),
 						StartDate = f.StartDate.ToShortDateString(),
 						LevelName = f.FunctionalityLevel.Name,
-						HcHours = f.FunctionalityLevel.HcHoursLimit,
-						MaxHcHours = MathEx.Max(f.FunctionalityLevel.HcHoursLimit, client.ExceptionalHours),
+						HcHours = f.FunctionalityLevelId == 34 && CurrentHomeCareApprovalStatus == "1" && YearStartDate1 >= 2022 ? 168 : f.FunctionalityLevelId == 34 && CurrentHomeCareApprovalStatus == "3" && YearStartDate1 >= 2022 && YearStartDate1 < 2024 ? 25 : f.FunctionalityLevelId == 33 && CurrentHomeCareApprovalStatus == "3" && YearStartDate1 >= 2022 && YearStartDate1 < 2024 ? 25 : f.FunctionalityLevelId == 33 && CurrentHomeCareApprovalStatus == "1" && YearStartDate1 >= 2022 ? 105 : f.FunctionalityLevelId == 32 && CurrentHomeCareApprovalStatus == "3" && YearStartDate1 >= 2022 && YearStartDate1 < 2024 ? 25 : f.FunctionalityLevelId == 32 && CurrentHomeCareApprovalStatus == "3" && YearStartDate1 == 2024 ? 40 : f.FunctionalityLevelId == 33 && CurrentHomeCareApprovalStatus == "3" && YearStartDate1 == 2024 ? 40 : f.FunctionalityLevelId == 34 && CurrentHomeCareApprovalStatus == "3" && YearStartDate1 == 2024 ? 40 : f.FunctionalityLevelId == 27  && CurrentHomeCareApprovalStatus == "4" && YearStartDate1 == 2024 ? 25 : f.FunctionalityLevelId == 34 && CurrentHomeCareApprovalStatus == "4" && YearStartDate1 == 2024 ? 25 : f.FunctionalityLevelId == 33 && CurrentHomeCareApprovalStatus == "4" && YearStartDate1 == 2024 ? 25 : f.FunctionalityLevelId == 32 && CurrentHomeCareApprovalStatus == "4" && YearStartDate1 == 2024 ? 25 : f.FunctionalityLevel.HcHoursLimit, //168, //168f.FunctionalityLevel.HcHoursLimit, //client.CurrentFunctionalityLevel.HcHoursLimit,//client1.CurrentFunctionalityLevel.HcHoursLimit, //client1.CurrentFunctionalityLevel.HcHoursLimit, //f.FunctionalityLevel.HcHoursLimit,
+                        MaxHcHours = MathEx.Max(f.FunctionalityLevel.HcHoursLimit, client.ExceptionalHours),
 						DiagnosticScore = f.DiagnosticScore,
 						UpdatedAt = f.UpdatedAt.ToShortDateString(),
 						UpdatedBy = f.User == null ? "" : f.User.UserName,
@@ -103,7 +128,7 @@ namespace CC.Web.Controllers
 		}
 
 
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer, FixedRoles.SuperUser)]
 		public ActionResult Create(int Id)
 		{
 			if (!this.Permissions.CanUpdateExistingClient) throw new InvalidOperationException();
@@ -114,7 +139,7 @@ namespace CC.Web.Controllers
 
 
 		[HttpPost]
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer, FixedRoles.SuperUser)]
 		public ActionResult Create(FunctionalityScore score)
 		{
 
@@ -145,18 +170,35 @@ namespace CC.Web.Controllers
             {
                 ModelState.AddModelError(string.Empty, "Start Date cannot be earlier than client's join date.");
             }
-
-			var existing = db.FunctionalityScores.Any(f => f.StartDate == score.StartDate && f.ClientId == score.ClientId);
+			
+            var existing = db.FunctionalityScores.Any(f => f.StartDate == score.StartDate && f.ClientId == score.ClientId);
 			if (existing)
 			{
 				ModelState.AddModelError(string.Empty,
 					"Duplicate functionality scores are not allowed"
 				);
 			}
+			
+          //  var EligibilityStartDate = db.HomeCareEntitledPeriods.SingleOrDefault(f => f.ClientId == score.ClientId);
+            var date = DateTime.Parse("20-Jul-2024").Date;
+
+            var CareReceivedId = client.CareReceivedId == null ? 0 : client.CareReceivedId;
+			//Lena62502
+			//if (EligibilityStartDate != null)
+			//{
+			//	if (CareReceivedId == 0 && EligibilityStartDate.StartDate >= date) //existing clients
+			//	{
+			//		ModelState.AddModelError(string.Empty, "Please fill in 'Care Received Via' field before creation.");
+			//	}
+			//}
+   //         var checknewclient = db.FunctionalityScores.Any(f => f.ClientId == score.ClientId);
+   //         if (CareReceivedId == 0 && !checknewclient) //new clients
+   //         {
+   //             ModelState.AddModelError(string.Empty, "Please fill in 'Care Received Via' field before creation.");
+   //         }
 
 
-
-			var lastReport = ccEntitiesExtensions.LastSubmittedHcRepDate(score.ClientId);
+            var lastReport = ccEntitiesExtensions.LastSubmittedHcRepDate(score.ClientId);
 			if (this.Permissions.User.RoleId != (int)FixedRoles.Admin && score.StartDate < lastReport)
 			{
 				ModelState.AddModelError(string.Empty, "Start date cannot be within an already submitted Financial Report period.");
@@ -202,7 +244,7 @@ namespace CC.Web.Controllers
 		}
 
 		[HttpPost]
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer, FixedRoles.SuperUser)]
 		public ActionResult Delete(int Id)
 		{
 
@@ -224,7 +266,7 @@ namespace CC.Web.Controllers
 		}
 
 		[HttpGet]
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer, FixedRoles.SuperUser)]
 		public ActionResult Upload()
 		{
 			var csvColumnNames = CsvHelper.CsvHelperExtenstions.ColumnHeaderNames<FunctionalityScoresCsvMap>();
@@ -232,7 +274,7 @@ namespace CC.Web.Controllers
 		}
 
 		[HttpPost]
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer, FixedRoles.SuperUser)]
 		public ActionResult Upload(HttpPostedFileWrapper file)
 		{
 			if(file == null)
@@ -260,7 +302,8 @@ namespace CC.Web.Controllers
 
 			using (var db = new ccEntities())
 			{
-				db.Imports.AddObject(new Import()
+                db.CommandTimeout = 1000;
+                db.Imports.AddObject(new Import()
 				{
 					Id = ImportId,
 					StartedAt = updatedAt,
@@ -310,52 +353,56 @@ namespace CC.Web.Controllers
 			return this.RedirectToAction(f => f.Preview(ImportId));
 		}
 
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer, FixedRoles.SuperUser)]
 		public ActionResult Preview(Guid id)
 		{
 			CheckImportIdPermissions(id);
-			using (var db = new ccEntities())
-			{
-				var valid = PreviewDataQuery(db, id).Where(f => f.Errors != "").Count() > 0;
+            using (var db = new ccEntities())
+                db.CommandTimeout = 1000;
+            {
+                var valid = PreviewDataQuery(db, id).Where(f => f.Errors != "").Count() > 0;
 
-				if (valid)
-				{
-					ModelState.AddModelError(string.Empty, "One or more rows contain errors.");
-				}
-				return View(id);
-			}
+                if (valid)
+                {
+                    ModelState.AddModelError(string.Empty, "One or more rows contain errors.");
+                }
+                return View(id);
+            }
 		}
 
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer, FixedRoles.SuperUser)]
 		public JsonResult PreviewData(Guid id, CC.Web.Models.jQueryDataTableParamModel jq)
 		{
 			CheckImportIdPermissions(id);
-			using (var db = new ccEntities())
-			{
-				var q = PreviewDataQuery(db, id);
-				var filtered = q;
-				var sorted = filtered.OrderByDescending(f => f.Errors.Count());
-				sorted = filtered.OrderByField(Request["mDataProp_" + jq.iSortCol_0], jq.sSortDir_0 == "asc");
-				if (Request["iSortCol_2"] != null)
-					sorted = sorted.ThenByField(Request["mDataProp_" + Request["iSortCol_2"]], Request["sSortDir_2"] == "asc");
-				if (Request["iSortCol_2"] != null)
-					sorted = sorted.ThenByField(Request["mDataProp_" + Request["iSortCol_2"]], Request["sSortDir_2"] == "asc");
+            using (var db = new ccEntities())
+                db.CommandTimeout = 1000;
+            {
+                var q = PreviewDataQuery(db, id);
+                var filtered = q;
+                var sorted = filtered.OrderByDescending(f => f.Errors.Count());
+                sorted = filtered.OrderByField(Request["mDataProp_" + jq.iSortCol_0], jq.sSortDir_0 == "asc");
+                if (Request["iSortCol_2"] != null)
+                    sorted = sorted.ThenByField(Request["mDataProp_" + Request["iSortCol_2"]], Request["sSortDir_2"] == "asc");
+                if (Request["iSortCol_2"] != null)
+                    sorted = sorted.ThenByField(Request["mDataProp_" + Request["iSortCol_2"]], Request["sSortDir_2"] == "asc");
 
-				var result = new jQueryDataTableResult()
-				{
-					sEcho = jq.sEcho,
-					iTotalDisplayRecords = filtered.Count(),
-					iTotalRecords = q.Count(),
-					aaData = sorted.Skip(jq.iDisplayStart).Take(jq.iDisplayLength).ToList()
+                var result = new jQueryDataTableResult()
+                {
+                    sEcho = jq.sEcho,
+                    iTotalDisplayRecords = filtered.Count(),
+                    iTotalRecords = q.Count(),
+                    aaData = sorted.Skip(jq.iDisplayStart).Take(jq.iDisplayLength).ToList()
 
-				};
-				return this.MyJsonResult(result, JsonRequestBehavior.AllowGet);
-			}
+                };
+                return this.MyJsonResult(result, JsonRequestBehavior.AllowGet);
+            }
 		}
 		private IQueryable<fsimportpreviewrow> PreviewDataQuery(ccEntities db, Guid id)
 		{
-			var maxDate = DateTime.Now.Date;
-			return from i in db.ImportFunctionalityScores
+            db.CommandTimeout = 1000;
+            var maxDate = DateTime.Now.Date;
+            var CareRecDateCompare = new DateTime(2024, 7, 20);
+            return from i in db.ImportFunctionalityScores
 				   where i.ImportId == id
 				   join c in db.Clients.Where(this.Permissions.ClientsFilter) on i.ClientId equals c.Id into cG
 				   from c in cG.DefaultIfEmpty()
@@ -369,7 +416,15 @@ namespace CC.Web.Controllers
 										   sr.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.HomecareWeekly
 									 select mr).OrderByDescending(f => f.Start).FirstOrDefault()
 				   let max = lastReport != null ? (DateTime?)lastReport.End : (DateTime?)null
-				   select new fsimportpreviewrow
+                   let EligibilityStartDate = (from hc in db.HomeCareEntitledPeriods
+                                               where hc.ClientId == i.ClientId
+                                               select hc).Min(f => (DateTime?)f.StartDate)
+                   //let CareReceivedId = (from cl in db.Clients
+                   //			 where cl.Id == i.ClientId
+                   //			 select cl).OrderByDescending(f => f.CareReceivedId).FirstOrDefault()
+
+                   let CareReceivedId = cG.Select(f => f.CareReceivedId).FirstOrDefault() == null ? 0 : cG.Select(f => f.CareReceivedId).FirstOrDefault()
+                   select new fsimportpreviewrow
 				   {
 					   RowIndex = i.RowIndex,
 					   ClientId = i.ClientId,
@@ -377,22 +432,23 @@ namespace CC.Web.Controllers
 					   StartDate = i.StartDate,
 					   DiagnosticScore = i.DiagnosticScore,
 					   FunctionalityLevelName = fl.Name,
-					   Errors =
+                       Errors =
 
-								(c == null ? "Invalid CC_ID" : "") +
-								(i.ClientId == null ? "CC_ID is required" : "") +
-								(i.StartDate == null ? "START_DATE is required" : "") +
-								(i.DiagnosticScore == null ? "DIAGNOSTIC_SCORE is required" : "") +
-								(fl == null ? "Matching Functionality Level not found" : "") +
-								(dupsg1.Any(f => f.Id != i.Id && f.StartDate == f.StartDate) ? "There is a duplicate record in the file " : "") +
-								(i.StartDate > maxDate ? "Start date can not be in the future" : "") +
-								(i.StartDate < c.JoinDate ? "Start date must be greater or equal to Join Date" : "") +
-								((this.Permissions.User.RoleId != (int)FixedRoles.Admin && (i.StartDate < max)) ? "Start Date cannot be within an already submitted Financial Report period." : "")
+                                (c == null ? "Invalid CC_ID" : "") +
+                                (i.ClientId == null ? "CC_ID is required" : "") +
+                                (i.StartDate == null ? "START_DATE is required" : "") +
+                                (i.DiagnosticScore == null ? "DIAGNOSTIC_SCORE is required" : "") +
+                                (fl == null ? "Matching Functionality Level not found" : "") +
+                                (dupsg1.Any(f => f.Id != i.Id && f.StartDate == i.StartDate) ? "There is a duplicate record in the file " : "") +
+                                (i.StartDate > maxDate ? "Start date can not be in the future" : "") +
+                                (i.StartDate < c.JoinDate ? "Start date must be greater or equal to Join Date" : "") +
+                                //   (CareReceivedId == 0  ? "'Care Received Via' is required." : "") +
+                                ((this.Permissions.User.RoleId != (int)FixedRoles.Admin && (i.StartDate < max)) ? "Start Date cannot be within an already submitted Financial Report period." : "")
 
-				   };
-		}
+                   };
+        }
 
-		[HttpPost]
+        [HttpPost]
 		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer)]
 		public ActionResult Import(Guid id)
 		{

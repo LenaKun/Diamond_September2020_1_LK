@@ -1,21 +1,21 @@
 ﻿@model CC.Web.Models.DafIndexModel
 @{
-	ViewBag.Title = global::Resources.Resource.DafList;
+    ViewBag.Title = global::Resources.Resource.DafList;
 }
 
 <h2>@ViewBag.Title</h2>
 <div>
-	<div>
-		<form>
-			<fieldset>
-				<legend>@Resources.Resource.Filter</legend>
-				<div>
-					@Html.LabelFor(model => model.Filter.Status)
-					@Html.EditorFor(model => model.Filter.Status)
+    <div>
+        <form>
+            <fieldset>
+                <legend>@Resources.Resource.Filter</legend>
+                <div>
+                    @Html.LabelFor(model => model.Filter.Status)
+                    @Html.EditorFor(model => model.Filter.Status)
 
-					@Html.LabelFor(model => model.Filter.SerId)
-					@Html.EditorFor(model => model.Filter.SerId)
-					<script>
+                    @Html.LabelFor(model => model.Filter.SerId)
+                    @Html.EditorFor(model => model.Filter.SerId)
+                    <script>
 						(function () {
 							var pageSize = 30;
 							var baseUrl = '@Url.Content("~/data/dataservice.svc/AgencyGroups")';
@@ -25,7 +25,7 @@
 							var clientMap = function (a) {
 								return { id: a.Id, text: a.DisplayName }
 							}
-							$('#@Html.FieldIdFor(model=>model.Filter.SerId)').select2({
+							$('#@Html.FieldIdFor(model => model.Filter.SerId)').select2({
 								width: 300,
 								quietMillis: 250,
 								placeholder: "@Resources.Resource.SelectAnOption",
@@ -65,11 +65,11 @@
 								}
 							});
 						})();
-					</script>
+                    </script>
 
-					@Html.LabelFor(model => model.Filter.AgencyId)
-					@Html.EditorFor(model => model.Filter.AgencyId)
-					<script>
+                    @Html.LabelFor(model => model.Filter.AgencyId)
+                    @Html.EditorFor(model => model.Filter.AgencyId)
+                    <script>
 						(function () {
 							var pageSize = 30;
 							var baseUrl = '@Url.Content("~/data/dataservice.svc/Agencies")';
@@ -79,7 +79,7 @@
 							var clientMap = function (a) {
 								return { id: a.Id, text: a.Name }
 							}
-							$('#@Html.FieldIdFor(model=>model.Filter.AgencyId)').select2({
+							$('#@Html.FieldIdFor(model => model.Filter.AgencyId)').select2({
 								width: 300,
 								quietMillis: 1000,
 								placeholder: "@Resources.Resource.SelectAnOption",
@@ -105,7 +105,7 @@
 										result.$top = pageSize + 1;
 										result.$skip = (page - 1) * pageSize;
 										result.$orderby = "Name";
-										var serId = $('#@Html.FieldIdFor(model=>model.Filter.SerId)').select2('val');
+										var serId = $('#@Html.FieldIdFor(model => model.Filter.SerId)').select2('val');
 										if (serId) {
 											result.$filter = 'GroupId eq ' + serId;
 										}
@@ -126,58 +126,61 @@
 								}
 							});
 						})();
-					</script>
+                    </script>
 
-				</div>
-				<div>
-					@Html.LabelFor(model => model.Filter.DafId)
-					@Html.EditorFor(model => model.Filter.DafId)
+                </div>
+                <div>
+                    @Html.LabelFor(model => model.Filter.DafId)
+                    @Html.EditorFor(model => model.Filter.DafId)
 
-					@Html.LabelFor(model => model.Filter.ClientId)
-					@Html.EditorFor(model => model.Filter.ClientId)
+                    @Html.LabelFor(model => model.Filter.ClientId)
+                    @Html.EditorFor(model => model.Filter.ClientId)
 
-					@Html.LabelFor(model => model.Filter.FirstName)
-					@Html.EditorFor(model => model.Filter.FirstName)
-				</div>
-				<div>
-					@Html.LabelFor(model => model.Filter.LastName)
-					@Html.EditorFor(model => model.Filter.LastName)
+                    @Html.LabelFor(model => model.Filter.FirstName)
+                    @Html.EditorFor(model => model.Filter.FirstName)
+                </div>
+                <div>
+                    @Html.LabelFor(model => model.Filter.LastName)
+                    @Html.EditorFor(model => model.Filter.LastName)
 
-					@Html.LabelFor(model => model.Filter.Search)
-					@Html.EditorFor(model => model.Filter.Search)
-				</div>
-				<div>
-					<button type="button" id="apply-filter">@Resources.Resource.Filter</button>
-					<button type="button" id="reset-filter">@Resources.Resource.Reset</button>
-					<script>
-						$('#apply-filter').click(function () {
-							$('#indexTable').DataTable().fnDraw();
-						});
-						$('#reset-filter').click(function () {
-							window.location.reload()
-						});
-					</script>
-				</div>
-			</fieldset>
-		</form>
+                    @Html.LabelFor(model => model.Filter.Search)
+                    @Html.EditorFor(model => model.Filter.Search)
+                </div>
+                <div>
+                    <button type="button" id="apply-filter">@Resources.Resource.Filter</button>
+                    <button type="button" id="reset-filter">@Resources.Resource.Reset</button>
+                    <script>
+                        $('#apply-filter').click(function () {
+                            $('#indexTable').DataTable().fnDraw();
+                        });
+                        $('#reset-filter').click(function () {
+                            window.location.reload()
+                        });
+                    </script>
+                </div>
+            </fieldset>
+        </form>
 
-	</div>
-	<table id="indexTable"></table>
-	<div>
-		@using (Html.BeginForm("Create", "Daf", FormMethod.Get))
-		{
-			@Html.LabelFor(f => f.ClientId)
-			@Html.EditorFor(f => f.ClientId)
-			<button type="submit">@Resources.Resource.Create</button>
-		}
+    </div>
+    <table id="indexTable"></table>
+    @if (!User.IsInRole(FixedRoles.AgencyUser)  && !User.IsInRole(FixedRoles.AgencyUserAndReviewer) && !User.IsInRole(FixedRoles.AuditorReadOnly))
+    {
+        <div>
+            @using (Html.BeginForm("Create", "Daf", FormMethod.Get))
+            {
+            @Html.LabelFor(f => f.ClientId)
+                @Html.EditorFor(f => f.ClientId)
+                <button type="submit">@Resources.Resource.Create</button>
+            }
 
-	</div>
-	@if (User.IsInRole(FixedRoles.Admin))
-	{
-		<div>
-			@Html.ActionLink(Resources.Resource.DeletedDafList, "Index", "DeletedDaf")
-		</div>
-	}
+        </div>
+    }
+    @if (User.IsInRole(FixedRoles.Admin))
+    {
+        <div>
+            @Html.ActionLink(Resources.Resource.DeletedDafList, "Index", "DeletedDaf")
+        </div>
+    }
 </div>
 
 <script>

@@ -14,10 +14,12 @@ namespace CC.Web.Models
 		public int reportingMethodId;
 		public CC.Data.Services.IPermissionsBase permissions;
 		public CC.Data.ccEntities db;
+        public HttpSessionStateBase session;
+      
 
-
-		public IEnumerable<crxTotalCostWithListOfClientNames> TotalCostWithListOfClientNames()
+        public IEnumerable<crxTotalCostWithListOfClientNames> TotalCostWithListOfClientNames()
 		{
+           
 			var subReport = db.SubReports.Include(f => f.MainReport).Where(permissions.SubReportsFilter).Single(f => f.Id == subReportId);
 			DateTime d1 = subReport.MainReport.Start;
 			DateTime d2 = subReport.MainReport.End;
@@ -42,6 +44,7 @@ namespace CC.Web.Models
 						FirstName = c.FirstName,
 						LastName = c.LastName,
 						ApprovalStatus = c.ApprovalStatus.Name,
+                        //IsraelId = c.NationalId,
 						ClientId = c.Id,
 						Reported = cr != null ? "true" : "false",
 						Remarks = cr != null ? cr.Remarks : ""
@@ -49,7 +52,42 @@ namespace CC.Web.Models
 			return q;
 
 		}
-		public IEnumerable<crxClientUnit> ClientUnit()
+        public IEnumerable<crxTotalCostWithListOfClientNames> TotalCostWithListOfClientNames1()
+        {
+
+            var subReport = db.SubReports.Include(f => f.MainReport).Where(permissions.SubReportsFilter).Single(f => f.Id == subReportId);
+            DateTime d1 = subReport.MainReport.Start;
+            DateTime d2 = subReport.MainReport.End;
+            int serType = subReport.AppBudgetService.Service.ServiceType.Id;
+            var q = from c in db.Clients.Where(permissions.ClientsFilter)
+                    join cr in db.ClientReports.Where(permissions.ClientReportsFilter).Where(f => f.SubReportId == subReportId) on c.Id equals cr.ClientId into crj
+                    from cr in crj.DefaultIfEmpty()
+                    where
+                        (cr != null ||
+                            (
+                                c.JoinDate < subReport.MainReport.End &&
+
+                                //if client leave reason is deceased then 90 days should be added to the leave date
+                                //leave date must null or be greater than the report end date
+                                (c.LeaveDate == null || System.Data.Objects.EntityFunctions.AddDays(c.LeaveDate, c.DeceasedDate == null ? 0 : SubReport.DeceasedDaysOverhead) >= subReport.MainReport.Start)//==true
+                                &&
+                                (c.AgencyId == subReport.AppBudgetService.AgencyId && c.ApprovalStatusId != 1024)
+                            )
+                        )
+                    select new crxTotalCostWithListOfClientNames
+                    {
+                        FirstName = c.FirstName,
+                        LastName = c.LastName,
+                        ApprovalStatus = c.ApprovalStatus.Name,
+                        IsraelId = c.NationalId,
+                        ClientId = c.Id,
+                        Reported = cr != null ? "true" : "false",
+                        Remarks = cr != null ? cr.Remarks : ""
+                    };
+            return q;
+
+        }
+        public IEnumerable<crxClientUnit> ClientUnit()
 		{
 			var q = from cr in db.ClientReports.Where(permissions.ClientReportsFilter)
 					where cr.SubReportId == subReportId
@@ -138,6 +176,26 @@ namespace CC.Web.Models
 			return q;
 		}
 
+        public IEnumerable<crxEAP> EAP()
+        {
+            var q = from cr in db.EmergencyReports.Where(permissions.EmergencyReportsFilter)
+                    where cr.SubReportId == subReportId
+                    select new crxEAP
+                    {
+                        FirstName = cr.Client.FirstName,
+                        LastName = cr.Client.LastName,
+                        ApprovalStatus = cr.Client.ApprovalStatus.Name,
+                        ClientId = cr.ClientId,
+                        ReportDate = cr.ReportDate,
+                        Type = cr.EmergencyReportType.Name,
+                        PurposeOfGrant = cr.EmergencyReportPurposeOfGrant.Name,
+                        Amount = cr.Amount,
+                        Discretionary = cr.Discretionary,
+                        TotalAmount = cr.Total,
+                        UniqueCircumstances = cr.UniqueCircumstances
+                    };
+            return q;
+        }
         public IEnumerable<crxSupportiveCommunities> SupportiveCommunities()
         {
 			var subReport = db.SubReports.Include(f => f.MainReport).Where(permissions.SubReportsFilter).Single(f => f.Id == subReportId);
@@ -162,7 +220,8 @@ namespace CC.Web.Models
                         HoursHoldCost = sc != null ? sc.HoursHoldCost : (decimal?)null,
                         TotalPaidByCC = sc != null ? sc.Amount : (decimal?)null,
                         MonthsCount = sc != null ? sc.MonthsCount : (int?)null,
-						Reported = sc != null ? "True" : "False"
+						Reported = sc != null ? "True" : "False",
+                        UniqueCircumstances = sc.UniqueCircumstances
                     };
             return q;
 
@@ -172,25 +231,47 @@ namespace CC.Web.Models
 
         public IEnumerable<crxDayCenters> DayCenters()
         {
-            var q = from cr in db.DaysCentersReports.Where(permissions.DaysCentersReportsFilter)
-                    where cr.SubReportId == subReportId
+ 
+            var q = from c in db.Clients.Where(permissions.ClientsFilter)
+                    //join dcr in db.DaysCentersReports.Where(f => f.SubReportId == subReportId) on c.Id equals dcr.ClientId //into dcg
+                    join dcr in db.DaysCentersReports.Where(f => f.SubReportId == subReportId) on c.Id equals dcr.ClientId //into dcg
+                                                                                                                           //from dcr in dcg.DefaultIfEmpty()
+
                     select new crxDayCenters
                     {
-                        ClientId = cr.ClientId,
-                        NationalId = cr.Client.NationalId,
-                        FirstName = cr.Client.FirstName,
-                        LastName = cr.Client.LastName,
-                        ApprovalStatus = cr.Client.ApprovalStatus.Name,
-                        JoinDate = cr.Client.JoinDate,
-                        SubsideByDcc=cr.SubsidesByDcc,
-                        VisitCost=cr.VisitCost,
-                        VisitCount=cr.VisitsCount,
-                        Amount=cr.Amount
+                        ClientId = dcr.ClientId,
+                        NationalId = dcr.Client.NationalId,
+                        FirstName = dcr.Client.FirstName,
+                        LastName = dcr.Client.LastName,
+                        ApprovalStatus = dcr.Client.ApprovalStatus.Name,
+                        JoinDate = dcr.Client.JoinDate,
+                        SubsideByDcc = dcr.SubsidesByDcc,
+                        //VisitCost = dcr.VisitCost.HasValue ? dcr.VisitCost : c.DCC_VisitCost.HasValue? (decimal?)c.DCC_VisitCost : 0,
+                        VisitCost = dcr.VisitCost.HasValue? dcr.VisitCost : c.DCC_VisitCost.HasValue? c.DCC_VisitCost : 0,
+                        VisitCount = dcr.VisitsCount,
+                        Amount = dcr.Amount,
+						UniqueCircumstances = dcr.UniqueCircumstances
                     };
             return q;
+            //var q = from cr in db.DaysCentersReports.Where(permissions.DaysCentersReportsFilter)
+            //        where cr.SubReportId == subReportId
+            //        select new crxDayCenters
+            //        {
+            //            ClientId = cr.ClientId,
+            //            NationalId = cr.Client.NationalId,
+            //            FirstName = cr.Client.FirstName,
+            //            LastName = cr.Client.LastName,
+            //            ApprovalStatus = cr.Client.ApprovalStatus.Name,
+            //            JoinDate = cr.Client.JoinDate,
+            //            SubsideByDcc=cr.SubsidesByDcc,
+            //            VisitCost=cr.VisitCost,
+            //            VisitCount=cr.VisitsCount,
+            //            Amount=cr.Amount
+            //        };
+            //return q;
         }
 
-		public IEnumerable<crxSoupKitchens> SoupKitchens()
+        public IEnumerable<crxSoupKitchens> SoupKitchens()
 		{
 			var q = from cr in db.SoupKitchensReports.Where(permissions.SoupKitchensReportsFilter)
                    
@@ -210,6 +291,8 @@ namespace CC.Web.Models
 
 		public IEnumerable<crxHomecare> Homecare()
 		{
+           // session.Timeout = 400;
+            db.CommandTimeout = 10000;
 			var q = from cr in db.ClientReports.Where(permissions.ClientReportsFilter)
 					where cr.SubReportId == subReportId
 					from ar in cr.ClientAmountReports
@@ -236,6 +319,7 @@ namespace CC.Web.Models
 
 		public IEnumerable<crxHomecare> HomecareWeekly()
 		{
+            db.CommandTimeout = 1000;
 			var q = from cr in db.ClientReports.Where(permissions.ClientReportsFilter)
 				   where cr.SubReportId == subReportId
 				   from ar in cr.ClientAmountReports
@@ -294,6 +378,7 @@ namespace CC.Web.Models
 					{
 						EventDate = cr.EventDate,
 						JNVCount = cr.JNVCount,
+						CaregiverCount = cr.CaregiverCount,
 						TotalCount = cr.TotalCount,
 						Remarks = cr.Remarks
 					};
@@ -311,7 +396,9 @@ namespace CC.Web.Models
 			public string ApprovalStatus { get; set; }
 			[Display(Name = "CC ID", Order = 3)]
 			public int ClientId { get; set; }
-			[Display(Name = "Unique Circumstances", Order = 11)]
+            [Display(Name = "Israel ID", Order = 12)]
+            public string IsraelId { get; set; }
+            [Display(Name = "Unique Circumstances", Order = 11)]
 			public virtual string Remarks { get; set; }
 		}
 
@@ -320,6 +407,8 @@ namespace CC.Web.Models
 			[Display(Name = "Reported", Order = 4)]
 			public string Reported { get; set; }
 		}
+
+       
 
         public class crxSupportiveCommunities
         {
@@ -349,6 +438,9 @@ namespace CC.Web.Models
 
 			[Display(Name = "Reported", Order = 8)]
 			public string Reported { get; set; }
+
+            [Display(Name = "Unique Circumstances", Order = 9)]
+            public string UniqueCircumstances { get; set; }
         }
 
         public class crxDayCenters
@@ -379,6 +471,9 @@ namespace CC.Web.Models
 
             [Display(Name = "Amount", Order = 9)]
             public decimal? Amount { get; set; }
+
+            [Display(Name = "Unique Circumstances", Order = 10)]
+            public string UniqueCircumstances { get; set; }
 
         }
 
@@ -446,7 +541,25 @@ namespace CC.Web.Models
             public string UniqueCircumstances { get; set; }
 		}
 
-		public class crxHomecareBase : crxClientUnitAmount
+        public class crxEAP : crxBase
+        {
+            [Display(Name = "Report Date", Order = 5)]
+            public DateTime ReportDate { get; set; }
+            [Display(Name = "Type", Order = 5)]
+            public string Type { get; set; }
+            [Display(Name = "Purpose Of Grant", Order = 6)]
+            public string PurposeOfGrant { get; set; }
+            [Display(Name = "Amount", Order = 7)]
+            public virtual decimal? Amount { get; set; }
+            [Display(Name = "Discretionary", Order = 8)]
+            public decimal? Discretionary { get; set; }
+            [Display(Name = "Total", Order = 9)]
+            public decimal? TotalAmount { get; set; }
+            [Display(Name = "Unique Circumstances", Order = 10)]
+            public string UniqueCircumstances { get; set; }
+        }
+
+        public class crxHomecareBase : crxClientUnitAmount
 		{
 			[Display(Name = "Rate", Order = 6)]
 			public decimal? Rate { get; set; }
@@ -488,7 +601,10 @@ namespace CC.Web.Models
 
 			[Display(Name = "Count of Total Attendees", Order = 2)]
 			public int? TotalCount { get; set; }
-			[Display(Name = "Remarks", Order = 3)]
+
+            [Display(Name = "Caregiver Count", Order = 3)]
+            public int? CaregiverCount { get; set; }
+            [Display(Name = "Remarks", Order = 4)]
 			public string Remarks { get; set; }
 
 		}

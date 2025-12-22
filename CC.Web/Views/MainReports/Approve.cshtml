@@ -28,18 +28,26 @@
         <button type="button" class="cancel" id="reject-button">Reject</button>
     }
     <button type="button" class="cancel" id="awaiting-agency-button">Awaiting Agency Response</button>
+    @*if (Model.MainReportStatus == MainReport.Statuses.AwaitingProgramAssistantApproval && Model.AgencyName == 20275)
+    {
+        <button type="button" class="cancel" id="check">Check</button>
+    }*@
 }
 else if ((User.IsInRole(FixedRoles.RegionAssistant) || User.IsInRole(FixedRoles.RegionOfficer) || User.IsInRole(FixedRoles.GlobalOfficer) || User.IsInRole(FixedRoles.Admin)) &&
         Model.PrevMainReportStatus.HasValue && Model.PrevMainReportStatus.Value == MainReport.Statuses.AwaitingProgramAssistantApproval)
 {
-<button type="button" class="confirm" id="change-status-pa">Change back status to Awaiting PA</button>
+    <button type="button" class="confirm" id="change-status-pa">Change back status to Awaiting PA</button>
 }
 else if ((User.IsInRole(FixedRoles.RegionOfficer) || User.IsInRole(FixedRoles.GlobalOfficer) || User.IsInRole(FixedRoles.Admin)) &&
         Model.PrevMainReportStatus.HasValue && Model.PrevMainReportStatus.Value == MainReport.Statuses.AwaitingProgramOfficerApproval)
 {
-<button type="button" class="confirm" id="change-status-po">Change back status to Awaiting PO</button>
+    <button type="button" class="confirm" id="change-status-po">Change back status to Awaiting PO</button>
 }
 
+ @*else if (Model.MainReportStatus == MainReport.Statuses.AwaitingProgramAssistantApproval && Model.AgencyName == 20275)
+    {
+<button type="button" class="cancel" id="check">Check</button>
+    }*@
 <div id="dialog-change-status" title="Changes status of main report">
     @using (Html.BeginForm("ChangeStatusBack", "MainReports", FormMethod.Post))
     {
@@ -72,6 +80,7 @@ else if ((User.IsInRole(FixedRoles.RegionOfficer) || User.IsInRole(FixedRoles.Gl
 <div id="dialog-approve" title="Approve main report">
     @using (Html.BeginForm("Approve", "MainReports", FormMethod.Post))
     {
+
         @Html.HiddenFor(f => f.Id)
         @Html.HiddenFor(f => f.CancellationAmount)
         @Html.HiddenFor(f => f.CurrencyId)
@@ -79,10 +88,27 @@ else if ((User.IsInRole(FixedRoles.RegionOfficer) || User.IsInRole(FixedRoles.Gl
             Please confirm your password to proceed:
         </p>
         <div>
-            <div class="display-item">
-                @Html.LabelFor(f => f.LastReport)
-                @Html.EditorFor(f => f.LastReport)
-            </div>
+
+            @if ((User.IsInRole(FixedRoles.RegionOfficer)) && Model.MainReportStatus == MainReport.Statuses.AwaitingProgramOfficerApproval)
+            {
+                <div class="display-item">
+                    @Html.LabelFor(f => f.LastReport, "Last Report")
+                    @Html.EditorFor(f => f.LastReport)
+                </div>
+                <br />
+                <div>
+                    <div>
+                        @Html.LabelFor(f => f.LastReport, "Please note if Last Report has been checked, this will adjust app and budget amounts to equal reported amounts.")
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="display-item">
+                    @Html.LabelFor(f => f.LastReport)
+                    @Html.EditorFor(f => f.LastReport)
+                </div>
+            }
         </div>
         <div>
             <div class="display-item">
@@ -162,13 +188,18 @@ else if ((User.IsInRole(FixedRoles.RegionOfficer) || User.IsInRole(FixedRoles.Gl
 <script type="text/javascript">
     $(document).ready(function () {
         var checked = '@Model.LastReport';
-        if (checked == "True") {
-            $('#cancellationAmount').show();
-        }
+
+        if (checked == "True")
+            {
+                $('#cancellationAmount').show();
+            }
+
         else {
             $('#cancellationAmount').hide();
         }
+
         $('label[for="@Html.FieldIdFor(f => f.LastReport)"] > span').remove();
+
     });
     $(function () {
     	$('#dialog-approve, #dialog-reject, #dialog-awaiting-agency, #dialog-change-status').dialog({
@@ -178,7 +209,8 @@ else if ((User.IsInRole(FixedRoles.RegionOfficer) || User.IsInRole(FixedRoles.Gl
             width: 'auto',
             modal: true,
             buttons: {
-                "Submit": function () {
+                "Submit" : function () {
+
                     if (typeof tinyMCE !== "undefined") {
                         tinyMCE.triggerSave();
                     }
@@ -193,12 +225,36 @@ else if ((User.IsInRole(FixedRoles.RegionOfficer) || User.IsInRole(FixedRoles.Gl
                 }
             }
         });
+
+
         $('#approve-button').click(function () {
         	var isAudit = '@Model.AgencyGroupIsAudit' == 'True';
-        	if (!isAudit || ("The agency is currently being audited by Claims Conference grant auditors. Are you sure you wish to change the status of this Budget/Report?")) {
-        		$('#dialog-approve').dialog('open');
-        	}
+        	if (!isAudit || confirm("The agency is currently being audited by Claims Conference grant auditors. Are you sure you wish to change the status of this Budget/Report?")) {
+                $('#dialog-approve').dialog('open');
+
+
+            }
+
         });
+
+        $('#check').click(function () {
+
+            checkDataTable();
+
+            }
+
+        );
+        @*function checkDataTable() {
+        var oDataTable1 = tableElement.dataTable({
+				"aaSorting":  sorting,
+				"bServerSide": true,
+                "sAjaxSource": '@Url.Action("CheckDataTablesData", new { id = Model.Id })',
+                "aoColumns": [
+                { "mData": "CCID", "sTitle": "ClientId" },
+                    { "mData": "Result", "sTitle": "Result" },
+            ]
+        });*@
+
     	$('#reject-button').click(function () {
     		var isAudit = '@Model.AgencyGroupIsAudit' == 'True';
     		if (!isAudit || confirm("The agency is currently being audited by Claims Conference grant auditors. Are you sure you wish to change the status of this Budget/Report?")) {
@@ -212,10 +268,12 @@ else if ((User.IsInRole(FixedRoles.RegionOfficer) || User.IsInRole(FixedRoles.Gl
     		}
     	});
     	$('#change-status-pa, #change-status-po').click(function () {
-    		var isAudit = '@Model.AgencyGroupIsAudit' == 'True';
-    		if (!isAudit || confirm("The agency is currently being audited by Claims Conference grant auditors. Are you sure you wish to change the status of this Budget/Report?")) {
-    			$('#dialog-change-status').dialog('open');
-    		}
-    	});
+            var isAudit = '@Model.AgencyGroupIsAudit' == 'True';
+            if (!isAudit || confirm("The agency is currently being audited by Claims Conference grant auditors. Are you sure you wish to change the status of this Budget/Report?")) {
+                    $('#dialog-change-status').dialog('open');
+                }
+            //}
+        });
+
     });
 </script>

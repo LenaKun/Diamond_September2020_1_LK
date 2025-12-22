@@ -11,7 +11,8 @@ namespace CC.Data
 		public UnmetNeed()
 		{
 			this.StartDate = DateTime.Now.Date;
-		}
+            this.UpdatedAt = DateTime.Now;
+        }
 
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

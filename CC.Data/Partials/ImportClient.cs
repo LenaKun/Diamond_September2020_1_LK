@@ -13,6 +13,8 @@ namespace CC.Data
 		public ImportClient()
 		{
 			this.UpdatedAt = CreatedAt = DateTime.Now;
+			//if(this.KibbutzMoshav == 1 && this.Address == null )
+			//{ this.Address = "No address required"; }
 		}
 
 	}

@@ -8,7 +8,7 @@
 	MinScore shortDec not null default(0),
 	MaxScore shortDec not null default(0),
 
-	HcHoursLimit int not null default(0),
+	HcHoursLimit NUMERIC(18, 2) not null default(0),
 	StartDate datetime not null default(getdate()),
 	
 	SubstractGovHours bit not null default(0),

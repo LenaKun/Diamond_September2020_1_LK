@@ -184,6 +184,12 @@ namespace CC.Data
             get;
             set;
         }
+    
+        public virtual string AdminDisabledComment
+        {
+            get;
+            set;
+        }
 
         #endregion
 
@@ -1260,6 +1266,70 @@ namespace CC.Data
             }
         }
         private ICollection<CfsRow> _cfsRows1;
+    
+        public virtual ICollection<AgencyContacts> AgencyContacts
+        {
+            get
+            {
+                if (_agencyContacts == null)
+                {
+                    var newCollection = new FixupCollection<AgencyContacts>();
+                    newCollection.CollectionChanged += FixupAgencyContacts;
+                    _agencyContacts = newCollection;
+                }
+                return _agencyContacts;
+            }
+            set
+            {
+                if (!ReferenceEquals(_agencyContacts, value))
+                {
+                    var previousValue = _agencyContacts as FixupCollection<AgencyContacts>;
+                    if (previousValue != null)
+                    {
+                        previousValue.CollectionChanged -= FixupAgencyContacts;
+                    }
+                    _agencyContacts = value;
+                    var newValue = value as FixupCollection<AgencyContacts>;
+                    if (newValue != null)
+                    {
+                        newValue.CollectionChanged += FixupAgencyContacts;
+                    }
+                }
+            }
+        }
+        private ICollection<AgencyContacts> _agencyContacts;
+    
+        public virtual ICollection<CompensationRights> CompensationRights
+        {
+            get
+            {
+                if (_compensationRights == null)
+                {
+                    var newCollection = new FixupCollection<CompensationRights>();
+                    newCollection.CollectionChanged += FixupCompensationRights;
+                    _compensationRights = newCollection;
+                }
+                return _compensationRights;
+            }
+            set
+            {
+                if (!ReferenceEquals(_compensationRights, value))
+                {
+                    var previousValue = _compensationRights as FixupCollection<CompensationRights>;
+                    if (previousValue != null)
+                    {
+                        previousValue.CollectionChanged -= FixupCompensationRights;
+                    }
+                    _compensationRights = value;
+                    var newValue = value as FixupCollection<CompensationRights>;
+                    if (newValue != null)
+                    {
+                        newValue.CollectionChanged += FixupCompensationRights;
+                    }
+                }
+            }
+        }
+        private ICollection<CompensationRights> _compensationRights;
 
         #endregion
 
@@ -2052,6 +2122,50 @@ namespace CC.Data
                     if (ReferenceEquals(item.User1, this))
                     {
                         item.User1 = null;
+                    }
+                }
+            }
+        }
+    
+        private void FixupAgencyContacts(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.NewItems != null)
+            {
+                foreach (AgencyContacts item in e.NewItems)
+                {
+                    item.Users = this;
+                }
+            }
+    
+            if (e.OldItems != null)
+            {
+                foreach (AgencyContacts item in e.OldItems)
+                {
+                    if (ReferenceEquals(item.Users, this))
+                    {
+                        item.Users = null;
+                    }
+                }
+            }
+        }
+    
+        private void FixupCompensationRights(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.NewItems != null)
+            {
+                foreach (CompensationRights item in e.NewItems)
+                {
+                    item.Users = this;
+                }
+            }
+    
+            if (e.OldItems != null)
+            {
+                foreach (CompensationRights item in e.OldItems)
+                {
+                    if (ReferenceEquals(item.Users, this))
+                    {
+                        item.Users = null;
                     }
                 }
             }

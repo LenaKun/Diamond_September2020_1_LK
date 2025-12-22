@@ -70,13 +70,13 @@ namespace CC.Web.Jobs
             sched = schedFact.GetScheduler();
 
 
-            RegisterNotifications();
-            RegisterApprovedTempJob();
-            RegisterScanCfsFiles();
-            RegisterDisableUsers();
-            RegisterHcMaximumAllowedCheck();
-			RegisterCfsDailyDigestJob();
-			RegisterExportCfsClientRecordsJob();
+            RegisterNotifications();// to run job?
+          //  RegisterApprovedTempJob();//commented out
+           RegisterScanCfsFiles();// send to E commented 02.01.2025, job always get an error not finding directory path commented until futher notice need 
+           // RegisterDisableUsers();//commented out
+           // RegisterHcMaximumAllowedCheck();//commented out
+			//RegisterCfsDailyDigestJob();//commneted out
+			//RegisterExportCfsClientRecordsJob();//commented out
 			sched.Start();
         }
 
@@ -139,28 +139,28 @@ namespace CC.Web.Jobs
 
         private static void RegisterApprovedTempJob()
         {
-            var jobKey = new JobKey("ApprovedTempJob");
-            var job = sched.GetJobDetail(jobKey);
+            //var jobKey = new JobKey("ApprovedTempJob");
+            //var job = sched.GetJobDetail(jobKey);
 
-            if (job == null)
-            {
-                // define the job and tie it to our HelloJob class
-                job = JobBuilder.Create<TempApprovedJob>()
-                    .WithIdentity(jobKey)
-                    .Build();
+            //if (job == null)
+            //{
+            //    // define the job and tie it to our HelloJob class
+            //    job = JobBuilder.Create<TempApprovedJob>()
+            //        .WithIdentity(jobKey)
+            //        .Build();
 
 
-                var triggerKey = new TriggerKey("ApprovedTempJob");
+            //    var triggerKey = new TriggerKey("ApprovedTempJob");
 
-                // Trigger the job to run now, and daily at midnight
-                ITrigger trigger = TriggerBuilder.Create()
-                  .WithIdentity(triggerKey)
-                  .StartNow()
-                  .WithSchedule(CronScheduleBuilder.DailyAtHourAndMinute(0, 0))
-                  .Build();
+            //    // Trigger the job to run now, and daily at midnight
+            //    ITrigger trigger = TriggerBuilder.Create()
+            //      .WithIdentity(triggerKey)
+            //      .StartNow()
+            //      .WithSchedule(CronScheduleBuilder.DailyAtHourAndMinute(0, 0))
+            //      .Build();
 
-                sched.ScheduleJob(job, trigger);
-            }
+            //    sched.ScheduleJob(job, trigger);
+            //}
 
         }
 
@@ -195,29 +195,29 @@ namespace CC.Web.Jobs
         private static void RegisterDisableUsers()
         {
 
-            var jobKey = new JobKey("DisableUsers");
-            var job = sched.GetJobDetail(jobKey);
+            //var jobKey = new JobKey("DisableUsers");
+            //var job = sched.GetJobDetail(jobKey);
 
-            if (job == null)
-            {
-                // define the job and tie it to our HelloJob class
-                job = JobBuilder.Create<DisableUsersJob>()
-                    .WithIdentity(jobKey)
-                    .Build();
+            //if (job == null)
+            //{
+            //    // define the job and tie it to our HelloJob class
+            //    job = JobBuilder.Create<DisableUsersJob>()
+            //        .WithIdentity(jobKey)
+            //        .Build();
 
 
-                var triggerKey = new TriggerKey("DisableUsers");
+            //    var triggerKey = new TriggerKey("DisableUsers");
 
-                // Trigger the job to run now, and daily at midnight
-                ITrigger trigger = TriggerBuilder.Create()
-                  .WithIdentity(triggerKey)
-                  .StartNow()
-                  .WithSchedule(CronScheduleBuilder.DailyAtHourAndMinute(0, 0).WithMisfireHandlingInstructionFireAndProceed())
-                  .Build();
+            //    // Trigger the job to run now, and daily at midnight
+            //    ITrigger trigger = TriggerBuilder.Create()
+            //      .WithIdentity(triggerKey)
+            //      .StartNow()
+            //      .WithSchedule(CronScheduleBuilder.DailyAtHourAndMinute(0, 0).WithMisfireHandlingInstructionFireAndProceed())
+            //      .Build();
 
-                sched.ScheduleJob(job, trigger);
+            //    sched.ScheduleJob(job, trigger);
 
-            }
+            //}
         }
 
         private static void RegisterAutomatedReports()
@@ -249,91 +249,91 @@ namespace CC.Web.Jobs
 
         private static void RegisterHcMaximumAllowedCheck()
         {
-            var jobKey = new JobKey("HcMaximumAllowedCheckJob");
-            var job = sched.GetJobDetail(jobKey);
+            //var jobKey = new JobKey("HcMaximumAllowedCheckJob");
+            //var job = sched.GetJobDetail(jobKey);
 
-            if (job == null)
-            {
-                // define the job and tie it to our HelloJob class
-                job = JobBuilder.Create<HcMaximumAllowedCheckJob>()
-                    .WithIdentity(jobKey)
-                    .Build();
+            //if (job == null)
+            //{
+            //    // define the job and tie it to our HelloJob class
+            //    job = JobBuilder.Create<HcMaximumAllowedCheckJob>()
+            //        .WithIdentity(jobKey)
+            //        .Build();
 
 
-                var triggerKey = new TriggerKey("HcMaximumAllowedCheckJob");
+            //    var triggerKey = new TriggerKey("HcMaximumAllowedCheckJob");
 
-                // Trigger the job to run now, and daily at midnight
-                ITrigger trigger = TriggerBuilder.Create()
-                  .WithIdentity(triggerKey)
-                  .StartNow()
-                  .WithSchedule(CronScheduleBuilder.WeeklyOnDayAndHourAndMinute(DayOfWeek.Monday, 8, 0).WithMisfireHandlingInstructionFireAndProceed())
-                  .Build();
+            //    // Trigger the job to run now, and daily at midnight
+            //    ITrigger trigger = TriggerBuilder.Create()
+            //      .WithIdentity(triggerKey)
+            //      .StartNow()
+            //      .WithSchedule(CronScheduleBuilder.WeeklyOnDayAndHourAndMinute(DayOfWeek.Monday, 8, 0).WithMisfireHandlingInstructionFireAndProceed())
+            //      .Build();
 
-                sched.ScheduleJob(job, trigger);
-            }
+            //    sched.ScheduleJob(job, trigger);
+            //}
         }
 
 		public static void RegisterCfsDailyDigestJob()
 		{
 
-			var jobKey = new JobKey("CfsDailyDigestJob");
-			var job = sched.GetJobDetail(jobKey);
+			//var jobKey = new JobKey("CfsDailyDigestJob");
+			//var job = sched.GetJobDetail(jobKey);
 
-			if (job == null)
-			{
-				// define the job and tie it to our HelloJob class
-				job = JobBuilder.Create<CfsDailyDigestJob>()
-					.WithIdentity(jobKey)
-					.Build();
+			//if (job == null)
+			//{
+			//	// define the job and tie it to our HelloJob class
+			//	job = JobBuilder.Create<CfsDailyDigestJob>()
+			//		.WithIdentity(jobKey)
+			//		.Build();
 
 
-				var triggerKey = new TriggerKey("CfsDailyDigestJob");
+			//	var triggerKey = new TriggerKey("CfsDailyDigestJob");
 
-                var hour = GlobalDbSettings.GetString(GlobalDbSettings.GlobalStringNames.CfsDailyDigestFireHour);
-                int h = 0; // as default set it to 12AM
-                if (!string.IsNullOrEmpty(hour) && !int.TryParse(hour, out h))
-                {
-                    h = 0;
-                }
+   //             var hour = GlobalDbSettings.GetString(GlobalDbSettings.GlobalStringNames.CfsDailyDigestFireHour);
+   //             int h = 0; // as default set it to 12AM
+   //             if (!string.IsNullOrEmpty(hour) && !int.TryParse(hour, out h))
+   //             {
+   //                 h = 0;
+   //             }
 
-                // Trigger the job to run now, and daily at midnight
-                ITrigger trigger = TriggerBuilder.Create()
-				  .WithIdentity(triggerKey)
-				  .StartNow()
-				  .WithSchedule(CronScheduleBuilder.DailyAtHourAndMinute(h, 0).WithMisfireHandlingInstructionFireAndProceed())
-				  .Build();
+   //             // Trigger the job to run now, and daily at midnight
+   //             ITrigger trigger = TriggerBuilder.Create()
+			//	  .WithIdentity(triggerKey)
+			//	  .StartNow()
+			//	  .WithSchedule(CronScheduleBuilder.DailyAtHourAndMinute(h, 0).WithMisfireHandlingInstructionFireAndProceed())
+			//	  .Build();
 
-				sched.ScheduleJob(job, trigger);
+			//	sched.ScheduleJob(job, trigger);
 
-			}
+			//}
 		}
 
 		private static void RegisterExportCfsClientRecordsJob()
 		{
 
-			var jobKey = new JobKey("ExportCfsClientRecordsJob");
-			var job = sched.GetJobDetail(jobKey);
+            //var jobKey = new JobKey("ExportCfsClientRecordsJob");
+            //var job = sched.GetJobDetail(jobKey);
 
-			if (job == null)
-			{
-				// define the job and tie it to our HelloJob class
-				job = JobBuilder.Create<ExportCfsClientRecordsJob>()
-					.WithIdentity(jobKey)
-					.Build();
+            //if (job == null)
+            //{
+            //    // define the job and tie it to our HelloJob class
+            //    job = JobBuilder.Create<ExportCfsClientRecordsJob>()
+            //        .WithIdentity(jobKey)
+            //        .Build();
 
 
-				var triggerKey = new TriggerKey("ExportCfsClientRecordsJob");
+            //    var triggerKey = new TriggerKey("ExportCfsClientRecordsJob");
 
-				// Trigger the job to run now, and daily at midnight
-				ITrigger trigger = TriggerBuilder.Create()
-				  .WithIdentity(triggerKey)
-				  .StartNow()
-				  .WithSchedule(CronScheduleBuilder.MonthlyOnDayAndHourAndMinute(1, 0, 0).WithMisfireHandlingInstructionFireAndProceed())
-				  .Build();
+            //    // Trigger the job to run now, and daily at midnight
+            //    ITrigger trigger = TriggerBuilder.Create()
+            //      .WithIdentity(triggerKey)
+            //      .StartNow()
+            //      .WithSchedule(CronScheduleBuilder.MonthlyOnDayAndHourAndMinute(1, 0, 0).WithMisfireHandlingInstructionFireAndProceed())
+            //      .Build();
 
-				sched.ScheduleJob(job, trigger);
+            //    sched.ScheduleJob(job, trigger);
 
-			}
-		}
+            //}
+        }
     }
 }

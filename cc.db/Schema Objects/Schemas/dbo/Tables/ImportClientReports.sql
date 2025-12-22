@@ -20,7 +20,8 @@
     [UniqueCircumstances] NVARCHAR(MAX) NULL, 
     [HoursHoldCost] SMALLMONEY NULL, 
     [JNVCount] INT NULL, 
-    [TotalCount] INT NULL
+    [TotalCount] INT NULL,
+	[PurposeGrantId] INT NULL
 	
 )
 go

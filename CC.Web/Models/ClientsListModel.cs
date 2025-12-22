@@ -6,6 +6,7 @@ using System.Web;
 using CC.Data;
 using System.Web.Mvc;
 using System.Collections;
+//using DocumentFormat.OpenXml.Wordprocessing;
 
 namespace CC.Web.Models
 {
@@ -25,7 +26,8 @@ namespace CC.Web.Models
                     Permissions.User.RoleId == (int)FixedRoles.RegionOfficer ||
                     Permissions.User.RoleId == (int)FixedRoles.RegionAssistant ||
                     Permissions.User.RoleId == (int)FixedRoles.AuditorReadOnly ||
-					Permissions.User.RoleId == (int)FixedRoles.GlobalOfficer;
+					Permissions.User.RoleId == (int)FixedRoles.GlobalOfficer ||
+                    Permissions.User.RoleId == (int)FixedRoles.SuperUser ;
 			}
 		}
         public ClientsListFilter Filter { get; set; }
@@ -38,11 +40,25 @@ namespace CC.Web.Models
         {
             this.Filter = new ClientsListFilter();
             this.UpdateModel = new ClientsListEditModel();
+           
         }
 
+        public int NeedProofOfLifeClientsCount { get; set; }
+        public void UpdateNeedProofOfLifeClientsCount(ccEntities db)
+        {
+            var NeedProofOfLifeClients = db.CC_Agency_Portal_Paneem;
+
+            NeedProofOfLifeClientsCount = NeedProofOfLifeClients.Count();
+
+        }
         public ClientsListModel(CC.Data.Repositories.CcRepository db)
         {
             this.ApprovalStatuses = db.ApprovalStatuses.Select.OrderBy(f=>f.Name).ToDictionary(f => f.Id, f => f.Name);
+            using (var db1 = new ccEntities())
+            {
+
+                UpdateNeedProofOfLifeClientsCount(db1);
+            }
         }
 
 		public SelectList GetExportList()
@@ -52,7 +68,9 @@ namespace CC.Web.Models
 			exportList.Add(ClientExportList.Eligibility.ToString(), ClientExportList.Eligibility.DisplayName());
 			exportList.Add(ClientExportList.Functionality.ToString(), ClientExportList.Functionality.DisplayName());
 			exportList.Add(ClientExportList.ApprovalStatusChanges.ToString(), ClientExportList.ApprovalStatusChanges.DisplayName());
-			if (this.CanExportBegData)
+            //exportList.Add(ClientExportList.Summary.ToString(), ClientExportList.Summary.DisplayName());
+            exportList.Add(ClientExportList.DCC.ToString(), ClientExportList.DCC.DisplayName());
+            if (this.CanExportBegData)
 			{
 				exportList.Add(ClientExportList.BEG.ToString(), ClientExportList.BEG.DisplayName());
 				exportList.Add(ClientExportList.Duplicates.ToString(), ClientExportList.Duplicates.DisplayName());
@@ -64,7 +82,13 @@ namespace CC.Web.Models
 			exportList.Add(ClientExportList.GovHcHours.ToString(), ClientExportList.GovHcHours.DisplayName());
 			exportList.Add(ClientExportList.LeaveEntries.ToString(), ClientExportList.LeaveEntries.DisplayName());
 			exportList.Add(ClientExportList.HAS.ToString(), ClientExportList.HAS.DisplayName());
-			return new SelectList((IEnumerable)exportList, "Key", "Value");
+            //if (Permissions.User.RoleId == (int)FixedRoles.Admin || Permissions.User.RoleId == (int)FixedRoles.SuperUser)
+            //{
+            exportList.Add(ClientExportList.Summary.ToString(), ClientExportList.Summary.DisplayName());
+            exportList.Add(ClientExportList.BNF.ToString(), ClientExportList.BNF.DisplayName());
+            exportList.Add(ClientExportList.CFSOnly.ToString(), ClientExportList.CFSOnly.DisplayName());
+            //}
+            return new SelectList((IEnumerable)exportList, "Key", "Value");
 		}
     }
 
@@ -84,10 +108,13 @@ namespace CC.Web.Models
         public int Skip { get; set; }
         public int Take { get; set; }
         public int? RegionId { get; set; }
-		public int? AgencyGroupId { get; set; }
-		[DateFormat()]
-		[DataType(DataType.Date)]
-		public DateTime? CreateDateFrom { get; set; }
+        public int? CountryId { get; set; }
+        public int? StateId { get; set; }
+        public int? AgencyGroupId { get; set; }
+        [DateFormat()]
+        [DataType(DataType.Date)]
+        public DateTime? CreateDateFrom { get; set; }
+
 		[DateFormat()]
 		[DataType(DataType.Date)]
 		public DateTime? CreateDateTo { get; set; }
@@ -127,6 +154,16 @@ namespace CC.Web.Models
 		[Display(Name = "Leave Entries")]
 		LeaveEntries = 8,
 		[Display(Name = "HAS")]
-		HAS = 9
-	}
+		HAS = 9,
+        [Display(Name = "DCC")]
+        DCC = 10,
+        [Display(Name = "Summary")]
+        Summary= 11,
+        [Display(Name = "BNF")]
+        BNF = 12,
+       [Display(Name = "CFSOnly")]
+        CFSOnly = 13
+    }
+
+
 }

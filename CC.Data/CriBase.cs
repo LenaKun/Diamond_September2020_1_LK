@@ -72,6 +72,12 @@ namespace CC.Data
             get;
             set;
         }
+    
+        public virtual Nullable<int> PurposeGrantId
+        {
+            get;
+            set;
+        }
 
         #endregion
 

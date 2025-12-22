@@ -49,7 +49,7 @@ namespace CC.Data
             set;
         }
     
-        public virtual int HcHoursLimit
+        public virtual decimal HcHoursLimit
         {
             get;
             set;

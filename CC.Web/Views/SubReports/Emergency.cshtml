@@ -1,17 +1,17 @@
 ﻿@model SubReportDetailsModel
 @{
-	ViewBag.Title = "Detailed Report";
+    ViewBag.Title = "Detailed Report";
 }
 @section Header
 {
-	<script>
+    <script>
 		var loadTotals = function () {
 			$('div#totals').load('@Url.Action("GetTotals", new { Id = Model.Id})' + '?IE=' + Math.random(), function () {
 				$('span.totalAmount').html($('div#totals span.totalAmount').html());
 			});
 		};
-	</script>
-	<script id="dt" type="text/javascript">
+    </script>
+    <script id="dt" type="text/javascript">
 		//simple datatable init
 		var editLink = '<button type="button" class="edit">Edit</button><button type="button" class="add">Add</button>';
 		var deleteLink = '<button type="button" class="delete">Delete</button>';
@@ -25,11 +25,11 @@
 				"aoColumnDefs": [
 					{
 						"aTargets": [0,1,4,6,7,8,9,10,11,12],
-						"bSortable":false 
+						"bSortable":false
 					},
                     {
                     	"aTargets": [2,3],
-                    	"bSortable": true 
+                    	"bSortable": true
                     },
 					{
 						"aTargets": [1], "bVisible": false
@@ -119,10 +119,10 @@
 			});
 
 		});
-	</script>
-	@if (Model.CanBeEdited)
- {
-		<script>
+    </script>
+    @if (Model.CanBeEdited)
+    {
+        <script>
 			$(document).ready(function () {
 				$('table.grid input').live('keypress', function (event) {
 					switch (event.keyCode) {
@@ -150,9 +150,9 @@
 					var nTr = dataTable.fnGetNodes(index);
 					var $nTr = $(nTr);
 					$nTr.insertBefore($tr);
-					
+
 					$nTr.find('button.edit').click();
-					
+
 				});
 				$('table.grid button.delete').live('click', function () {
 					var tr = $(this).closest('tr');
@@ -233,7 +233,7 @@
 						}
 						editor.attr('name', column.sName);
 						editor.addClass(column.sClass);
-						
+
 						$td.html('').append(editor);
 
 					});
@@ -258,7 +258,7 @@
 				    if (id == "")
 				        idEmptyFlag = true;
 
-				    var tr = $tr.get(0);				    
+				    var tr = $tr.get(0);
 				    var data = dataTable.fnGetData(tr);
 
 					var $form = $tr.closest('form');
@@ -266,7 +266,7 @@
 					if (!$form.valid())
 						return;
 
-					
+
 					var d = $form.serializeArray();
 
 					d.push({ name: "Id", value: data[0] });
@@ -277,7 +277,7 @@
 					var dd = {};
 					for (var i in d) {
 						dd[d[i].name] = d[i].value;
-					}					
+					}
 
 					$('table.grid tbody tr').find(':input, button').attr('disabled', 'disabled');
 					var request = $.ajax({
@@ -330,109 +330,112 @@
 
 
 			}
-		</script>
- }
+        </script>
+    }
 }
 <h2>
-	Detailed Report
+    Detailed Report
 </h2>
 @Html.ValidationSummary()
 <p>
-	<a href="@Url.Action("Details", "MainReports", new { id = Model.MainReportId })" class="button">Go to Financial Report</a>
-	@if (Model.CanBeEdited)
- { <a href="@Url.Action("Create", "SubReports", new { Id = Model.Id, AppBudgetServiceId = Model.AppBudgetServiceId, MainReportId = Model.MainReportId })" class="button">Import</a>}
+    <a href="@Url.Action("Details", "MainReports", new { id = Model.MainReportId })" class="button">Go to Financial Report</a>
+    @if (Model.CanBeEdited)
+    {<a href="@Url.Action("Create", "SubReports", new { Id = Model.Id, AppBudgetServiceId = Model.AppBudgetServiceId, MainReportId = Model.MainReportId })" class="button">Import</a>}
 </p>
 @Html.Partial("Header", Model.DetailsHeader)
 
 <table class="filter horizontal">
-	<tr>
-		<th style="white-space: nowrap">
-			Filter By:
-		</th>
-		<td style="width: 100%">
-			<div class="display-item">
-				@Html.LabelFor(f => f.Filter.ClientName)
-				@Html.EditorFor(f => f.Filter.ClientName)
-			</div>
-			<div class="display-item">
-				@Html.LabelFor(f => f.Filter.ClientId)
-				@Html.EditorFor(f => f.Filter.ClientId)
-			</div>
-			<div class="display-item">
-				@Html.LabelFor(f => f.Filter.ReportedOnly)
-				@Html.DropDownListFor(f => f.Filter.ReportedOnly, Model.Filter.ReportedOnlySelectList)
-			</div>
-			<div class="display-item">
-				<button type="button" class="filter">
-					Go</button>
-				<button type="button" class="reset">
-					Reset</button>
-			</div>
-		</td>
-	</tr>
+    <tr>
+        <th style="white-space: nowrap">
+            Filter By:
+        </th>
+        <td style="width: 100%">
+            <div class="display-item">
+                @Html.LabelFor(f => f.Filter.ClientName)
+                @Html.EditorFor(f => f.Filter.ClientName)
+            </div>
+            <div class="display-item">
+                @Html.LabelFor(f => f.Filter.ClientId)
+                @Html.EditorFor(f => f.Filter.ClientId)
+            </div>
+            <div class="display-item">
+                @Html.LabelFor(f => f.Filter.ReportedOnly)
+                @Html.DropDownListFor(f => f.Filter.ReportedOnly, Model.Filter.ReportedOnlySelectList)
+            </div>
+            <div class="display-item">
+                <button type="button" class="filter">
+                    Go
+                </button>
+                <button type="button" class="reset">
+                    Reset
+                </button>
+            </div>
+        </td>
+    </tr>
 </table>
 @using (Html.BeginForm("SaveEmergencyReport", "SubReports"))
 {
-	<table class="grid">
-		<thead>
-			<tr>
-				<th>ID</th>
-				<th>Type Id</th>
+    <table class="grid">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Type Id</th>
                 <th>
-				Client First Name
-			</th>
-            <th>
-				Client Last Name
-			</th>
-				 <th>
-				Client Approval Status
-			</th>
-				<th>
-					CC ID
-				</th>
-				<th class="edit date" data-name="ReportDate">
-					Date
-				</th>
-				<th class="edit" data-name="TypeId">
-					Type
-				</th>
-				<th class="edit" data-name="Remarks">
-					Purpose of Grant
-				</th>
-				<th class="edit decimal" data-name="Amount" data-type="decimal">
-					Amount
-				</th>
-				<th class="edit" data-name="Discretionary" data-type="decimal">
-					Discretionary
-				</th>
-				<th>Total </th>
+                    Client First Name
+                </th>
+                <th>
+                    Client Last Name
+                </th>
+                <th>
+                    Client Approval Status
+                </th>
+                <th>
+                    CC ID
+                </th>
+                <th class="edit date" data-name="ReportDate">
+                    Date
+                </th>
+                <th class="edit" data-name="TypeId">
+                    Type
+                </th>
+                <th class="edit" data-name="Remarks">
+                    Purpose of Grant
+                </th>
+                <th class="edit decimal" data-name="Amount" data-type="decimal">
+                    Amount
+                </th>
+                <th class="edit" data-name="Discretionary" data-type="decimal">
+                    Discretionary
+                </th>
+                <th>Total </th>
                 <th class="edit" data-name="UniqueCircumstances">
-					Unique Circumstances
-				</th>
-				@if (Model.CanBeEdited)
-				{
-					<th></th>
-				}
-			</tr>
-		</thead>
-		<tbody>
-		</tbody>
-	</table>
+                    Unique Circumstances
+                </th>
+                @if (Model.CanBeEdited)
+                {
+                    <th></th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
 }
 <div id="totals">
-	@Html.Partial(Model.Totals.ViewName, Model.Totals)
+    @Html.Partial(Model.Totals.ViewName, Model.Totals)
 </div>
 <div>
-	<a href="@Url.Action("Export", new { id = Model.Id })" class="button">Export</a>
+    <a href="@Url.Action("Export", new { id = Model.Id })" class="button">Export</a>
 </div>
 <p>
-	<a href="@Url.Action("Details", "MainReports", new { id = Model.MainReportId })" class="button">Go to Financial Report </a>
-	@if (Model.CanBeEdited)
- { <a href="@Url.Action("Create", "SubReports", new { Id = Model.Id, AppBudgetServiceId = Model.AppBudgetServiceId, MainReportId = Model.MainReportId })" class="button">Import</a>}
+    <a href="@Url.Action("Details", "MainReports", new { id = Model.MainReportId })" class="button">Go to Financial Report </a>
     @if (Model.CanBeEdited)
-   {
+    {<a href="@Url.Action("Create", "SubReports", new { Id = Model.Id, AppBudgetServiceId = Model.AppBudgetServiceId, MainReportId = Model.MainReportId })" class="button">Import</a>}
+    @if (Model.CanBeEdited)
+    {
         <button type="button" class="button" onclick="setToDef()">
-					Set To Default</button>
+            Set To Default
+        </button>
         <script>
             function setToDef() {
                 dalert(function () {
@@ -472,6 +475,6 @@
                 });
             }
         </script>
-		
-   }
+
+    }
 </p>

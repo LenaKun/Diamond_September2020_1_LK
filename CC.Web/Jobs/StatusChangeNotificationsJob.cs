@@ -109,7 +109,7 @@ namespace CC.Web.Jobs
 NeverAppliedToCc: Clients did not match to individual CC compensations and clients should submit an application.  Clients joining the program in 2018 cannot be served with CC funds unless Approved in Diamond. A leave date will populate if no action is taken.
 </li>
 <li>
-Agency Action Needed: Clients are matched to rejected or incomplete claims and there is insufficient evidence to verify Jewish Nazi victim status. Clients should  contact Survivor Services. A leave date will populate if the claim is not reopened and clients cannot receive CC funded services. See Diamond Help Screen for more information.
+Agency Action Needed: Clients are matched to rejected or incomplete claims and there is insufficient evidence to verify Jewish Nazi victim status. Clients should  contact Survivor Services. A leave date will populate if the claim is not reopened and clients cannot receive CC funded services. See Diamond Help Screens for more information.
 </li>
 <li>
 Not Eligible: Clients are not eligible to receive CC funded services and must cease receiving them within 3 days of this notification for existing clients (prior to 2018).

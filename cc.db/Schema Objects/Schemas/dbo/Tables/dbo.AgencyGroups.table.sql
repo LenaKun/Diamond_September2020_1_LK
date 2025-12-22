@@ -26,7 +26,10 @@
     [IsAudit] BIT NOT NULL DEFAULT (0), 
     [CfsDate] DATETIME NULL, 
     [FluxxOrganizationId] INT NULL, 
-    [FluxxOrganizationName] NVARCHAR(255) NULL,
+    [FluxxOrganizationName] NVARCHAR(255) NULL, 
+    [FluxxId] INT NULL, 
+    [IsraelCaseManagement] BIT NOT NULL DEFAULT (0), 
+    [BNFFunded] BIT NOT NULL DEFAULT (0),
 )
 go
 

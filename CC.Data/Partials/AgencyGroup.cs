@@ -24,8 +24,10 @@ namespace CC.Data
 			get
 			{
 				
-				return new[]{70823, 70824, 70825};
-			}
+				return new[]{70823, 70824, 70825, 7887741, 71129, 71030004, 71030006, 71030007, 71030008 };
+             
+
+            }
 		}
 		public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
 		{

@@ -11,7 +11,7 @@ AS
 		group by ClientId
 	), ClientChanges as (
 		select h.ClientId, h.StartDate
-		from HcCapsTableRaw h
+		from HcCapsTableRaw_2024 h
 		join Cfs on h.ClientId = Cfs.ClientId
 		where h.StartDate < @nextMonth and (h.EndDate is null or h.EndDate > @monthStart)
 		group by h.ClientId, h.StartDate

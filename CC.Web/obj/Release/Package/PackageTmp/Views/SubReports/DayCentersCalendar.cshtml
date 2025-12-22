@@ -86,7 +86,7 @@
     {
 
 
-        for (var i=5;i<=36;i++)
+        for (var i=5;i<=37;i++)
         {
             dataTable.fnSetColumnVis( i, true );
         }
@@ -262,7 +262,13 @@
                     "bSortable": false,
 
                 },
+                
+                {
+                    "aTargets": [37],
+                    "sName": "UniqueCircumstances", "sTitle": "Unique Circumstances", "sClass": "" ,
+                    "bSortable": false,
 
+                },
 
 
 
@@ -282,11 +288,11 @@
 							"mRender": function (val, type, full) {
 
 								var res = editLink;
-								if (full[0] && '@User.IsInRole(FixedRoles.Admin.ToString())' == 'True') res += deleteLink;
+                                if (full[0] && ('@User.IsInRole(FixedRoles.Admin.ToString())' == 'True' || '@User.IsInRole(FixedRoles.Ser.ToString())' == 'True' || '@User.IsInRole(FixedRoles.AgencyUser.ToString())' == 'True' || '@User.IsInRole(FixedRoles.SuperUser.ToString())' == 'True')) res += deleteLink;
 								return res;
 							}
 						},
-
+                         
 						{
 							"aTargets": ['edit'],
 							"fnCreatedCell": function (nTd, sData, oData, iRow, iCol) {
@@ -387,7 +393,7 @@
             var dataTable = $('table.grid').dataTable();
             var data = dataTable.fnGetData(tr);
             var cr = {
-            	Id: data[37],
+            	Id: data[38],
             	ClientId: data[0],
 				SubReportId: '@Model.Id'
             };
@@ -442,30 +448,47 @@
 						    var a=data[iCol];
 						    var id=data[0];
 						    var href='<a id="cl_name" href="@Url.Action("Details", "Clients")/'+ id+'">'+a+'</a>';
-						        
+
 						    editor=$(href);
-						        
+
 							break;
 						case 3:
 						    var a=data[iCol];
 						    var x=data[36];
 						    var id=data[0];
 						    var href='<a id="cl_name" href="@Url.Action("Details", "Clients")/'+ id+'">'+a+' ('+ x +') </a>';
-						        
+
 						    editor=$(href);
-						        
+
 						    break;
 						case 4:
 						    var x = data[4];
 						    editor = x;
 						    break;
 						case 36:
-						        
+
 						    var x=data[36];
 						    editor=$('<input id="cl_count" disabled="disabled" size=5 value='+x+'/>');
 						    editor.val(x);
-						        
-						    break;
+
+                            break;
+                        case 37:
+                            //var x = data[33];
+                            ///* editor = x;*/
+                            // editor = $('<input id="cl_count"  size=5 value=' + x + '/>');
+                            // var x = data.getElementById("unique_circumstances").value;
+                            // editor = $('<input id="unique_circumstances" value=' + x + '/>');
+                            //editor = $('<input' + x + '/>');
+
+                            /*editor.val(data[iCol]);*/
+                            editor = $('<input type="text" name="UniqueCircumstances"/>');
+                            //tr.find('td:nth-child(7) input').val()
+                            editor.val(data[37])
+                            break;
+                           // editor = tr.find('input name="UniqueCircumstances"').val();
+                           //editor.val(data[38]);
+
+                            //break; 
 						default:
 							var i=iCol-4;
 							editor = $('<input class="chk_dlist" id="dlist' + i + '" type="checkbox" onclick="CheckLimit(this);"/>');
@@ -494,7 +517,7 @@
 				dataTable.fnUpdate(data, tr, undefined, false, false);
 			});
 			$('table.grid button.update').live('click', function () {
-				
+
 				var $tr = $(this).closest('tr');
 				var idEmptyFlag = false; // requiere for refresh
 				var id = $tr.attr('id');
@@ -510,11 +533,11 @@
 					return;
 
 				var d = $form.serializeArray();
-				
-				d.push({ name: "Id", value: data[37] });
+
+				d.push({ name: "Id", value: data[38] });
 				d.push({ name: "ClientId", value: data[0] });
-				d.push({ name: "SubReportId", value: '@Model.Id' });				    
-				       
+				d.push({ name: "SubReportId", value: '@Model.Id' });
+				//d.push({ name: "UniqueCircumstances", value: data[37] });
 				for (var i=1;i<=31;i++)
 				{
 					var b = $('#dlist' + i).is(':checked');
@@ -524,7 +547,7 @@
 
                 d.push({ name: "IE", value: Math.random() });
                 d.push({ name: "selMonth", value: $('.month').val()})
-                  
+
 			var dd = {};
 			for (var i in d) {
 				dd[d[i].name] = d[i].value;
@@ -664,113 +687,117 @@
         <table class="grid">
             <thead>
                 <tr>
-				<tr>
-					<th name="id" class="ui-state-default">&nbsp;</th>
+                <tr>
+                    <th name="id" class="ui-state-default">&nbsp;</th>
 
-					<th name="cl_name" class="ui-state-default">&nbsp;</th>
-					<th name="cl_firtsname" class="ui-state-default">&nbsp;</th>
-					<th name="cl_lastname" class="ui-state-default">&nbsp;</th>
-					<th name="cl_approval_status" class="ui-state-default">&nbsp;</th>
+                    <th name="cl_name" class="ui-state-default">&nbsp;</th>
+                    <th name="cl_firtsname" class="ui-state-default">&nbsp;</th>
+                    <th name="cl_lastname" class="ui-state-default">&nbsp;</th>
+                    <th name="cl_approval_status" class="ui-state-default">&nbsp;</th>
 
-					<th name="1" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="2" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="3" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="4" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="5" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="6" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="7" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="8" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="9" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="10" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="11" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="12" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="13" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="14" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="15" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="16" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="17" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="18" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="19" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="20" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="21" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="22" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="23" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="24" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="25" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="26" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="27" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="28" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="29" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="30" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
-					<th name="31" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="1" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="2" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="3" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="4" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="5" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="6" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="7" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="8" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="9" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="10" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="11" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="12" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="13" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="14" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="15" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="16" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="17" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="18" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="19" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="20" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="21" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="22" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="23" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="24" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="25" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="26" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="27" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="28" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="29" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="30" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
+                    <th name="31" class="weekday ui-state-default">&nbsp;&nbsp;&nbsp;</th>
 
-					<th name="visit_count" class="ui-state-default">&nbsp;</th>
+                    <th name="visit_count" class="ui-state-default">&nbsp;</th>
+                    <th class="ui-state-default" data-name="UniqueCircumstances">&nbsp;</th>
 
-					@if (Model.CanBeEdited)
-					{
-						<th ui-state-default>&nbsp;&nbsp;&nbsp;</th>
-					}
-				</tr>
-
-
-				<tr>
-
-					<th>ID</th>
-
-					<th dataname="name_count" datatype="string" class="edit string">
-						Client Name
-					</th>
-					<th dataname="last_name_count" datatype="string" class="edit string">
-						Client First Name
-					</th>
-					<th dataname="first_name_count" datatype="string" class="edit string">
-						Client Last Name
-					</th>
-					<th dataname="approval_status_count" datatype="string" class="edit string">
-						Client Approval Status
-					</th>
-					<th dataname="dlist1" datatype="bool" class="edit bool">1</th>
-					<th dataname="dlist2" datatype="bool" class="edit bool">2</th>
-					<th dataname="dlist3" datatype="bool" class="edit bool">3</th>
-					<th dataname="dlist4" datatype="bool" class="edit bool">4</th>
-					<th dataname="dlist5" datatype="bool" class="edit bool">5</th>
-					<th dataname="dlist6" datatype="bool" class="edit bool">6</th>
-					<th dataname="dlist7" datatype="bool" class="edit bool">7</th>
-					<th dataname="dlist8" datatype="bool" class="edit bool">8</th>
-					<th dataname="dlist9" datatype="bool" class="edit bool">9</th>
-					<th dataname="dlist10" datatype="bool" class="edit bool">10</th>
-					<th dataname="dlist11" datatype="bool" class="edit bool">11</th>
-					<th dataname="dlist12" datatype="bool" class="edit bool">12</th>
-					<th dataname="dlist13" datatype="bool" class="edit bool">13</th>
-					<th dataname="dlist14" datatype="bool" class="edit bool">14</th>
-					<th dataname="dlist15" datatype="bool" class="edit bool">15</th>
-					<th dataname="dlist16" datatype="bool" class="edit bool">16</th>
-					<th dataname="dlist17" datatype="bool" class="edit bool">17</th>
-					<th dataname="dlist18" datatype="bool" class="edit bool">18</th>
-					<th dataname="dlist19" datatype="bool" class="edit bool">19</th>
-					<th dataname="dlist20" datatype="bool" class="edit bool">20</th>
-					<th dataname="dlist21" datatype="bool" class="edit bool">21</th>
-					<th dataname="dlist22" datatype="bool" class="edit bool">22</th>
-					<th dataname="dlist23" datatype="bool" class="edit bool">23</th>
-					<th dataname="dlist24" datatype="bool" class="edit bool">24</th>
-					<th dataname="dlist25" datatype="bool" class="edit bool">25</th>
-					<th dataname="dlist26" datatype="bool" class="edit bool">26</th>
-					<th dataname="dlist27" datatype="bool" class="edit bool">27</th>
-					<th dataname="dlist28" datatype="bool" class="edit bool">28</th>
-					<th dataname="dlist29" datatype="bool" class="edit bool">29</th>
-					<th dataname="dlist30" datatype="bool" class="edit bool">30</th>
-					<th dataname="dlist31" datatype="bool" class="edit bool">31</th>
-
-					<th dataname="visit_count" datatype="int" class="edit int">
-						Visit Count
-					</th>
+                    @if (Model.CanBeEdited)
+                    {
+                        <th ui-state-default>&nbsp;&nbsp;&nbsp;</th>
+                    }
+                </tr>
 
 
-					@if (Model.CanBeEdited)
-					{
-						<th>&nbsp;</th>
-					}
-				</tr>
+                <tr>
+
+                    <th>ID</th>
+
+                    <th dataname="name_count" datatype="string" class="edit string">
+                        Client Name
+                    </th>
+                    <th dataname="last_name_count" datatype="string" class="edit string">
+                        Client First Name
+                    </th>
+                    <th dataname="first_name_count" datatype="string" class="edit string">
+                        Client Last Name
+                    </th>
+                    <th dataname="approval_status_count" datatype="string" class="edit string">
+                        Client Approval Status
+                    </th>
+                    <th dataname="dlist1" datatype="bool" class="edit bool">1</th>
+                    <th dataname="dlist2" datatype="bool" class="edit bool">2</th>
+                    <th dataname="dlist3" datatype="bool" class="edit bool">3</th>
+                    <th dataname="dlist4" datatype="bool" class="edit bool">4</th>
+                    <th dataname="dlist5" datatype="bool" class="edit bool">5</th>
+                    <th dataname="dlist6" datatype="bool" class="edit bool">6</th>
+                    <th dataname="dlist7" datatype="bool" class="edit bool">7</th>
+                    <th dataname="dlist8" datatype="bool" class="edit bool">8</th>
+                    <th dataname="dlist9" datatype="bool" class="edit bool">9</th>
+                    <th dataname="dlist10" datatype="bool" class="edit bool">10</th>
+                    <th dataname="dlist11" datatype="bool" class="edit bool">11</th>
+                    <th dataname="dlist12" datatype="bool" class="edit bool">12</th>
+                    <th dataname="dlist13" datatype="bool" class="edit bool">13</th>
+                    <th dataname="dlist14" datatype="bool" class="edit bool">14</th>
+                    <th dataname="dlist15" datatype="bool" class="edit bool">15</th>
+                    <th dataname="dlist16" datatype="bool" class="edit bool">16</th>
+                    <th dataname="dlist17" datatype="bool" class="edit bool">17</th>
+                    <th dataname="dlist18" datatype="bool" class="edit bool">18</th>
+                    <th dataname="dlist19" datatype="bool" class="edit bool">19</th>
+                    <th dataname="dlist20" datatype="bool" class="edit bool">20</th>
+                    <th dataname="dlist21" datatype="bool" class="edit bool">21</th>
+                    <th dataname="dlist22" datatype="bool" class="edit bool">22</th>
+                    <th dataname="dlist23" datatype="bool" class="edit bool">23</th>
+                    <th dataname="dlist24" datatype="bool" class="edit bool">24</th>
+                    <th dataname="dlist25" datatype="bool" class="edit bool">25</th>
+                    <th dataname="dlist26" datatype="bool" class="edit bool">26</th>
+                    <th dataname="dlist27" datatype="bool" class="edit bool">27</th>
+                    <th dataname="dlist28" datatype="bool" class="edit bool">28</th>
+                    <th dataname="dlist29" datatype="bool" class="edit bool">29</th>
+                    <th dataname="dlist30" datatype="bool" class="edit bool">30</th>
+                    <th dataname="dlist31" datatype="bool" class="edit bool">31</th>
+
+                    <th dataname="visit_count" datatype="int" class="edit int">
+                        Visit Count
+                    </th>
+
+                    <th dataname="UniqueCircumstances" datatype="string" class="edit string">
+                        Unique Circumstances
+                    </th>
+
+                    @if (Model.CanBeEdited)
+                    {
+                        <th>&nbsp;</th>
+                    }
+                </tr>
             </thead>
             <tbody></tbody>
         </table>

@@ -1,7 +1,17 @@
 ﻿@{
     ViewBag.Title = "Index";
-    
-}
 
+}
+@if (HttpContext.Current.User.IsInRole(CC.Data.FixedRoles.SuperUser.ToString()))
+    {
 <h2>
-    Admin Home</h2>
+    Super User Home
+</h2>
+
+}
+else
+{
+<h2>
+    Admin Home
+</h2>
+}

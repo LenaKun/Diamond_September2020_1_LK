@@ -5,9 +5,9 @@
 		Layout = "~/Views/AppBudgets/_Layout.cshtml";
 	}
 	<h2>Budgets List </h2>
-	<fieldset>
-		<legend>Filter</legend>
-		@using (Html.BeginForm())
+    <fieldset>
+        <legend>Filter</legend>
+        @using (Html.BeginForm())
         {
             if (!User.IsInRole("RegionReadOnly"))
             {
@@ -17,14 +17,22 @@
                 </div>
             }
             <div class="editor-item">
+               <label>Country:</label>
+               @Html.Editor("countryId")
+            </div>
+            <div class="editor-item">
+                <label>State:</label>
+                @Html.Editor("stateId")
+            </div>
+            <div class="editor-item">
                 <label>Ser:</label>
                 @Html.Editor("agencyGroupId")
             </div>
             if (!User.IsInRole("BMF"))
             {
                 <div class="editor-item">
-                <label>Status:</label>
-                @Html.DropDownList("statusId", "")
+                    <label>Status:</label>
+                    @Html.DropDownList("statusId", "")
                 </div>
             }
             <div class="editor-item">
@@ -33,10 +41,10 @@
             </div>
             if (!User.IsInRole("BMF"))
             {
-            <div class="editor-item">
-                <label>GG Only</label>
-                @Html.CheckBox("GGOnly", ((bool?)ViewBag.GGOnly) == true)
-            </div>
+                <div class="editor-item">
+                    <label>GG Only</label>
+                    @Html.CheckBox("GGOnly", ((bool?)ViewBag.GGOnly) == true)
+                </div>
             }
             <div class="editor-item">
                 <button type="submit" class="submit" name="filter">Filter</button>
@@ -79,6 +87,84 @@
 							}
 						}
 					});
+
+					var country = $('#countryId').select2({
+						width: 300,
+						allowClear: true,
+						placeholder: "All Countries",
+						initSelection: function (element, callback) {
+							var id = $(element).val();
+							if (id !== "") {
+								$.ajax('@Url.Content("~/data/dataservice.svc/Countries")' + '(' + id + ')', {
+									dataType: "json",
+								}).done(function (data) {
+									var a = data.d;
+									callback({ id: a.Id, text: a.Name });
+								}).fail(function () {
+									callback(null);
+								});
+							}
+						},
+						ajax: {
+							url: '@Url.Content("~/data/dataservice.svc/Countries")',
+							dataType: "json",
+							data: function (term) {
+								var filters = [];
+								if (term) {
+									filters.push("substringof('" + escape(term) + "', Name) eq true");
+								}
+								return {
+									"$filter": filters.join(" and "),
+									"$orderby": "Name"
+								};
+							},
+							results: function (data) {
+								return {
+									results: $.map(data.d, function (a) { return { id: a.Id, text: a.Name } })
+								};
+							}
+						}
+					});
+
+					var state = $('#stateId').select2({
+						width: 300,
+						allowClear: true,
+						placeholder: "All States",
+						initSelection: function (element, callback) {
+							var id = $(element).val();
+							if (id !== "") {
+								$.ajax('@Url.Content("~/data/dataservice.svc/States")' + '(' + id + ')', {
+									dataType: "json",
+								}).done(function (data) {
+									var a = data.d;
+									callback({ id: a.Id, text: a.Name });
+								}).fail(function () {
+									callback(null);
+								});
+							}
+						},
+						ajax: {
+							url: '@Url.Content("~/data/dataservice.svc/States")',
+							dataType: "json",
+							data: function (term) {
+								var filters = [];
+								if (term) {
+									filters.push("substringof('" + escape(term) + "', Name) eq true");
+								}
+								return {
+									"$filter": filters.join(" and "),
+									"$orderby": "Name"
+								};
+							},
+							results: function (data) {
+								return {
+									results: $.map(data.d, function (a) { return { id: a.Id, text: a.Name } })
+								};
+							}
+						}
+					});
+
+
 					var agencyGroup = $('#agencyGroupId').select2({
 						width: 300,
 						allowClear: true,
@@ -133,8 +219,8 @@
                 </script>
                 <button type="button" id="exportBtn">Export to Excel</button>
             </div>
-            }
-</fieldset>
+        }
+    </fieldset>
 	@Html.Grid(Model).Columns(column =>
 {
 	column.For(f => f.Id);
@@ -164,14 +250,17 @@
 
 		$('#exportBtn').click(function () {
 		    window.location.href = "@Url.Action("Export")?regionId=" + $('#regionId').val()
-		        + "&agencyGroupId=" + $('#agencyGroupId').val()
+				+ "&agencyGroupId=" + $('#agencyGroupId').val()
+				+ "&agencyGroupId=" + $('#agencyGroupId').val()
+				+ "&countryId=" + $('#countryId').val()
+                + "&stateId=" + $('#stateId').val()
 				+ "&statusId=" + $('#statusId').val()
 				+ "&year=" + $('#year').val()
 				+ "&GGOnly=" + $('#GGOnly').prop('checked');
 		});
 
 	</script>
-	@if (User.IsInRole(FixedRoles.Admin.ToString()) || User.IsInRole(FixedRoles.Ser.ToString()) || User.IsInRole(FixedRoles.SerAndReviewer.ToString()))
+	@if (User.IsInRole(FixedRoles.Admin.ToString()) || User.IsInRole(FixedRoles.Ser.ToString()) || User.IsInRole(FixedRoles.SerAndReviewer.ToString()) || User.IsInRole(FixedRoles.SuperUser.ToString()))
 	{
 		<p>@Html.ActionLink("Create Budget", "Create", null, new { @class = "button" })</p>
 	}

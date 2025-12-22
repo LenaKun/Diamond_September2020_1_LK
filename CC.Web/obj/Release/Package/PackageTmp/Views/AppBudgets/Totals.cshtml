@@ -4,87 +4,159 @@
 
 }
 <fieldset>
-	<legend>Totals</legend>
-	<div>
-		<label>
-			Total grant as Specified by Ser:</label>
-		<span class="display-field">@Html.DisplayFor(f=>f.CcGrant)</span>
-	</div>
-    @if(!User.IsInRole("BMF"))
+    <legend>Totals</legend>
+    <div>
+        <label>
+            Total grant as Specified by Ser:
+        </label>
+        <span class="display-field">@Html.DisplayFor(f => f.CcGrant)</span>
+    </div>
+    @if (!User.IsInRole("BMF"))
     {
-	    <div>
-		    <label>
-			    Total Required Match as Specified by Ser:</label>
-		    @Html.DisplayFor(f=>f.RequiredMatch)
-	    </div>
-	    <div>
-		    <label>
-			    Total Agency Contribution as Specified by Ser:</label>
-		    @Html.DisplayFor(f=>f.AgencyContribution)
-	    </div>
+        <div>
+            <label>
+                Total Required Match as Specified by Ser:
+            </label>
+            @Html.DisplayFor(f => f.RequiredMatch)
+        </div>
+        <div>
+            <label>
+                Total Agency Contribution as Specified by Ser:
+            </label>
+            @Html.DisplayFor(f => f.AgencyContribution)
+        </div>
     }
-	<p></p>
-	<div>
-		<label>
-			Total CC Grant:
-		</label>
-		@Html.DisplayFor(f=>f.AppAmount)
-	</div>
-    @if(!User.IsInRole("BMF"))
+    <p></p>
+    <div>
+        <label>
+            Total CC Grant:
+        </label>
+        @Html.DisplayFor(f => f.AppAmount)
+    </div>
+    <div>
+        <label>
+            Total BNF grant as specified by Ser:
+        </label>
+        @Html.DisplayFor(f => f.BNFGrant)
+    </div>
+    <div>
+        <label>
+            Total BNF Grant:
+        </label>
+        @Html.DisplayFor(f => f.TotalBNFGrantApp)
+    </div>
+    @if (!User.IsInRole("BMF"))
     {
-	    <div>
-		    <label>
-			    Total Required Match:</label>
-		    @Html.DisplayFor(f=>f.AppMatch)
-	    </div>
+        <div>
+            <label>
+                Total Required Match:
+            </label>
+            @Html.DisplayFor(f => f.AppMatch)
+        </div>
     }
-	<div>
-		<label>Total Spent:</label>
-		@Html.DisplayFor(f => f.Spend)
-	</div>
-    @if(Model.isLastReport)
+    <div>
+        <label>Total Spent:</label>
+        @Html.DisplayFor(f => f.Spend)
+    </div>
+    <div>
+        <label>Total BNF Spent:</label>
+        @Html.DisplayFor(f => f.TotalBNFSpend)
+    </div>
+    @if (Model.isLastReport)
     {
         <div>
             <label>Cancellation Amount:</label>
             @Html.DisplayFor(f => f.CancellationAmount)
         </div>
     }
-	<div>
-		<label>Administrative overhead percentage:</label>
-		@Html.DisplayFor(f=>f.AdminPercentage)
-	</div>
-	<div>
-		<label>Home care percentage:</label>
-		@Html.DisplayFor(f=>f.HcPercentage)
-	</div>
-	<div>
-		<label>Other percentage:</label>
-		@Html.DisplayFor(f=>f.OtherPercentage)
-	</div>
-	<div>
-	@if (Model.AgencyContributionRequired && !User.IsInRole("BMF"))
+    <div>
+        <label>Administrative overhead percentage:</label>
+        @Html.DisplayFor(f => f.AdminPercentage)
+    </div>
+    <div>
+        <label>Home care percentage:</label>
+        @Html.DisplayFor(f => f.HcPercentage)
+    </div>
+    <div>
+        <label>Other percentage:</label>
+        @Html.DisplayFor(f => f.OtherPercentage)
+    </div>
+    <br />
+    @if (!User.IsInRole("BMF"))
     {
-		<span>Agency Contribution for this App is required</span>
+        <legend>Application Caps:</legend>
+
+        @*<div class="display-item">
+                @Html.LabelFor(f => f.ReimbursementCosts.OtherServiceMax)
+                @Html.DisplayFor(f => f.ReimbursementCosts.OtherServiceMax)
+
+            </div>*@
+        @*<div class="display-item">
+                @Html.LabelFor(f => f.ReimbursementCosts.HomecareMin)
+                @Html.DisplayFor(f => f.ReimbursementCosts.HomecareMin)
+
+            </div>*@
+        @*<div class="display-item">
+                @Html.LabelFor(f => f.ReimbursementCosts.AdminMax)
+                @Html.DisplayFor(f => f.ReimbursementCosts.AdminMax)
+
+            </div>*@
+        <div>
+            <label>Total Admin Allowed:</label>
+            @Html.DisplayFor(f => f.MaxAdminAmount)
+        </div>
+        <div>
+            <label>Cap for Homecare - Case Management Personnel:</label>
+            @Html.DisplayFor(f => f.MaxHcCaseManagementPersonnel)
+        </div>
+        if (User.IsInRole("admin") || User.IsInRole("GlobalOfficer") || User.IsInRole("SuperUser") || User.IsInRole(CC.Data.FixedRoles.RegionOfficer.ToString()) || User.IsInRole(CC.Data.FixedRoles.RegionAssistant.ToString()) || User.IsInRole("GlobalReadOnly"))
+        {
+            <div>
+                <label>Allowable Cap for Homecare – Case Management Personnel:</label>
+                @Html.DisplayFor(f => f.AllowableHcCapCaseManagementPersonnel)
+            </div>
+        }
+        <div>
+            <label>Cap for Other Services - Personnel - Other and Other Services - Personnel - Other with names:</label>
+            @Html.DisplayFor(f => f.MaxServicesPersonnelOther)
+        </div>
     }
-	</div>
-	<ul>
-	@if (Model.AgencyTotals.Count > 1)
- {
- <text>
-	@foreach (var f in Model.AgencyTotals)
- {
-		<li>
-			<label>Agency</label>@Html.DisplayFor(model=>f.AgencyName)
-			<label>CC Grant</label>@Html.DisplayFor(model=>f.CcGrant)
-            @if(!User.IsInRole("BMF"))
-            {
-			    <label>Required Match</label>@Html.DisplayFor(model=>f.RequiredMatch)
-			    <label>Agency Contribution</label>@Html.DisplayFor(model=>f.AgencyContribution)
-            }
-		</li>
- }
- </text>
- }
-	 </ul>
-	
+
+
+    @*<div class="display-item">
+            @Html.LabelFor(f => f.ReimbursementCosts.FuneralExpenses)
+            @Html.DisplayFor(f => f.ReimbursementCosts.FuneralExpenses)
+
+        </div>*@
+    </td>
+    </tr>
+    </table>
+
+
+    <div>
+        @if (Model.AgencyContributionRequired && !User.IsInRole("BMF"))
+        {
+            <span>Agency Contribution for this App is required</span>
+        }
+    </div>
+    <ul>
+        @if (Model.AgencyTotals.Count > 1)
+        {
+            <text>
+                @foreach (var f in Model.AgencyTotals)
+                {
+                    <li>
+                        <label>Agency</label>@Html.DisplayFor(model => f.AgencyName)
+                        <label>CC Grant</label>@Html.DisplayFor(model => f.CcGrant)
+                        @if (!User.IsInRole("BMF"))
+                        {
+                            <label>Required Match</label>@Html.DisplayFor(model => f.RequiredMatch)
+                            <label>Agency Contribution</label>@Html.DisplayFor(model => f.AgencyContribution)
+                        }
+                    </li>
+                }
+            </text>
+        }
+    </ul>
+
 </fieldset>

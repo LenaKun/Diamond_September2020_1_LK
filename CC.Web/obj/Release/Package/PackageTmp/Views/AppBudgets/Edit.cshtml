@@ -1,6 +1,6 @@
 ﻿@model CC.Web.Models.AppBudgetEditModel
 @section Header{
-	<script>
+    <script>
 		window.updateTotals = function () {
 			$('div#totals').load('@Url.Action("Totals", new { id = Model.AppBudget.Id })' + '?IE=' + Math.random());
 		};
@@ -12,40 +12,40 @@
 				dataTable.fnUpdate(ccgrant, tr, 4);
 			});
 		};
-	</script>
+    </script>
 }
 <h2>
-	Edit
+    Edit
 </h2>
 
 
 @using (Html.BeginForm())
 {
-	@Html.HiddenFor(f => f.AppBudget.Id);	
-	@Html.Partial("Header", Model.AppBudget)
-	
-	<form>
-	@Html.Grid(Model.AppBudgetServices).Attributes(new Dictionary<string,object>{ {"id",Html.FieldIdFor(f=>f.AppBudgetServices)}}).Columns(column =>
-	{
-		column.For(f => f.Id);
-		column.For(f => f.AgencyName).Named("Agency");
-		column.For(f => f.ServiceType).Named("Service Type");
-		column.For(f => f.ServiceName).Named("Service");
-		column.For(f => f.CCGrant.Format()).Named("CC Grant");
-		column.For(f => f.CurrencyCode).Named("CUR");
-		column.For(f => f.RequiredMatch.Format()).Named("Required Match");
-		column.For(f => f.CurrencyCode).Named("CUR");
-		column.For(f => f.AgencyContribution.Format()).Named("Agency Contribution");
-		column.For(f => f.CurrencyCode).Named("CUR");
-		column.For(f => f.Remarks).Named("Remarks");
-		column.For(f => string.Empty).Named(string.Empty);
-        column.For(f => f.ServicePersonnel);
-	})
-	</form>
-	
-									 if (Model.AppBudgetServices.Any())
-									 {
-	<script>
+    @Html.HiddenFor(f => f.AppBudget.Id);
+    @Html.Partial("Header", Model.AppBudget)
+
+    <form>
+        @Html.Grid(Model.AppBudgetServices).Attributes(new Dictionary<string,object>{ {"id",Html.FieldIdFor(f=>f.AppBudgetServices)}}).Columns(column =>
+        {
+            column.For(f => f.Id);
+            column.For(f => f.AgencyName).Named("Agency");
+            column.For(f => f.ServiceType).Named("Service Type");
+            column.For(f => f.ServiceName).Named("Service");
+            column.For(f => f.CCGrant.Format()).Named("CC Grant");
+            column.For(f => f.CurrencyCode).Named("CUR");
+            column.For(f => f.RequiredMatch.Format()).Named("Required Match");
+            column.For(f => f.CurrencyCode).Named("CUR");
+            column.For(f => f.AgencyContribution.Format()).Named("Agency Contribution");
+            column.For(f => f.CurrencyCode).Named("CUR");
+            column.For(f => f.Remarks).Named("Remarks");
+            column.For(f => string.Empty).Named(string.Empty);
+            column.For(f => f.ServicePersonnel);
+        })
+    </form>
+
+    if (Model.AppBudgetServices.Any())
+    {
+        <script>
 		$(document).ready(function () {
 
 			var oTable = $('table.#@Html.FieldIdFor(f=>f.AppBudgetServices)').dataTable({
@@ -204,15 +204,24 @@
 		});
 
 
-	</script>
-									 }
+        </script>
+    }
 
 }
 <div id="totals">
-	@Html.Action("Totals", new { id = Model.AppBudget.Id })
+    @Html.Action("Totals", new { id = Model.AppBudget.Id })
 </div>
 
-<p>
-	<a class="button submit" href="@Url.Action("Details", "AppBudgets", new { id = Model.AppBudget.Id })">Review Budget and Submit</a>
-</p>
+@if (!User.IsInRole(FixedRoles.AgencyUser) && !User.IsInRole(FixedRoles.AgencyUserAndReviewer))
+{
+    <p>
+        <a class="button submit" href="@Url.Action("Details", "AppBudgets", new { id = Model.AppBudget.Id })">Review Budget and Submit</a>
+    </p>
+}
+else
+{
+    <p>
+        <a class="button submit" href="@Url.Action("Details", "AppBudgets", new { id = Model.AppBudget.Id })">Review Budget</a>
+    </p>
 
+}

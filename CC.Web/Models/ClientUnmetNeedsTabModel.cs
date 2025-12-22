@@ -46,8 +46,12 @@ namespace CC.Web.Models
 			else
 			{
 
-				db.UnmetNeeds.AddObject(this.GetUnmetNeed);
-				try
+				//db.UnmetNeeds.AddObject(this.GetUnmetNeed);
+                var UnmetNeeds = this.GetUnmetNeed;
+                UnmetNeeds.UpdatedBy = permissionsBase.User.Id;
+               // UnmetNeeds.UpdatedAt = DateTime.Now; 
+                db.UnmetNeeds.AddObject(UnmetNeeds);
+                try
 				{
 					db.SaveChanges();
 				}
@@ -79,7 +83,7 @@ namespace CC.Web.Models
 		{
 			get
 			{
-                this.WeeklyStartDate  = DateTime.Today;
+               // this.WeeklyStartDate  = DateTime.Today;
 				var gh = new UnmetNeed { ClientId = this.ClientId, StartDate = this.WeeklyStartDate, WeeklyHours = this.WeeklyHours };
                 //var gh = new UnmetNeed { ClientId = this.ClientId, StartDate = this.s, WeeklyHours = this.WeeklyHours };
                 return gh;

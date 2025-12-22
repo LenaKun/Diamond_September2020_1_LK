@@ -31,7 +31,7 @@ AS
 				where i.ImportId = @importId and
 				(--eligibility check
 					(c.JoinDate < mr.[End]) and
-					(dbo.fnRepDateValid(c.LeaveDate, c.DeceasedDate,  coalesce(i.Date,[End]), i.remarks, iif(c.AustrianEligible=1 or c.RomanianEligible=1,1,0)) = 1) and
+					(dbo.fnRepDateValid(c.LeaveDate, c.DeceasedDate, AppBudgetServices.ServiceId,  coalesce(i.Date,[End]), i.remarks, iif(c.AustrianEligible=1 or c.RomanianEligible=1,1,0)) = 1) and
 					(c.AgencyId = appbudgetservices.AgencyId) and
 					(i.[Date] between mr.[Start] and mr.[End]) and
 					
@@ -89,7 +89,7 @@ AS
 				where i.ImportId = @importId and
 				(--eligibility check
 					(c.JoinDate < coalesce(case when s.ReportingMethodId = 14 then dateadd(day, 1, i.Date) else dateadd(month, 1, i.Date) end, mr.[End])) and
-					(dbo.fnRepDateValid(c.LeaveDate, c.DeceasedDate,  coalesce(i.Date,mr.[End]), i.remarks, iif(c.AustrianEligible=1 or c.RomanianEligible=1,1,0)) = 1) and
+					(dbo.fnRepDateValid(c.LeaveDate, c.DeceasedDate, AppBudgetServices.ServiceId,  coalesce(i.Date,mr.[End]), i.remarks, iif(c.AustrianEligible=1 or c.RomanianEligible=1,1,0)) = 1) and
 					(c.AgencyId = appbudgetservices.AgencyId) and
 					(i.[Date] between mr.[Start] and mr.[End]) and
 					--(c.govhchours is not null)  and 

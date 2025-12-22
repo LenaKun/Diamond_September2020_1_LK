@@ -815,6 +815,108 @@ namespace CC.Data
             get { return _hcCapsTableRaw_Original  ?? (_hcCapsTableRaw_Original = CreateObjectSet<HcCapsTableRaw_Original>("HcCapsTableRaw_Original")); }
         }
         private ObjectSet<HcCapsTableRaw_Original> _hcCapsTableRaw_Original;
+    
+        public virtual IObjectSet<HcCapsTableRaw_2022> HcCapsTableRaw_2022
+        {
+            get { return _hcCapsTableRaw_2022  ?? (_hcCapsTableRaw_2022 = CreateObjectSet<HcCapsTableRaw_2022>("HcCapsTableRaw_2022")); }
+        }
+        private ObjectSet<HcCapsTableRaw_2022> _hcCapsTableRaw_2022;
+    
+        public virtual IObjectSet<CC_Agency_Portal_Paneem> CC_Agency_Portal_Paneem
+        {
+            get { return _cC_Agency_Portal_Paneem  ?? (_cC_Agency_Portal_Paneem = CreateObjectSet<CC_Agency_Portal_Paneem>("CC_Agency_Portal_Paneem")); }
+        }
+        private ObjectSet<CC_Agency_Portal_Paneem> _cC_Agency_Portal_Paneem;
+    
+        public virtual IObjectSet<HcCapsTableRaw_2024> HcCapsTableRaw_2024
+        {
+            get { return _hcCapsTableRaw_2024  ?? (_hcCapsTableRaw_2024 = CreateObjectSet<HcCapsTableRaw_2024>("HcCapsTableRaw_2024")); }
+        }
+        private ObjectSet<HcCapsTableRaw_2024> _hcCapsTableRaw_2024;
+    
+        public virtual IObjectSet<AgencyContacts> AgencyContacts
+        {
+            get { return _agencyContacts  ?? (_agencyContacts = CreateObjectSet<AgencyContacts>("AgencyContacts")); }
+        }
+        private ObjectSet<AgencyContacts> _agencyContacts;
+    
+        public virtual IObjectSet<GOIBenefitTypes> GOIBenefitTypes
+        {
+            get { return _gOIBenefitTypes  ?? (_gOIBenefitTypes = CreateObjectSet<GOIBenefitTypes>("GOIBenefitTypes")); }
+        }
+        private ObjectSet<GOIBenefitTypes> _gOIBenefitTypes;
+    
+        public virtual IObjectSet<LegacyTypes> LegacyTypes
+        {
+            get { return _legacyTypes  ?? (_legacyTypes = CreateObjectSet<LegacyTypes>("LegacyTypes")); }
+        }
+        private ObjectSet<LegacyTypes> _legacyTypes;
+    
+        public virtual IObjectSet<UnmetNeedsProgramTypes> UnmetNeedsProgramTypes
+        {
+            get { return _unmetNeedsProgramTypes  ?? (_unmetNeedsProgramTypes = CreateObjectSet<UnmetNeedsProgramTypes>("UnmetNeedsProgramTypes")); }
+        }
+        private ObjectSet<UnmetNeedsProgramTypes> _unmetNeedsProgramTypes;
+    
+        public virtual IObjectSet<CompensationRights> CompensationRights
+        {
+            get { return _compensationRights  ?? (_compensationRights = CreateObjectSet<CompensationRights>("CompensationRights")); }
+        }
+        private ObjectSet<CompensationRights> _compensationRights;
+    
+        public virtual IObjectSet<Maintenance> Maintenance
+        {
+            get { return _maintenance  ?? (_maintenance = CreateObjectSet<Maintenance>("Maintenance")); }
+        }
+        private ObjectSet<Maintenance> _maintenance;
+    
+        public virtual IObjectSet<EmergencyReportPurposeOfGrant> EmergencyReportPurposeOfGrant
+        {
+            get { return _emergencyReportPurposeOfGrant  ?? (_emergencyReportPurposeOfGrant = CreateObjectSet<EmergencyReportPurposeOfGrant>("EmergencyReportPurposeOfGrant")); }
+        }
+        private ObjectSet<EmergencyReportPurposeOfGrant> _emergencyReportPurposeOfGrant;
+    
+        public virtual IObjectSet<EmergencyTypePurposeOfGrant> EmergencyTypePurposeOfGrant
+        {
+            get { return _emergencyTypePurposeOfGrant  ?? (_emergencyTypePurposeOfGrant = CreateObjectSet<EmergencyTypePurposeOfGrant>("EmergencyTypePurposeOfGrant")); }
+        }
+        private ObjectSet<EmergencyTypePurposeOfGrant> _emergencyTypePurposeOfGrant;
+    
+        public virtual IObjectSet<BNFEndDateReasons> BNFEndDateReasons
+        {
+            get { return _bNFEndDateReasons  ?? (_bNFEndDateReasons = CreateObjectSet<BNFEndDateReasons>("BNFEndDateReasons")); }
+        }
+        private ObjectSet<BNFEndDateReasons> _bNFEndDateReasons;
+    
+        public virtual IObjectSet<ImportRemoveFromBNFMailing> ImportRemoveFromBNFMailing
+        {
+            get { return _importRemoveFromBNFMailing  ?? (_importRemoveFromBNFMailing = CreateObjectSet<ImportRemoveFromBNFMailing>("ImportRemoveFromBNFMailing")); }
+        }
+        private ObjectSet<ImportRemoveFromBNFMailing> _importRemoveFromBNFMailing;
+    
+        public virtual IObjectSet<RemoveFromBNFMailing> RemoveFromBNFMailing
+        {
+            get { return _removeFromBNFMailing  ?? (_removeFromBNFMailing = CreateObjectSet<RemoveFromBNFMailing>("RemoveFromBNFMailing")); }
+        }
+        private ObjectSet<RemoveFromBNFMailing> _removeFromBNFMailing;
+    
+        public virtual IObjectSet<PaperRequestForBNFProgram> PaperRequestForBNFProgram
+        {
+            get { return _paperRequestForBNFProgram  ?? (_paperRequestForBNFProgram = CreateObjectSet<PaperRequestForBNFProgram>("PaperRequestForBNFProgram")); }
+        }
+        private ObjectSet<PaperRequestForBNFProgram> _paperRequestForBNFProgram;
+    
+        public virtual IObjectSet<BNFNewClientRequest> BNFNewClientRequest
+        {
+            get { return _bNFNewClientRequest  ?? (_bNFNewClientRequest = CreateObjectSet<BNFNewClientRequest>("BNFNewClientRequest")); }
+        }
+        private ObjectSet<BNFNewClientRequest> _bNFNewClientRequest;
+    
+        public virtual IObjectSet<BNF_population> BNF_population
+        {
+            get { return _bNF_population  ?? (_bNF_population = CreateObjectSet<BNF_population>("BNF_population")); }
+        }
+        private ObjectSet<BNF_population> _bNF_population;
 
         #endregion
 
@@ -2306,7 +2408,7 @@ namespace CC.Data
             }
             return base.ExecuteFunction<NewClientsExport_Result>("NewClientsExport", approvalStatusIdParameter);
         }
-        public ObjectResult<Over105HcHours_Result> Over105HcHours(Nullable<int> regionId, Nullable<int> agencyGroupId, Nullable<int> year, string term, Nullable<int> top, Nullable<int> skip, Nullable<int> userId)
+        public ObjectResult<Over105HcHours_Result> Over105HcHours(Nullable<int> regionId, Nullable<int> agencyGroupId, Nullable<System.DateTime> start, Nullable<System.DateTime> end, string term, Nullable<int> top, Nullable<int> skip, Nullable<int> userId)
         {
     
             ObjectParameter regionIdParameter;
@@ -2331,15 +2433,26 @@ namespace CC.Data
                 agencyGroupIdParameter = new ObjectParameter("agencyGroupId", typeof(int));
             }
     
-            ObjectParameter yearParameter;
+            ObjectParameter startParameter;
     
-            if (year.HasValue)
+            if (start.HasValue)
             {
-                yearParameter = new ObjectParameter("year", year);
+                startParameter = new ObjectParameter("start", start);
             }
             else
             {
-                yearParameter = new ObjectParameter("year", typeof(int));
+                startParameter = new ObjectParameter("start", typeof(System.DateTime));
+            }
+    
+            ObjectParameter endParameter;
+    
+            if (end.HasValue)
+            {
+                endParameter = new ObjectParameter("end", end);
+            }
+            else
+            {
+                endParameter = new ObjectParameter("end", typeof(System.DateTime));
             }
     
             ObjectParameter termParameter;
@@ -2385,7 +2498,7 @@ namespace CC.Data
             {
                 userIdParameter = new ObjectParameter("userId", typeof(int));
             }
-            return base.ExecuteFunction<Over105HcHours_Result>("Over105HcHours", regionIdParameter, agencyGroupIdParameter, yearParameter, termParameter, topParameter, skipParameter, userIdParameter);
+            return base.ExecuteFunction<Over105HcHours_Result>("Over105HcHours", regionIdParameter, agencyGroupIdParameter, startParameter, endParameter, termParameter, topParameter, skipParameter, userIdParameter);
         }
         public ObjectResult<Nullable<int>> PopulateScReport(Nullable<int> subReportId)
         {
@@ -3168,6 +3281,351 @@ namespace CC.Data
                 checkPeriodEndParameter = new ObjectParameter("checkPeriodEnd", typeof(System.DateTime));
             }
             return base.ExecuteFunction<spHcCapsTableRawBefore2021_Result>("spHcCapsTableRawBefore2021", clientidParameter, checkPeriodStartParameter, checkPeriodEndParameter);
+        }
+        public ObjectResult<spHcCapsTableRaw_2022_Result> spHcCapsTableRaw_2022(Nullable<int> clientid, Nullable<System.DateTime> checkPeriodStart, Nullable<System.DateTime> checkPeriodEnd)
+        {
+    
+            ObjectParameter clientidParameter;
+    
+            if (clientid.HasValue)
+            {
+                clientidParameter = new ObjectParameter("clientid", clientid);
+            }
+            else
+            {
+                clientidParameter = new ObjectParameter("clientid", typeof(int));
+            }
+    
+            ObjectParameter checkPeriodStartParameter;
+    
+            if (checkPeriodStart.HasValue)
+            {
+                checkPeriodStartParameter = new ObjectParameter("checkPeriodStart", checkPeriodStart);
+            }
+            else
+            {
+                checkPeriodStartParameter = new ObjectParameter("checkPeriodStart", typeof(System.DateTime));
+            }
+    
+            ObjectParameter checkPeriodEndParameter;
+    
+            if (checkPeriodEnd.HasValue)
+            {
+                checkPeriodEndParameter = new ObjectParameter("checkPeriodEnd", checkPeriodEnd);
+            }
+            else
+            {
+                checkPeriodEndParameter = new ObjectParameter("checkPeriodEnd", typeof(System.DateTime));
+            }
+            return base.ExecuteFunction<spHcCapsTableRaw_2022_Result>("spHcCapsTableRaw_2022", clientidParameter, checkPeriodStartParameter, checkPeriodEndParameter);
+        }
+        public ObjectResult<Over40HcHours_Result> Over40HcHours(Nullable<int> regionId, Nullable<int> agencyGroupId, Nullable<System.DateTime> start, Nullable<System.DateTime> end, string term, Nullable<int> top, Nullable<int> skip, Nullable<int> userId)
+        {
+    
+            ObjectParameter regionIdParameter;
+    
+            if (regionId.HasValue)
+            {
+                regionIdParameter = new ObjectParameter("regionId", regionId);
+            }
+            else
+            {
+                regionIdParameter = new ObjectParameter("regionId", typeof(int));
+            }
+    
+            ObjectParameter agencyGroupIdParameter;
+    
+            if (agencyGroupId.HasValue)
+            {
+                agencyGroupIdParameter = new ObjectParameter("agencyGroupId", agencyGroupId);
+            }
+            else
+            {
+                agencyGroupIdParameter = new ObjectParameter("agencyGroupId", typeof(int));
+            }
+    
+            ObjectParameter startParameter;
+    
+            if (start.HasValue)
+            {
+                startParameter = new ObjectParameter("start", start);
+            }
+            else
+            {
+                startParameter = new ObjectParameter("start", typeof(System.DateTime));
+            }
+    
+            ObjectParameter endParameter;
+    
+            if (end.HasValue)
+            {
+                endParameter = new ObjectParameter("end", end);
+            }
+            else
+            {
+                endParameter = new ObjectParameter("end", typeof(System.DateTime));
+            }
+    
+            ObjectParameter termParameter;
+    
+            if (term != null)
+            {
+                termParameter = new ObjectParameter("term", term);
+            }
+            else
+            {
+                termParameter = new ObjectParameter("term", typeof(string));
+            }
+    
+            ObjectParameter topParameter;
+    
+            if (top.HasValue)
+            {
+                topParameter = new ObjectParameter("top", top);
+            }
+            else
+            {
+                topParameter = new ObjectParameter("top", typeof(int));
+            }
+    
+            ObjectParameter skipParameter;
+    
+            if (skip.HasValue)
+            {
+                skipParameter = new ObjectParameter("skip", skip);
+            }
+            else
+            {
+                skipParameter = new ObjectParameter("skip", typeof(int));
+            }
+    
+            ObjectParameter userIdParameter;
+    
+            if (userId.HasValue)
+            {
+                userIdParameter = new ObjectParameter("userId", userId);
+            }
+            else
+            {
+                userIdParameter = new ObjectParameter("userId", typeof(int));
+            }
+            return base.ExecuteFunction<Over40HcHours_Result>("Over40HcHours", regionIdParameter, agencyGroupIdParameter, startParameter, endParameter, termParameter, topParameter, skipParameter, userIdParameter);
+        }
+        public ObjectResult<spHcCapsTableRaw_2024_Result> spHcCapsTableRaw_2024(Nullable<int> clientid, Nullable<System.DateTime> checkPeriodStart, Nullable<System.DateTime> checkPeriodEnd)
+        {
+    
+            ObjectParameter clientidParameter;
+    
+            if (clientid.HasValue)
+            {
+                clientidParameter = new ObjectParameter("clientid", clientid);
+            }
+            else
+            {
+                clientidParameter = new ObjectParameter("clientid", typeof(int));
+            }
+    
+            ObjectParameter checkPeriodStartParameter;
+    
+            if (checkPeriodStart.HasValue)
+            {
+                checkPeriodStartParameter = new ObjectParameter("checkPeriodStart", checkPeriodStart);
+            }
+            else
+            {
+                checkPeriodStartParameter = new ObjectParameter("checkPeriodStart", typeof(System.DateTime));
+            }
+    
+            ObjectParameter checkPeriodEndParameter;
+    
+            if (checkPeriodEnd.HasValue)
+            {
+                checkPeriodEndParameter = new ObjectParameter("checkPeriodEnd", checkPeriodEnd);
+            }
+            else
+            {
+                checkPeriodEndParameter = new ObjectParameter("checkPeriodEnd", typeof(System.DateTime));
+            }
+            return base.ExecuteFunction<spHcCapsTableRaw_2024_Result>("spHcCapsTableRaw_2024", clientidParameter, checkPeriodStartParameter, checkPeriodEndParameter);
+        }
+        public ObjectResult<spClientReports_Result> spClientReports(Nullable<int> subReportId)
+        {
+    
+            ObjectParameter subReportIdParameter;
+    
+            if (subReportId.HasValue)
+            {
+                subReportIdParameter = new ObjectParameter("SubReportId", subReportId);
+            }
+            else
+            {
+                subReportIdParameter = new ObjectParameter("SubReportId", typeof(int));
+            }
+            return base.ExecuteFunction<spClientReports_Result>("spClientReports", subReportIdParameter);
+        }
+        public ObjectResult<spScRepSource_Result> spScRepSource(Nullable<int> subreportid)
+        {
+    
+            ObjectParameter subreportidParameter;
+    
+            if (subreportid.HasValue)
+            {
+                subreportidParameter = new ObjectParameter("subreportid", subreportid);
+            }
+            else
+            {
+                subreportidParameter = new ObjectParameter("subreportid", typeof(int));
+            }
+            return base.ExecuteFunction<spScRepSource_Result>("spScRepSource", subreportidParameter);
+        }
+        public ObjectResult<spValidateCCGrants_Result> spValidateCCGrants(Nullable<int> mainReportId)
+        {
+    
+            ObjectParameter mainReportIdParameter;
+    
+            if (mainReportId.HasValue)
+            {
+                mainReportIdParameter = new ObjectParameter("MainReportId", mainReportId);
+            }
+            else
+            {
+                mainReportIdParameter = new ObjectParameter("MainReportId", typeof(int));
+            }
+            return base.ExecuteFunction<spValidateCCGrants_Result>("spValidateCCGrants", mainReportIdParameter);
+        }
+        public ObjectResult<spSubreportAmounts_Result> spSubreportAmounts(Nullable<int> mainreportid)
+        {
+    
+            ObjectParameter mainreportidParameter;
+    
+            if (mainreportid.HasValue)
+            {
+                mainreportidParameter = new ObjectParameter("mainreportid", mainreportid);
+            }
+            else
+            {
+                mainreportidParameter = new ObjectParameter("mainreportid", typeof(int));
+            }
+            return base.ExecuteFunction<spSubreportAmounts_Result>("spSubreportAmounts", mainreportidParameter);
+        }
+        public ObjectResult<spValidateReport_Result> spValidateReport(Nullable<int> mainReportId)
+        {
+    
+            ObjectParameter mainReportIdParameter;
+    
+            if (mainReportId.HasValue)
+            {
+                mainReportIdParameter = new ObjectParameter("MainReportId", mainReportId);
+            }
+            else
+            {
+                mainReportIdParameter = new ObjectParameter("MainReportId", typeof(int));
+            }
+            return base.ExecuteFunction<spValidateReport_Result>("spValidateReport", mainReportIdParameter);
+        }
+        public ObjectResult<spHcCapsTableRaw_Transitional_Result> spHcCapsTableRaw_Transitional(Nullable<int> clientid, Nullable<System.DateTime> checkPeriodStart, Nullable<System.DateTime> checkPeriodEnd, Nullable<System.DateTime> nursingStartDate)
+        {
+    
+            ObjectParameter clientidParameter;
+    
+            if (clientid.HasValue)
+            {
+                clientidParameter = new ObjectParameter("clientid", clientid);
+            }
+            else
+            {
+                clientidParameter = new ObjectParameter("clientid", typeof(int));
+            }
+    
+            ObjectParameter checkPeriodStartParameter;
+    
+            if (checkPeriodStart.HasValue)
+            {
+                checkPeriodStartParameter = new ObjectParameter("checkPeriodStart", checkPeriodStart);
+            }
+            else
+            {
+                checkPeriodStartParameter = new ObjectParameter("checkPeriodStart", typeof(System.DateTime));
+            }
+    
+            ObjectParameter checkPeriodEndParameter;
+    
+            if (checkPeriodEnd.HasValue)
+            {
+                checkPeriodEndParameter = new ObjectParameter("checkPeriodEnd", checkPeriodEnd);
+            }
+            else
+            {
+                checkPeriodEndParameter = new ObjectParameter("checkPeriodEnd", typeof(System.DateTime));
+            }
+    
+            ObjectParameter nursingStartDateParameter;
+    
+            if (nursingStartDate.HasValue)
+            {
+                nursingStartDateParameter = new ObjectParameter("nursingStartDate", nursingStartDate);
+            }
+            else
+            {
+                nursingStartDateParameter = new ObjectParameter("nursingStartDate", typeof(System.DateTime));
+            }
+            return base.ExecuteFunction<spHcCapsTableRaw_Transitional_Result>("spHcCapsTableRaw_Transitional", clientidParameter, checkPeriodStartParameter, checkPeriodEndParameter, nursingStartDateParameter);
+        }
+        public ObjectResult<Nullable<int>> ImportRemoveFromBNFMailingProc(Nullable<System.Guid> importId, Nullable<int> userId)
+        {
+    
+            ObjectParameter importIdParameter;
+    
+            if (importId.HasValue)
+            {
+                importIdParameter = new ObjectParameter("ImportId", importId);
+            }
+            else
+            {
+                importIdParameter = new ObjectParameter("ImportId", typeof(System.Guid));
+            }
+    
+            ObjectParameter userIdParameter;
+    
+            if (userId.HasValue)
+            {
+                userIdParameter = new ObjectParameter("userId", userId);
+            }
+            else
+            {
+                userIdParameter = new ObjectParameter("userId", typeof(int));
+            }
+            return base.ExecuteFunction<Nullable<int>>("ImportRemoveFromBNFMailingProc", importIdParameter, userIdParameter);
+        }
+        public ObjectResult<Nullable<int>> ImportRemoveFromBNFMailingCancelProc(Nullable<System.Guid> importId)
+        {
+    
+            ObjectParameter importIdParameter;
+    
+            if (importId.HasValue)
+            {
+                importIdParameter = new ObjectParameter("ImportId", importId);
+            }
+            else
+            {
+                importIdParameter = new ObjectParameter("ImportId", typeof(System.Guid));
+            }
+            return base.ExecuteFunction<Nullable<int>>("ImportRemoveFromBNFMailingCancelProc", importIdParameter);
+        }
+        public ObjectResult<Nullable<int>> ImportCriEAP(Nullable<System.Guid> id)
+        {
+    
+            ObjectParameter idParameter;
+    
+            if (id.HasValue)
+            {
+                idParameter = new ObjectParameter("Id", id);
+            }
+            else
+            {
+                idParameter = new ObjectParameter("Id", typeof(System.Guid));
+            }
+            return base.ExecuteFunction<Nullable<int>>("ImportCriEAP", idParameter);
         }
 
         #endregion

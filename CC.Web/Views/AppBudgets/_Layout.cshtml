@@ -1,20 +1,55 @@
 ﻿@{
-	Layout = "~/Views/Shared/_Layout.cshtml";
-	var s = new Dictionary<string, string>();
-	s.Add("Budgets List", Url.Action("Index", new { controller = "AppBudgets", area = string.Empty }));
-	if (!User.IsInRole("BMF"))
-	{
-		s.Add("New Budget", Url.Action("Create", new { controller = "AppBudgets", area = string.Empty }));
-	}
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var s = new Dictionary<string, string>();
+    s.Add("Budgets List", Url.Action("Index", new { controller = "AppBudgets", area = string.Empty }));
+    if (!User.IsInRole("BMF"))
+    {
+        if (User.IsInRole("Admin") || User.IsInRole("Ser") || User.IsInRole("SerAndReviewer") || User.IsInRole("SuperUser"))
+        {
+            s.Add("New Budget", Url.Action("Create", new { controller = "AppBudgets", area = string.Empty }));
+        }
+    }
 }
 @section SubMenu{
-	<ul id="subMenu" class="menu">
-		@foreach (var link in s)
-		{
-			<li><a href="@link.Value">@link.Key</a></li>
-		}
-            <li><a href="https://grantreporting.claimscon.org/DiamondHelp/budgets/index.html" target="_blank">Help</a></li>
-	</ul>
+    <ul id="subMenu" class="menu">
+        @foreach (var link in s)
+        {
+            <li><a href="@link.Value">@link.Key</a></li>
+        }
+        @*<li><a href="https://grantreporting.claimscon.org/DiamondHelp/budgets/index.html" target="_blank">Help</a></li>*@
+
+        @*@{
+            var username = this.Context.User.Identity.Name;
+        }
+        @if (User.IsInRole("Admin") || User.IsInRole("SuperUser"))
+        {
+            <li><a href="https://grdev.claimscon.org/DiamondHelpDev/en/index.html?status=mod&userid=@username&content=budgets.html" target="_blank">New Help Version</a></li>
+        }
+        else
+        {
+            <li><a href="https://grdev.claimscon.org/DiamondHelpDev/en/index.html?status=normal&userid=@username&content=budgets.html" target="_blank">New Help Version</a></li>
+        }*@
+
+        @*@if (User.IsInRole("Admin") || User.IsInRole("SuperUser"))
+        {
+            <li><a href="https://grdev.claimscon.org/DiamondHelpDev/en/index.html?status=mod&content=budgets.html" target="_blank">New Help Version</a></li>
+        }
+        else
+        {
+            <li><a href="https://grdev.claimscon.org/DiamondHelpDev/en/index.html?status=normal&content=budgets.html" target="_blank">New Help Version</a></li>
+        }*@
+        @*for production:*@
+        @if (User.IsInRole("Admin") || User.IsInRole("SuperUser"))
+        {
+            var username = this.Context.User.Identity.Name;
+            <li><a href="https://grantreporting.claimscon.org/DiamondHelp/en/index.html?status=mod&userid=@username&content=budgets.html" target="_blank">Help</a></li>
+        }
+        else
+        {
+            var username = this.Context.User.Identity.Name;
+            <li><a href="https://grantreporting.claimscon.org/DiamondHelp/en/index.html?status=normal&userid=@username&content=budgets.html" target="_blank">Help</a></li>
+        }
+    </ul>
 	@RenderSection("SubMenu", false)
 }
 @RenderBody()

@@ -15,7 +15,7 @@ using CC.Web.Areas.Admin.Models;
 namespace CC.Web.Areas.Admin.Controllers
 {
 	[PasswordExpirationCheckAttribute()]
-	[CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.Ser, FixedRoles.SerAndReviewer)]
+	[CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.Ser, FixedRoles.SerAndReviewer, FixedRoles.SuperUser)]
 	public class UsersController : AdminControllerBase
 	{
         private readonly log4net.ILog log = log4net.LogManager.GetLogger(typeof(AccountController));
@@ -77,19 +77,31 @@ namespace CC.Web.Areas.Admin.Controllers
 		//
 		// GET: /Admin/Users/Create
 
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.Ser, FixedRoles.SerAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.Ser, FixedRoles.SerAndReviewer, FixedRoles.SuperUser)]
 		public ActionResult Create()
 		{
 			var model = new CC.Web.Models.RegisterModel();
 			model.LoadData(this.db, this.Permissions);
-			return View(model);
+
+			ViewBag.AgencyGroupId = new SelectList(db.AgencyGroups
+				.Where(this.Permissions.AgencyGroupsFilter)
+				.Select(f => new { Id = f.Id, Name = f.DisplayName })
+				.OrderBy(f => f.Name), "Id", "Name", null);
+           // ViewBag.Sers = db.AgencyGroups.OrderBy(f => f.Name).Select(f => new
+           // {
+           //     Id = f.Id,
+           //     Name = f.Name
+           //    // Selected = f.IsAudit
+           // }).ToList().Select(f => new SelectListItem() { Text = f.Name, Value = f.Id.ToString() });
+           //// return View();
+            return View(model);
 		}
 
 		//
 		// POST: /Admin/Users/Create
 
 		[HttpPost]
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.Ser, FixedRoles.SerAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.Ser, FixedRoles.SerAndReviewer, FixedRoles.SuperUser)]
 		public ActionResult Create(CC.Web.Models.RegisterModel model)
 		{
 			//revalidate model with permissions set
@@ -157,10 +169,12 @@ namespace CC.Web.Areas.Admin.Controllers
 		//
 		// GET: /Admin/Users/Edit/5
 
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.Ser, FixedRoles.SerAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.Ser, FixedRoles.SerAndReviewer, FixedRoles.SuperUser)]
 		public ActionResult Edit(int id)
 		{
+           
 			var user = GetAllowedUsers()
+                 
 				.Select(f => new CC.Web.Models.RegEditModel
 				{
 					Id = f.Id,
@@ -176,19 +190,28 @@ namespace CC.Web.Areas.Admin.Controllers
 					UserName = f.UserName,
 					DecimalDisplayDigits = f.DecimalDisplayDigits,
                     TemporaryPassword = f.TemporaryPassword,
-                    Disabled = f.Disabled
+                    Disabled = f.Disabled,
+					AdminDisabledComments = f.AdminDisabledComment
 				})
 				.Single(u => u.Id == id);
 			user.Permissions = this.Permissions;
 			user.LoadData(db, Permissions);
-			return View(user);
+            if (this.Permissions.User.RoleId == 6) //SuperUser
+            {
+                if (user.RoleId == 1 || user.RoleId == 6)//SuperUser can't Edit Admin or SuperUser Roles
+                { return RedirectToAction("Index"); }
+            }
+           
+            
+                return View(user);
+            
 		}
 
 		//
 		// POST: /Admin/Users/Edit/5
 
 		[HttpPost]
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.Ser, FixedRoles.SerAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.Ser, FixedRoles.SerAndReviewer, FixedRoles.SuperUser)]
 		public ActionResult Edit(CC.Web.Models.RegEditModel model)
 		{
 			//revalidate model with permissions set
@@ -279,11 +302,19 @@ namespace CC.Web.Areas.Admin.Controllers
 			return RedirectToAction("Index");
 		}
 
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.Ser, FixedRoles.SerAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.Ser, FixedRoles.SerAndReviewer, FixedRoles.SuperUser)]
 		public ActionResult EnableDisable(int id)
 		{
 			User user = GetAllowedUsers().Single(u => u.Id == id);
-			if (user.Disabled)
+
+            if (this.Permissions.User.RoleId == 6) //SuperUser
+            {
+                if (user.RoleId == 1 || user.RoleId == 6)//SuperUser can't Edit Admin or SuperUser Roles
+                { return RedirectToAction("Index"); }
+            }
+
+
+            if (user.Disabled)
 			{
 				user.Disabled = false;
 			}

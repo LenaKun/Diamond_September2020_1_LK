@@ -28,6 +28,14 @@
             @Html.DisplayFor(model => model.CompensationProgramName)
         </div>
     }
+
+    @if (!(FixedRoles.BMF).HasFlag((FixedRoles)(ViewBag.Permissions as CC.Data.Services.IPermissionsBase).User.RoleId))
+    {
+        <div class="editor-item">
+            @Html.LabelFor(model => model.Email):
+            @Html.DisplayFor(model => model.Email)
+        </div>
+    }
 </div>
 <div class="column2">
     <div class="editor-item">
@@ -49,6 +57,17 @@
     <div class="editor-item">
         @Html.LabelFor(model => model.OtherAddress):
         @Html.DisplayFor(model => model.OtherAddress)
+    </div>
+    <div class="editor-item">
+        @Html.LabelFor(model => model.AuthorizedContactName):
+        @Html.DisplayFor(model => model.AuthorizedContactName)
+    </div>
+    <div class="editor-item">
+        @Html.LabelFor(model => model.AuthorizedContactRelation):
+        @Html.DisplayFor(model => model.AuthorizedContactRelation)</div>
+    <div class="editor-item">
+        @Html.LabelFor(model => model.AuthorizedContactEmail):
+        @Html.DisplayFor(model => model.AuthorizedContactEmail)
     </div>
     <div class="editor-item">
         @Html.LabelFor(model => model.PreviousAddressInIsrael):

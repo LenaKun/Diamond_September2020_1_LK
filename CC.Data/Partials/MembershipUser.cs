@@ -20,7 +20,7 @@ namespace CC.Data
 #if DEBUG
 
 			return true;
-#endif
+ #endif
 			return PasswordHash.ValidatePassword(pass, this.Password);
         }
     }

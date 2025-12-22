@@ -86,9 +86,93 @@ namespace CC.Web.Models
 					};
 			return q.AsQueryable();
 		}
-	}
 
-	public class AgencyReportingHomecareDetailsRow
+        public int GetTotalCount(CC.Data.ccEntities db)
+        {
+            var filtered =
+                from mr in db.MainReports
+                join sr in db.SubReports on mr.Id equals sr.MainReportId
+                join cr in db.ClientReports on sr.Id equals cr.SubReportId
+                join cra in db.ClientAmountReports on cr.Id equals cra.ClientReportId
+                join appbs in db.AppBudgetServices on sr.AppBudgetServiceId equals appbs.Id
+                join appb in db.AppBudgets on appbs.AppBudgetId equals appb.Id
+                join app in db.Apps on appb.AppId equals app.Id
+                join fund in db.Funds on app.FundId equals fund.Id
+                join mfund in db.MasterFunds on fund.MasterFundId equals mfund.Id
+                join s in db.Services on appbs.ServiceId equals s.Id
+                join st in db.ServiceTypes on s.TypeId equals st.Id
+                join a in db.Agencies on appbs.AgencyId equals a.Id
+                join ag in db.AgencyGroups on a.GroupId equals ag.Id
+                join c in db.Countries on ag.CountryId equals c.Id
+                where ag.ExcludeFromReports == false
+                        && s.TypeId == 8
+                        && (s.ReportingMethodId == 5 || s.ReportingMethodId == 14)
+                        && (app.CurrencyId != null)
+                        && (this.IncludeNotSubmittedReports || new[] { 2, 8, 32, 128 }.Contains(mr.StatusId))
+                select cr.ClientId;
+
+            return filtered.Count();
+        }
+
+        public int GetFilteredCount(CC.Data.ccEntities db)
+        {
+            var filtered =
+                from mr in db.MainReports
+                join sr in db.SubReports on mr.Id equals sr.MainReportId
+                join cr in db.ClientReports on sr.Id equals cr.SubReportId
+                join cra in db.ClientAmountReports on cr.Id equals cra.ClientReportId
+                join appbs in db.AppBudgetServices on sr.AppBudgetServiceId equals appbs.Id
+                join appb in db.AppBudgets on appbs.AppBudgetId equals appb.Id
+                join app in db.Apps on appb.AppId equals app.Id
+                join fund in db.Funds on app.FundId equals fund.Id
+                join mfund in db.MasterFunds on fund.MasterFundId equals mfund.Id
+                join s in db.Services on appbs.ServiceId equals s.Id
+                join st in db.ServiceTypes on s.TypeId equals st.Id
+                join a in db.Agencies on appbs.AgencyId equals a.Id
+                join ag in db.AgencyGroups on a.GroupId equals ag.Id
+                join c in db.Countries on ag.CountryId equals c.Id
+                where ag.ExcludeFromReports == false &&
+                      s.TypeId == 8 &&
+                      (s.ReportingMethodId == 5 || s.ReportingMethodId == 14) &&
+                      (this.StartDate == null || mr.Start >= this.StartDate) &&
+                      (this.EndDate == null || mr.Start < this.EndDate) &&
+                      (this.RegionId == null ||
+                       (this.RegionId == 1 ? new int[] { 3, 4, 5, 6, 7 }.Contains(c.RegionId) : c.RegionId == this.RegionId)) &&
+                      (this.CountryId == null || c.Id == this.CountryId) &&
+                      (this.StateId == null || ag.StateId == this.StateId) &&
+                      (this.AgencyId == null || appbs.AgencyId == this.AgencyId) &&
+                      (this.ServiceId == null || s.Id == this.ServiceId) &&
+                      (this.MasterFundId == null || mfund.Id == this.MasterFundId) &&
+                      (this.FundId == null || fund.Id == this.FundId) &&
+                      (this.AppId == null || app.Id == this.AppId) &&
+                      (
+                        (this.RegionId == null || this.RegionId == 1)
+                          ? app.CurrencyId == this.CurId
+                          : (app.CurrencyId == this.CurId ||
+                             db.AppExchangeRates.Any(aex => aex.AppId == app.Id && aex.CurId == this.CurId) ||
+                             (from f in db.Funds
+                              join fex in db.FundExchangeRates on f.Id equals fex.FundId
+                              join fexx in db.FundExchangeRates on f.Id equals fexx.FundId
+                              where f.Id == app.FundId &&
+                                    fex.CurId == app.CurrencyId &&
+                                    fexx.CurId == this.CurId &&
+                                    fex.Value != 0
+                              select (decimal?)(fexx.Value / fex.Value)).Any())
+                      ) &&
+                      (this.ClientId == null || cr.ClientId == this.ClientId) &&
+                      (string.IsNullOrEmpty(this.sSearch) ||
+                       app.Name.Contains(this.sSearch) ||
+                       fund.Name.Contains(this.sSearch) ||
+                       s.Name.Contains(this.sSearch)) &&
+                      (this.IncludeNotSubmittedReports || new[] { 2, 8, 32, 128 }.Contains(mr.StatusId))
+                select cr.ClientId;
+
+            return filtered.Count();
+        }
+
+    }
+
+    public class AgencyReportingHomecareDetailsRow
 	{
 		[System.ComponentModel.DataAnnotations.ScaffoldColumn(false)]
 		public DateTime? Date { get; set; }

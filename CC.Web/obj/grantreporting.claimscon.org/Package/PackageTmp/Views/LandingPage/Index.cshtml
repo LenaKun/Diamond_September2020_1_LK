@@ -7,13 +7,42 @@
 
 <p>@Html.DisplayFor(f => f.TopMessageContent)</p>
 
-@if(Model.FilesList.Count > 0)
+@if (Model.FilesList.Count > 0)
 {
-	<h3>Files</h3>
-	<ul class="landing_page_list">
-		@foreach(var f in Model.FilesList)
-		{
-			<li><a href="@Url.Action("DownloadFile", "LandingPage", new { id = f.Id })">@f.Description</a></li>
-		}
-	</ul>
+    <h3>Files</h3>
+    <ul class="landing_page_list">
+        @foreach (var f in Model.FilesList)
+        {
+            <li><a href="@Url.Action("DownloadFile", "LandingPage", new { id = f.Id })">@f.Description</a></li>
+        }
+    </ul>
 }
+
+@*<!DOCTYPE html>
+    <html>
+    <head>
+        <title>Test page</title>
+    </head>
+    <body>
+        <div>
+            <h1> This is a test page </h1>
+        </div>*@
+
+@if (this.User.IsInRole(FixedRoles.Admin) || this.User.IsInRole(FixedRoles.SuperUser))
+{
+<script id='arn-floating-widget'>
+    var s = document.createElement('script'); s.type = "text/javascript"; s.async = true;
+    // you can set appropriate logged in user identifier below as per your logic
+    var userId = "lenakunisky"; //document.hidden.userId;
+    //alert(userId);
+
+    s.src = "https://arn.upraise.io/rest/arn/latest/widget/widget-init?widgetId=92482dea-da78-4258-8a20-89f513d4721a&clientKey=0542706e-2702-31e0-83a8-a17f32f7d306&userId" + userId;
+    s.onload = s.onreadystatechange = function () {
+        // can add logic to load widget or not
+        var wh = new window.arnWidget();
+    };
+    var h = document.getElementsByTagName('head')[0]; h.appendChild(s);
+</script>
+}
+@*</body>
+    </html>*@

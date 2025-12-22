@@ -1,0 +1,150 @@
+﻿@model CC.Web.Areas.Admin.Models.ClientsIndexModel
+@{
+    ViewBag.Title = "Agency Portal: BNF Confirmed Clients";
+}
+
+
+
+<h2>@ViewBag.Title</h2>
+<div class="editor-item">
+    <button type="button" id="exportBtn">
+        <i class="fa fa-folder-open-o"></i> Export
+    </button>
+    <script type="text/javascript">
+						$(function () {
+						$('#exportBtn').click(function () {
+							var location = '@Url.Action("ExportBNFConfirmedClients", "Clients")?';
+							window.location = location;
+						});
+					});
+    </script>
+
+    @*@Html.LabelFor(model => model.NeedProofOfLifeClientsCount)
+        @Html.DisplayFor(model => model.NeedProofOfLifeClientsCount)
+        <a href="@Url.Action("Index")" style="color:red"><i class="fa fa-refresh"></i></a>*@
+</div>
+
+<table id="bnfconfirmedclientsTable"></table>
+
+<script>
+	$(function () {
+        var oTable = $('#bnfconfirmedclientsTable').dataTable({
+			"aaSorting": [[0, "desc"]],
+
+           // "bProcessing": true,
+           // "bFilter": false,
+            "bServerSide": true,
+       //     "bJQueryUI": true,
+      //      "cache": false,
+	//		"sPaginationType": "full_numbers",
+
+			//"bProcessing": true,
+			//"bServerSide": true,
+			//"bJQueryUI": true,
+   //         "pageLength": 50,
+			//"bFilter": false,
+            "language": {
+                "info": "Showing page _PAGE_ of _PAGES_"
+            },
+
+            // "bAutoWidth": false,
+
+			//"sPaginationType": "full_numbers",
+			"sAjaxSource": '@Url.Action("BNFConfirmedClientsData")',
+			"fnServerParams": function (aoData) {
+				aoData.push({ name: "clientId", value: $('#filterCcId').val() });
+			},
+            "fnInfoCallback": function (oSettings, iStart, iEnd, iMax, iTotal, sPre) {
+
+                // this.recordCount = iTotal;
+               // return sPre;
+                //if (iEnd.value > iMax.value) { return "Showing" + iStart + " to " + iMax + " of " + iMax; }
+                //else {
+				return "Showing " + iStart + " to " + iEnd  + " of " + iTotal + " entries" ; //+ " of " + iMax;
+                //}
+			},
+
+		//	"fnRowCallback": function (nRow, aData, iDisplayIndex) {
+		//	},
+			"aoColumns": [{
+				"mData": "ClientId",
+				"sTitle": "CC ID",
+				"mRender": function (val) {
+					return '<a href="@Url.Action("Details", "Clients")/' + val + '">' + val + '</a>'
+				}
+			}, {
+				"mData": "LastName",
+				"sTitle": "Last Name"
+			}, {
+				"mData": "FirstName",
+				"sTitle": "First Name"
+			}, {
+                "mData": "PostCode",
+				"sTitle": "Post Code"
+   //             }, {
+   //               "mData": "PaneemPostCode",
+   //               "sTitle": "Paneem Post Code"
+			//},// {
+				//"mData": "ClaimType",
+				//"sTitle": "Claim Type"
+
+			},
+                {
+                    "mData": "AgencyName",
+                    "sTitle": "Agency Name"
+				},
+
+				{
+               // "mData": "BNFApplicationSentDate",
+			//	"sTitle": "BNF Letter Sent Date",
+                    "mData": "BNFApplicationSentDate",
+                    "sTitle": "BNF Letter Sent Date",
+			"mRender": function (val) { return renderDate(val); }
+					//}, {
+					//	"mData": "CfsAdminRemarks",
+					//	"sTitle": "CFS Admin Remarks"
+					//}, {
+					//	"mData": "CfsAdminInternalRemarks",
+					//	"sTitle": "CFS Admin Internal Remarks"
+					//}, {
+					//	"mData": "CfsAdminLastUpdate",
+					//	"sTitle": "Last Updated by CFS Admin",
+					//	"mRender": function (val) { return renderDate(val); }
+				},
+                {
+                    // "mData": "BNFApplicationSentDate",
+                    //	"sTitle": "BNF Letter Sent Date",
+                    "mData": "BNFEligibleStartDate",
+                    "sTitle": "BNF Eligible Start Date",
+                    "mRender": function (val) { return renderDate(val); }
+                    //}, {
+                    //	"mData": "CfsAdminRemarks",
+                    //	"sTitle": "CFS Admin Remarks"
+                    //}, {
+                    //	"mData": "CfsAdminInternalRemarks",
+                    //	"sTitle": "CFS Admin Internal Remarks"
+                    //}, {
+                    //	"mData": "CfsAdminLastUpdate",
+                    //	"sTitle": "Last Updated by CFS Admin",
+                    //	"mRender": function (val) { return renderDate(val); }
+                }
+			]
+		});
+	});
+
+ //   $(document).ready(function () {
+ //       $('#needsubmitproofoflifeTable').dataTable({
+ //           "pageLength": 50
+ //       });
+	//});
+
+ //   $.extend(true, DataTable.defaults, {
+ //       lengthMenu: [
+ //           [50, 100, 250],
+ //           [50 + ' entries', 100 + ' entries', 250 + ' entries'] // change per page values here
+ //       ],
+ //       pageLength: 50, //required to set default from lengthMenu above
+ //       renderer: "bootstrap"
+ //   });
+
+</script>

@@ -30,7 +30,10 @@ namespace CC.Web.Models.Import.ClientReports
 				case Service.ReportingMethods.Emergency:
 					return new CriEmergencyHelper(permissions);
 
-				case Service.ReportingMethods.Homecare:
+                case Service.ReportingMethods.EAP:
+                    return new CriEAPHelper(permissions);
+
+                case Service.ReportingMethods.Homecare:
 					return new CriHcImportHelper(permissions);
 
 				case Service.ReportingMethods.HomecareWeekly:

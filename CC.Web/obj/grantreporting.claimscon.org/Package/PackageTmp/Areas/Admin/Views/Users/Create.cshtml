@@ -111,15 +111,31 @@
 				</div>
 			</div>
 
-			<div  class="roleEnd role@((int)CC.Data.FixedRoles.RegionOfficer)">
-				<div class="editor-label">
-					@Html.LabelFor(model => model.AgencyGroupIds, "SERs")
-				</div>
-				<div class="editor-field">
-					@Html.ListBoxFor(f=>f.AgencyGroupIds, Model.POAgencyGroups, new { size = 10 })
-					@Html.ValidationMessageFor(model => model.AgencyGroupIds)
-				</div>
-			</div>
+            <div class="roleEnd role@((int)CC.Data.FixedRoles.RegionOfficer)">
+                <div class="editor-label">
+            @Html.LabelFor(model => model.AgencyGroupIds, "SERs")
+        </div>
+        <div class="editor-field">
+            @Html.ListBoxFor(f=>f.AgencyGroupIds, Model.POAgencyGroups, new { size = 10 })
+            @Html.ValidationMessageFor(model => model.AgencyGroupIds)
+        </div>
+
+                @*@Html.ValidationSummary(true)
+                <fieldset>
+                    <div>
+                        @foreach (SelectListItem item in ViewBag.Sers)
+                        {
+                            <div>
+                                Active Audit
+                                @Html.CheckBox("sids", item.Selected, new { value = item.Value, id = "s_" + item.Value })
+                                <label for="@("s_" + item.Value)">@item.Text</label>
+                            </div>
+                        }
+                       
+                    </div>
+                </fieldset>*@
+               
+            </div>
 
             <div  class="roleEnd role@((int)CC.Data.FixedRoles.RegionAssistant)">
 				<div class="editor-label">

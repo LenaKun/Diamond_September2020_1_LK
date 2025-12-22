@@ -3,10 +3,12 @@
     ViewBag.Title = "Funds";
 }
 <h2>@ViewBag.Title</h2>
-
+@if (!@HttpContext.Current.User.IsInRole("superuser"))
+{
 <p>
     @Html.ActionLink("Create New", "Create")
 </p>
+}
 <table id="FundsTable">
     <thead>
         <tr>
@@ -59,10 +61,17 @@
                     @Html.DisplayFor(modelItem => item.Currency.Name)
                 </td>
                 <td>
-                    @Html.ActionLink("Edit", "Edit", new { id = item.Id }) |
-            @Html.ActionLink("Details", "Details", new { id = item.Id }) |
-            @Html.ActionLink("Delete", "Delete", new { id = item.Id })
-                </td>
+                    @if (!@HttpContext.Current.User.IsInRole("superuser"))
+                    {
+                        @Html.ActionLink("Edit", "Edit", new { id = item.Id })}
+                    |
+
+                    @Html.ActionLink("Details", "Details", new { id = item.Id }) |
+                    @if (!@HttpContext.Current.User.IsInRole("superuser"))
+                    {
+                        @Html.ActionLink("Delete", "Delete", new { id = item.Id })
+                    }
+                    </td>
             </tr>
         }
     </tbody>

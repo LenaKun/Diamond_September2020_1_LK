@@ -10,14 +10,22 @@ namespace System.Web.Mvc
 
         public static List<string> ValidationErrorMessages(this ModelStateDictionary ms)
         {
+           
             List<string> errors = new List<string>();
-            foreach (ModelState modelState in ms.Values)
-            {
-                foreach (ModelError error in modelState.Errors)
+           // if (ms.Count == 0)
+           // {
+             //   errors.Add("Please select Calendar Visit and click Save button or click Cancel button");
+           // }
+           // else
+           // {
+                foreach (ModelState modelState in ms.Values)
                 {
-                    errors.Add(error.ErrorMessage);
+                    foreach (ModelError error in modelState.Errors)
+                    {
+                        errors.Add(error.ErrorMessage);
+                    }
                 }
-            }
+          //  }
             return errors;
         }
 

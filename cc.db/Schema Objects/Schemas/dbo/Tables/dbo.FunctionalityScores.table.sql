@@ -5,7 +5,7 @@
 	DiagnosticScore shortDec not null,
 	StartDate datetime not null,
 	FunctionalityLevelId int not null,
-	Errors  nvarchar(max),
+	--Errors  nvarchar(max),
 	--tracking
 	UpdatedAt datetime not null,
 	UpdatedBy int not null references dbo.Users(Id),

@@ -11,7 +11,7 @@ using CC.Web.Helpers;
 
 namespace CC.Web.Areas.Admin.Controllers
 {
-    [CcAuthorize(CC.Data.FixedRoles.Admin)]
+    [CcAuthorize(CC.Data.FixedRoles.Admin, CC.Data.FixedRoles.SuperUser)]
 	public class AgencyGroupsController : AdminControllerBase
 	{
 
@@ -52,8 +52,9 @@ namespace CC.Web.Areas.Admin.Controllers
                              ExcludeFromReports = ag.ExcludeFromReports,
 							 ag.Culture,
 							 DefaultCurrency = ag.DefaultCurrency,
-							 CfsDate = ag.CfsDate
-						 };
+							 CfsDate = ag.CfsDate,
+                             FluxxOrganizationId = ag.FluxxOrganizationId
+                         };
 
 			var sSortCol_0 = Request["mDataProp_" + p.iSortCol_0];
 			var bSortAsc_0 = p.sSortDir_0 == "asc";
@@ -287,7 +288,8 @@ namespace CC.Web.Areas.Admin.Controllers
                             RequiredMatch = ag.RequiredMatch ? "true" : "false",
                             ExcludeFromReports = ag.ExcludeFromReports ? "true" : "false",
 							DefaultCurrency = ag.DefaultCurrency,
-							CfsDate = ag.CfsDate
+							CfsDate = ag.CfsDate,
+                            FluxxOrganizationId = (ag.FluxxOrganizationId ?? 0)
                         }).ToList();
             return this.Excel("SERs", "Sheet1", sers);
         }
@@ -324,6 +326,11 @@ namespace CC.Web.Areas.Admin.Controllers
 			public string DefaultCurrency { get; set; }
 			[Display(Name = "CFS Date")]
 			public DateTime? CfsDate { get; set; }
+            //[Display(Name = "FluxxId")]
+            //public int FluxxId { get; set; }
+            [Display(Name = "FluxxOrganizationId")]
+            public int FluxxOrganizationId { get; set; }
+
         }
 
 		protected override void Dispose(bool disposing)

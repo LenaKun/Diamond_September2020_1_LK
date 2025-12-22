@@ -1003,7 +1003,8 @@
     <FunctionImport Name="Over105HcHours" ReturnType="Collection(ccModel.Over105HcHours_Result)">
       <Parameter Name="regionId" Mode="In" Type="Int32" />
       <Parameter Name="agencyGroupId" Mode="In" Type="Int32" />
-      <Parameter Name="year" Mode="In" Type="Int32" />
+      <Parameter Name="start" Mode="In" Type="DateTime" />
+      <Parameter Name="end" Mode="In" Type="DateTime" />
       <Parameter Name="term" Mode="In" Type="String" />
       <Parameter Name="top" Mode="In" Type="Int32" />
       <Parameter Name="skip" Mode="In" Type="Int32" />
@@ -1104,6 +1105,137 @@
       <Parameter Name="checkPeriodStart" Mode="In" Type="DateTime" />
       <Parameter Name="checkPeriodEnd" Mode="In" Type="DateTime" />
     </FunctionImport>
+    <EntitySet Name="HcCapsTableRaw_2022" EntityType="ccModel.HcCapsTableRaw_2022" />
+    <FunctionImport Name="spHcCapsTableRaw_2022" ReturnType="Collection(ccModel.spHcCapsTableRaw_2022_Result)">
+      <Parameter Name="clientid" Mode="In" Type="Int32" />
+      <Parameter Name="checkPeriodStart" Mode="In" Type="DateTime" />
+      <Parameter Name="checkPeriodEnd" Mode="In" Type="DateTime" />
+    </FunctionImport>
+    <AssociationSet Name="FK_ApprovedAppBudgetServices_Agencies" Association="ccModel.FK_ApprovedAppBudgetServices_Agencies">
+      <End Role="Agency" EntitySet="Agencies" />
+      <End Role="ApprovedAppBudgetService" EntitySet="ApprovedAppBudgetServices" />
+    </AssociationSet>
+    <AssociationSet Name="FK_ApprovedAppBudgetServices_AppBudgets" Association="ccModel.FK_ApprovedAppBudgetServices_AppBudgets">
+      <End Role="AppBudget" EntitySet="AppBudgets" />
+      <End Role="ApprovedAppBudgetService" EntitySet="ApprovedAppBudgetServices" />
+    </AssociationSet>
+    <AssociationSet Name="FK_ApprovedAppBudgetServices_Services" Association="ccModel.FK_ApprovedAppBudgetServices_Services">
+      <End Role="Service" EntitySet="Services" />
+      <End Role="ApprovedAppBudgetService" EntitySet="ApprovedAppBudgetServices" />
+    </AssociationSet>
+    <FunctionImport Name="Over40HcHours" ReturnType="Collection(ccModel.Over40HcHours_Result)">
+      <Parameter Name="regionId" Mode="In" Type="Int32" />
+      <Parameter Name="agencyGroupId" Mode="In" Type="Int32" />
+      <Parameter Name="start" Mode="In" Type="DateTime" />
+      <Parameter Name="end" Mode="In" Type="DateTime" />
+      <Parameter Name="term" Mode="In" Type="String" />
+      <Parameter Name="top" Mode="In" Type="Int32" />
+      <Parameter Name="skip" Mode="In" Type="Int32" />
+      <Parameter Name="userId" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <EntitySet Name="CC_Agency_Portal_Paneem" EntityType="ccModel.CC_Agency_Portal_Paneem" />
+    <EntitySet Name="HcCapsTableRaw_2024" EntityType="ccModel.HcCapsTableRaw_2024" />
+    <FunctionImport Name="spHcCapsTableRaw_2024" ReturnType="Collection(ccModel.spHcCapsTableRaw_2024_Result)">
+      <Parameter Name="clientid" Mode="In" Type="Int32" />
+      <Parameter Name="checkPeriodStart" Mode="In" Type="DateTime" />
+      <Parameter Name="checkPeriodEnd" Mode="In" Type="DateTime" />
+    </FunctionImport>
+    <FunctionImport Name="spClientReports" ReturnType="Collection(ccModel.spClientReports_Result)">
+      <Parameter Name="SubReportId" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="spScRepSource" ReturnType="Collection(ccModel.spScRepSource_Result)">
+      <Parameter Name="subreportid" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="spValidateCCGrants" ReturnType="Collection(ccModel.spValidateCCGrants_Result)">
+      <Parameter Name="MainReportId" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="spSubreportAmounts" ReturnType="Collection(ccModel.spSubreportAmounts_Result)">
+      <Parameter Name="mainreportid" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="spValidationReport">
+      <Parameter Name="mainreportid" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="spValidateReport" ReturnType="Collection(ccModel.spValidateReport_Result)">
+      <Parameter Name="MainReportId" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <EntitySet Name="AgencyContacts" EntityType="ccModel.AgencyContacts" />
+    <AssociationSet Name="FK__AgencyCon__Clien__2BEA4664" Association="ccModel.FK__AgencyCon__Clien__2BEA4664">
+      <End Role="Client" EntitySet="Clients" />
+      <End Role="AgencyContacts" EntitySet="AgencyContacts" />
+    </AssociationSet>
+    <AssociationSet Name="FK__AgencyCon__UserI__2CDE6A9D" Association="ccModel.FK__AgencyCon__UserI__2CDE6A9D">
+      <End Role="User" EntitySet="Users" />
+      <End Role="AgencyContacts" EntitySet="AgencyContacts" />
+    </AssociationSet>
+    <EntitySet Name="GOIBenefitTypes" EntityType="ccModel.GOIBenefitTypes" />
+    <EntitySet Name="LegacyTypes" EntityType="ccModel.LegacyTypes" />
+    <EntitySet Name="UnmetNeedsProgramTypes" EntityType="ccModel.UnmetNeedsProgramTypes" />
+    <AssociationSet Name="FK__Clients__GOIBene__6E7723D0" Association="ccModel.FK__Clients__GOIBene__6E7723D0">
+      <End Role="GOIBenefitTypes" EntitySet="GOIBenefitTypes" />
+      <End Role="Client" EntitySet="Clients" />
+    </AssociationSet>
+    <EntitySet Name="CompensationRights" EntityType="ccModel.CompensationRights" />
+    <AssociationSet Name="FK_CompensationRights_Clients" Association="ccModel.FK_CompensationRights_Clients">
+      <End Role="Client" EntitySet="Clients" />
+      <End Role="CompensationRights" EntitySet="CompensationRights" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Compensat__Updat__3EC810AE" Association="ccModel.FK__Compensat__Updat__3EC810AE">
+      <End Role="User" EntitySet="Users" />
+      <End Role="CompensationRights" EntitySet="CompensationRights" />
+    </AssociationSet>
+    <AssociationSet Name="ClientGOIBenefitTypes" Association="ccModel.ClientGOIBenefitTypes">
+      <End Role="Client" EntitySet="Clients" />
+      <End Role="GOIBenefitTypes" EntitySet="GOIBenefitTypes" />
+    </AssociationSet>
+    <EntitySet Name="Maintenance" EntityType="ccModel.Maintenance" />
+    <EntitySet Name="EmergencyReportPurposeOfGrant" EntityType="ccModel.EmergencyReportPurposeOfGrant" />
+    <EntitySet Name="EmergencyTypePurposeOfGrant" EntityType="ccModel.EmergencyTypePurposeOfGrant" />
+    <AssociationSet Name="fk_emergencytypepurposeofgrant_emergencyreportpurposeofgrant" Association="ccModel.fk_emergencytypepurposeofgrant_emergencyreportpurposeofgrant">
+      <End Role="EmergencyReportPurposeOfGrant" EntitySet="EmergencyReportPurposeOfGrant" />
+      <End Role="EmergencyTypePurposeOfGrant" EntitySet="EmergencyTypePurposeOfGrant" />
+    </AssociationSet>
+    <AssociationSet Name="fk_emergencytypepurposeofgrant_emergencyreporttypes" Association="ccModel.fk_emergencytypepurposeofgrant_emergencyreporttypes">
+      <End Role="EmergencyReportType" EntitySet="EmergencyReportTypes" />
+      <End Role="EmergencyTypePurposeOfGrant" EntitySet="EmergencyTypePurposeOfGrant" />
+    </AssociationSet>
+    <FunctionImport Name="spHcCapsTableRaw_Transitional" ReturnType="Collection(ccModel.spHcCapsTableRaw_Transitional_Result)">
+      <Parameter Name="clientid" Mode="In" Type="Int32" />
+      <Parameter Name="checkPeriodStart" Mode="In" Type="DateTime" />
+      <Parameter Name="checkPeriodEnd" Mode="In" Type="DateTime" />
+      <Parameter Name="nursingStartDate" Mode="In" Type="DateTime" />
+    </FunctionImport>
+    <EntitySet Name="BNFEndDateReasons" EntityType="ccModel.BNFEndDateReasons" />
+    <EntitySet Name="ImportRemoveFromBNFMailing" EntityType="ccModel.ImportRemoveFromBNFMailing" />
+    <EntitySet Name="RemoveFromBNFMailing" EntityType="ccModel.RemoveFromBNFMailing" />
+    <FunctionImport Name="ImportRemoveFromBNFMailingProc" ReturnType="Collection(Int32)">
+      <Parameter Name="ImportId" Mode="In" Type="Guid" />
+      <Parameter Name="userId" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="ImportRemoveFromBNFMailingCancelProc" ReturnType="Collection(Int32)">
+      <Parameter Name="ImportId" Mode="In" Type="Guid" />
+    </FunctionImport>
+    <EntitySet Name="PaperRequestForBNFProgram" EntityType="ccModel.PaperRequestForBNFProgram" />
+    <EntitySet Name="BNFNewClientRequest" EntityType="ccModel.BNFNewClientRequest" />
+    <AssociationSet Name="FK__Emergency__Purpo__5FBEF025" Association="ccModel.FK__Emergency__Purpo__5FBEF025">
+      <End Role="EmergencyReportPurposeOfGrant" EntitySet="EmergencyReportPurposeOfGrant" />
+      <End Role="EmergencyReport" EntitySet="EmergencyReports" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Emergency__ERTyp__72D1C499" Association="ccModel.FK__Emergency__ERTyp__72D1C499">
+      <End Role="EmergencyReportType" EntitySet="EmergencyReportTypes" />
+      <End Role="EmergencyReportPurposeOfGrant" EntitySet="EmergencyReportPurposeOfGrant" />
+    </AssociationSet>
+    <FunctionImport Name="ImportCriEAP" ReturnType="Collection(Int32)">
+      <Parameter Name="Id" Mode="In" Type="Guid" />
+    </FunctionImport>
+    <EntitySet Name="BNF_population" EntityType="ccModel.BNF_population" />
+    <AssociationSet Name="FK_cfsamounts_Countries" Association="ccModel.FK_cfsamounts_Countries">
+      <End Role="Country" EntitySet="Countries" />
+      <End Role="CfsAmount" EntitySet="CfsAmounts" />
+    </AssociationSet>
+    <AssociationSet Name="FL_UnmetNeedsProgram" Association="ccModel.FL_UnmetNeedsProgram">
+      <End Role="UnmetNeedsProgramTypes" EntitySet="UnmetNeedsProgramTypes" />
+      <End Role="Client" EntitySet="Clients" />
+    </AssociationSet>
   </EntityContainer>
   <EntityType Name="ApprovalStatus">
     <Key>
@@ -1136,6 +1268,7 @@
     <NavigationProperty Name="MhmCaps" Relationship="ccModel.MhmCapCountries" FromRole="Country" ToRole="MhmCap" />
     <NavigationProperty Name="HCWeeklyCaps" Relationship="ccModel.HCWeeklyCapCountries" FromRole="Country" ToRole="HCWeeklyCap" />
     <NavigationProperty Name="CfsAmounts" Relationship="ccModel.CfsAmountCountries" FromRole="Country" ToRole="CfsAmount" />
+    <NavigationProperty Name="CfsAmounts1" Relationship="ccModel.FK_cfsamounts_Countries" FromRole="Country" ToRole="CfsAmount" />
   </EntityType>
   <EntityType Name="FunctionalityLevel">
     <Key>
@@ -1146,7 +1279,7 @@
     <Property Name="Active" Nullable="false" Type="Boolean" />
     <Property Name="MinScore" Nullable="false" Precision="9" Scale="2" Type="Decimal" />
     <Property Name="MaxScore" Nullable="false" Precision="9" Scale="2" Type="Decimal" />
-    <Property Name="HcHoursLimit" Nullable="false" Type="Int32" />
+    <Property Name="HcHoursLimit" Nullable="false" Type="Decimal" Precision="18" Scale="2" />
     <Property Name="StartDate" Nullable="false" Precision="3" Type="DateTime" />
     <Property Name="RelatedLevel" Nullable="false" Type="Int32" />
     <NavigationProperty Name="RelatedFunctionalityLevel" Relationship="ccModel.FK__FunctionalityLevels__f56e6b97382ad3536687" FromRole="FunctionalityLevel" ToRole="RelatedFunctionalityLevel" />
@@ -1167,8 +1300,8 @@
     <NavigationProperty Name="FunctionalityLevel" Relationship="ccModel.FK__FunctionalityScores__d66d66590b60f293f0a0" FromRole="FunctionalityScore" ToRole="FunctionalityLevel" />
     <NavigationProperty Name="User" Relationship="ccModel.FK__FunctionalityScores__67b29b49b15a5ea755ae" FromRole="FunctionalityScore" ToRole="User" />
     <NavigationProperty Name="Client" Relationship="ccModel.FK__FunctionalityScores__Clients" FromRole="FunctionalityScore" ToRole="Client" />
-    <Property Type="String" Name="Errors" MaxLength="Max" FixedLength="false" Unicode="true" />
     <NavigationProperty Name="Dafs" Relationship="ccModel.FK_daf_func" FromRole="FunctionalityScore" ToRole="Daf" />
+    <Property Name="Errors" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
   </EntityType>
   <EntityType Name="FundStatus">
     <Key>
@@ -1598,6 +1731,7 @@
     <NavigationProperty Name="AppBudgetServiceAudits" Relationship="ccModel.fk_appbudgetserviceaudit_agencies" FromRole="Agency" ToRole="AppBudgetServiceAudit" />
     <NavigationProperty Name="Clients" Relationship="ccModel.FK__Clients__AgencyI__3AA27A0F" FromRole="Agency" ToRole="Client" />
     <NavigationProperty Name="AgencyApps" Relationship="ccModel.fk_agencyapps_agencies" FromRole="Agency" ToRole="AgencyApp" />
+    <NavigationProperty Name="ApprovedAppBudgetServices" Relationship="ccModel.FK_ApprovedAppBudgetServices_Agencies" FromRole="Agency" ToRole="ApprovedAppBudgetService" />
   </EntityType>
   <Association Name="FK__AppBudgetServices__b1e3afda707ab80b18cb">
     <End Type="ccModel.Agency" Multiplicity="1" Role="Agency" />
@@ -1632,6 +1766,7 @@
     <Property Type="Boolean" Name="ExceptionalHomeCareHours" Nullable="false" />
     <Property Name="CoPGovHoursValidation" Type="Boolean" Nullable="false" />
     <Property Name="FluxxFieldName" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <NavigationProperty Name="ApprovedAppBudgetServices" Relationship="ccModel.FK_ApprovedAppBudgetServices_Services" FromRole="Service" ToRole="ApprovedAppBudgetService" />
   </EntityType>
   <Association Name="FK__AppBudgetServices__5b713d679bc9bea10dac">
     <End Type="ccModel.Service" Multiplicity="1" Role="Service" />
@@ -1682,6 +1817,9 @@
     <Property Name="CfsDate" Type="DateTime" Precision="3" />
     <Property Name="FluxxOrganizationId" Type="Int32" />
     <Property Name="FluxxOrganizationName" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="FluxxId" Type="Int32" />
+    <Property Name="IsraelCaseManagement" Type="Boolean" Nullable="false" />
+    <Property Name="BNFFunded" Type="Boolean" Nullable="false" />
   </EntityType>
   <Association Name="FK__Agencies__b55fc748a1647ea8440d">
     <End Type="ccModel.AgencyGroup" Multiplicity="1" Role="AgencyGroup" />
@@ -1757,6 +1895,7 @@
     <Property Name="FluxxGrantRequestError" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
     <Property Name="FluxxModelDocumentId" Type="Int32" />
     <Property Name="FluxxModelDocumentError" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <NavigationProperty Name="ApprovedAppBudgetServices" Relationship="ccModel.FK_ApprovedAppBudgetServices_AppBudgets" FromRole="AppBudget" ToRole="ApprovedAppBudgetService" />
   </EntityType>
   <Association Name="FK__MainReports__8224abb9faa9ff4d5cec">
     <End Type="ccModel.AppBudget" Multiplicity="1" Role="AppBudget" />
@@ -1837,6 +1976,9 @@
     <NavigationProperty Name="HCWeeklyCaps" Relationship="ccModel.FK_HCWeeklyCaps_Users" FromRole="User" ToRole="HCWeeklyCap" />
     <NavigationProperty Name="CfsRows" Relationship="ccModel.FK__CfsRows__Created__0BD27C8D" FromRole="User" ToRole="CfsRow" />
     <NavigationProperty Name="CfsRows1" Relationship="ccModel.FK__CfsRows__Updated__0CC6A0C6" FromRole="User" ToRole="CfsRow" />
+    <Property Name="AdminDisabledComment" Type="String" MaxLength="256" FixedLength="false" Unicode="true" />
+    <NavigationProperty Name="AgencyContacts" Relationship="ccModel.FK__AgencyCon__UserI__2CDE6A9D" FromRole="User" ToRole="AgencyContacts" />
+    <NavigationProperty Name="CompensationRights" Relationship="ccModel.FK__Compensat__Updat__3EC810AE" FromRole="User" ToRole="CompensationRights" />
   </EntityType>
   <Association Name="FK__Users__47bb439304f700f56386">
     <End Type="ccModel.Agency" Multiplicity="0..1" Role="Agency" />
@@ -2089,6 +2231,8 @@
     <Property Name="FluxxGrantRequestId" Type="Int32" />
     <Property Name="FluxxGrantRequestError" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
     <Property Name="FuneralExpenses" Type="Int32" />
+    <Property Name="AllowableHcCapCaseManagementPersonnel" Type="Decimal" Precision="19" Scale="4" />
+    <Property Name="BNFGrant" Type="Decimal" Precision="19" Scale="4" />
   </EntityType>
   <Association Name="fk_apps_agenrygroups">
     <End Type="ccModel.AgencyGroup" Multiplicity="1" Role="AgencyGroup" />
@@ -2352,6 +2496,8 @@
     <Property Type="String" Name="Name" Nullable="false" MaxLength="255" FixedLength="false" Unicode="true" />
     <NavigationProperty Name="EmergencyReports" Relationship="ccModel.FK__Emergency__TypeI__7B7C1933" FromRole="EmergencyReportType" ToRole="EmergencyReport" />
     <Property Type="String" Name="Description" MaxLength="255" FixedLength="false" Unicode="true" />
+    <NavigationProperty Name="EmergencyTypePurposeOfGrant" Relationship="ccModel.fk_emergencytypepurposeofgrant_emergencyreporttypes" FromRole="EmergencyReportType" ToRole="EmergencyTypePurposeOfGrant" />
+    <NavigationProperty Name="EmergencyReportPurposeOfGrant" Relationship="ccModel.FK__Emergency__ERTyp__72D1C499" FromRole="EmergencyReportType" ToRole="EmergencyReportPurposeOfGrant" />
   </EntityType>
   <EntityType Name="ClientAmountReport">
     <Key>
@@ -2512,6 +2658,8 @@
     <NavigationProperty Name="EmergencyReportType" Relationship="ccModel.FK__Emergency__TypeI__7B7C1933" FromRole="EmergencyReport" ToRole="EmergencyReportType" />
     <NavigationProperty Name="Client" Relationship="ccModel.FK__Emergency__Clien__07E1F018" FromRole="EmergencyReport" ToRole="Client" />
     <Property Type="String" Name="UniqueCircumstances" MaxLength="Max" FixedLength="false" Unicode="true" />
+    <Property Name="PurposeGrantId" Type="Int32" />
+    <NavigationProperty Name="EmergencyReportPurposeOfGrant" Relationship="ccModel.FK__Emergency__Purpo__5FBEF025" FromRole="EmergencyReport" ToRole="EmergencyReportPurposeOfGrant" />
   </EntityType>
   <Association Name="FK__Emergency__SubRe__7993D0C1">
     <End Type="ccModel.SubReport" Role="SubReport" Multiplicity="1" />
@@ -2658,6 +2806,40 @@
     <NavigationProperty Name="CfsRows" Relationship="ccModel.fk_cfs_clients" FromRole="Client" ToRole="CfsRow" />
     <Property Name="HAS2Date" Type="DateTime" Precision="3" />
     <Property Name="UnableToSign" Type="Boolean" Nullable="false" />
+    <Property Name="NursingHome" Type="Boolean" Nullable="false" />
+    <Property Name="AssistedLiving" Type="Boolean" Nullable="false" />
+    <Property Name="NursingStartDate" Type="DateTime" Precision="3" />
+    <Property Name="NursingEndDate" Type="DateTime" Precision="3" />
+    <Property Name="BMFViewOverride" Type="Int32" />
+    <Property Name="KibbutzMoshav" Type="Int32" />
+    <Property Name="AuthorizedContactName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="AuthorizedContactRelation" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="AuthorizedContactEmail" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <NavigationProperty Name="AgencyContacts" Relationship="ccModel.FK__AgencyCon__Clien__2BEA4664" FromRole="Client" ToRole="AgencyContacts" />
+    <Property Name="IsraelCaseManagement" Type="Boolean" Nullable="false" />
+    <Property Name="GOIBenefitTypeId" Type="Int32" />
+    <Property Name="EuropeanGovernmentCompensation" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+    <Property Name="UnmetNeedsProgramTypeId" Type="Int32" />
+    <Property Name="UnmetNeedsProgramDate" Type="DateTime" Precision="3" />
+    <Property Name="BearWitness" Type="String" MaxLength="150" FixedLength="false" Unicode="true" />
+    <Property Name="OtherEmail" Type="String" MaxLength="256" FixedLength="false" Unicode="true" />
+    <Property Name="Legacy2" Type="Boolean" Nullable="false" />
+    <Property Name="Legacy3" Type="Boolean" Nullable="false" />
+    <Property Name="Legacy4" Type="Boolean" Nullable="false" />
+    <Property Name="Legacy5" Type="Boolean" Nullable="false" />
+    <Property Name="Legacy1" Type="Boolean" Nullable="false" />
+    <!--<NavigationProperty Name="GOIBenefitTypes" Relationship="ccModel.FK__Clients__GOIBene__6E7723D0" FromRole="Client" ToRole="GOIBenefitTypes" />-->
+    <NavigationProperty Name="CompensationRights" Relationship="ccModel.FK_CompensationRights_Clients" FromRole="Client" ToRole="CompensationRights" />
+    <NavigationProperty Name="GOIBenefitTypes" Relationship="ccModel.ClientGOIBenefitTypes" FromRole="Client" ToRole="GOIBenefitTypes" />
+    <Property Name="Email" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="BNFApplicationSentDate" Type="DateTime" Precision="3" />
+    <Property Name="BNFEligibleStartDate" Type="DateTime" Precision="3" />
+    <Property Name="BNFEligibleEndDate" Type="DateTime" Precision="3" />
+    <Property Name="BNFConfirmed" Type="Boolean" Nullable="false" />
+    <Property Name="BNFEndDateReasonId" Type="Int32" />
+    <NavigationProperty Name="UnmetNeedsProgramTypes" Relationship="ccModel.FL_UnmetNeedsProgram" FromRole="Client" ToRole="UnmetNeedsProgramTypes" />
+    <Property Name="BNFPreferredSupermarket" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="BNFPaymentConfirmed" Type="DateTime" Precision="3" />
   </EntityType>
   <Association Name="FK__Clients__AgencyI__3AA27A0F">
     <End Type="ccModel.Agency" Role="Agency" Multiplicity="1" />
@@ -2928,6 +3110,7 @@
     <Property Type="Int32" Name="RowIndex" />
     <Property Type="String" Name="Errors" MaxLength="Max" FixedLength="false" Unicode="true" />
     <Property Type="String" Name="UniqueCircumstances" MaxLength="Max" FixedLength="false" Unicode="true" />
+    <Property Name="PurposeGrantId" Type="Int32" />
   </EntityType>
   <EntityType Name="Log">
     <Key>
@@ -3037,6 +3220,21 @@
     <Property Name="MAF105Date" Type="DateTime" Precision="3" />
     <Property Name="UnableToSign" Type="Boolean" />
     <Property Name="HAS2Date" Type="DateTime" Precision="3" />
+    <Property Name="NursingHome" Type="Boolean" />
+    <Property Name="AssistedLiving" Type="Boolean" />
+    <Property Name="NursingStartDate" Type="DateTime" Precision="3" />
+    <Property Name="NursingEndDate" Type="DateTime" Precision="3" />
+    <Property Name="BMFViewOverride" Type="Int32" />
+    <Property Name="KibbutzMoshav" Type="Int32" />
+    <Property Name="AuthorizedContactName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="AuthorizedContactRelation" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="AuthorizedContactEmail" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="Email" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="BNFApplicationSentDate" Type="DateTime" Precision="3" />
+    <Property Name="BNFEligibleStartDate" Type="DateTime" Precision="3" />
+    <Property Name="BNFEligibleEndDate" Type="DateTime" Precision="3" />
+    <Property Name="BNFEndDateReasonId" Type="Int32" />
+    <Property Name="BNFConfirmed" Type="Boolean" />
   </EntityType>
   <EntityType Name="UserAgreementAudit">
     <Key>
@@ -3136,6 +3334,7 @@
       <PropertyRef Name="id" />
       <PropertyRef Name="MainReportId" />
       <PropertyRef Name="AppBudgetServiceId" />
+      <PropertyRef Name="ServiceId" />
     </Key>
     <Property Type="Int32" Name="id" Nullable="false" />
     <Property Type="Int32" Name="MainReportId" Nullable="false" />
@@ -3146,6 +3345,7 @@
     <Property Type="Int32" Name="ClientReportsCount" />
     <Property Type="Decimal" Name="EstAmountPerClient" Precision="19" Scale="4" />
     <Property Name="Quantity" Type="Decimal" Precision="38" Scale="6" />
+    <Property Name="ServiceId" Type="Int32" Nullable="false" />
   </EntityType>
   <Association Name="FK__ImportCli__Impor__507CAC95">
     <End Type="ccModel.Import" Role="Import" Multiplicity="1">
@@ -3367,6 +3567,7 @@
     <Property Type="String" Name="CountryName" Nullable="true" MaxLength="255" />
     <Property Type="String" Name="BirthCountryName" Nullable="true" MaxLength="50" />
     <Property Type="Int32" Name="AgencyId" Nullable="false" />
+    <Property Type="DateTime" Name="DeceasedDate" Nullable="true" Precision="23" />
   </ComplexType>
   <EntityType Name="viewGgQuarterlyHcFl">
     <Key>
@@ -3634,6 +3835,9 @@
     <Property Name="MAF105Date" Type="DateTime" Precision="3" />
     <Property Name="UnableToSign" Type="Boolean" />
     <Property Name="HAS2Date" Type="DateTime" Precision="3" />
+    <Property Name="NursingHome" Type="Boolean" />
+    <Property Name="AssistedLiving" Type="Boolean" />
+    <Property Name="KibbutzMoshav" Type="Int32" />
   </EntityType>
   <EntityType Name="viewHc">
     <Key>
@@ -3976,6 +4180,9 @@
     <Property Type="Decimal" Name="RequiredMatch" Nullable="false" Precision="19" Scale="4" />
     <Property Type="Decimal" Name="AgencyContribution" Nullable="false" Precision="19" Scale="4" />
     <Property Type="DateTime" Name="RecordDate" Nullable="false" Precision="3" />
+    <NavigationProperty Name="Agencies" Relationship="ccModel.FK_ApprovedAppBudgetServices_Agencies" FromRole="ApprovedAppBudgetService" ToRole="Agency" />
+    <NavigationProperty Name="AppBudgets" Relationship="ccModel.FK_ApprovedAppBudgetServices_AppBudgets" FromRole="ApprovedAppBudgetService" ToRole="AppBudget" />
+    <NavigationProperty Name="Services" Relationship="ccModel.FK_ApprovedAppBudgetServices_Services" FromRole="ApprovedAppBudgetService" ToRole="Service" />
   </EntityType>
   <EntityType Name="BirthCountry">
     <Key>
@@ -4043,6 +4250,8 @@
     <Property Type="DateTime" Name="StartDate" Nullable="false" Precision="0" />
     <NavigationProperty Name="Client" Relationship="ccModel.FK_UnmetNeeds_Clients" FromRole="UnmetNeed" ToRole="Client" />
     <Property Type="Decimal" Name="WeeklyHours" Nullable="false" Precision="9" Scale="2" />
+    <Property Name="UpdatedAt" Type="DateTime" Precision="3" />
+    <Property Name="UpdatedBy" Type="Int32" />
   </EntityType>
   <Association Name="FK_UnmetNeeds_Clients">
     <End Type="ccModel.Client" Role="Client" Multiplicity="1">
@@ -4204,6 +4413,7 @@
     <NavigationProperty Name="SubReport" Relationship="ccModel.FK__Supportiv__SubRe__2BB470E3" FromRole="SupportiveCommunitiesReport" ToRole="SubReport" />
     <Property Name="Amount" Type="Decimal" Precision="10" Scale="4" annotation:StoreGeneratedPattern="Computed" />
     <Property Name="MonthsCount" Type="Int32" annotation:StoreGeneratedPattern="None" />
+    <Property Name="UniqueCircumstances" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
   </EntityType>
   <Association Name="FK__Supportiv__Clien__2AC04CAA">
     <End Type="ccModel.Client" Role="Client" Multiplicity="1" />
@@ -4266,6 +4476,7 @@
     <Property Name="Amount" Type="Decimal" Precision="10" Scale="4" />
     <NavigationProperty Name="Client" Relationship="ccModel.FK__DaysCentersReports" FromRole="DaysCentersReport" ToRole="Client" />
     <NavigationProperty Name="SubReport" Relationship="ccModel.FK__DaysCentersReports__SubRe__" FromRole="DaysCentersReport" ToRole="SubReport" />
+    <Property Name="UniqueCircumstances" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
   </EntityType>
   <Association Name="FK__DaysCentersReports">
     <End Type="ccModel.Client" Role="Client" Multiplicity="1" />
@@ -4751,6 +4962,11 @@
     <Property Type="Decimal" Name="W15" Nullable="true" Precision="10" />
     <Property Type="DateTime" Name="LeaveDate" Nullable="true" Precision="23" />
     <Property Type="Int32" Name="MasterIdClcd" Nullable="true" />
+    <Property Type="Int32" Name="LeaveReasonId" Nullable="true" />
+    <Property Type="Int32" Name="NursingHome" Nullable="true" />
+    <Property Type="DateTime" Name="NursingStartDate" Nullable="true" Precision="23" />
+    <Property Type="DateTime" Name="NursingEndDate" Nullable="true" Precision="23" />
+    <Property Type="Int32" Name="Eligible" Nullable="true" />
   </ComplexType>
   <EntityType Name="AgencyApp">
     <Key>
@@ -4944,6 +5160,8 @@
       <PropertyRef Name="ClientId" />
       <PropertyRef Name="AgencyGroupId" />
       <PropertyRef Name="GovHcHours" />
+      <PropertyRef Name="HcHours" />
+      <PropertyRef Name="SubstractGovHours" />
     </Key>
     <Property Name="ClientId" Type="Int32" Nullable="false" />
     <Property Name="AgencyGroupId" Type="Int32" Nullable="false" />
@@ -4952,8 +5170,10 @@
     <Property Name="JoinDate" Type="DateTime" Precision="0" />
     <Property Name="LeaveDate" Type="DateTime" Precision="0" />
     <Property Name="DeceasedDate" Type="DateTime" Precision="0" />
-    <Property Name="HcCap" Type="Decimal" Precision="13" Scale="2" />
+    <Property Name="HcCap" Type="Decimal" Precision="19" Scale="2" />
     <Property Name="GovHcHours" Type="Decimal" Nullable="false" Precision="9" Scale="2" />
+    <Property Name="HcHours" Type="Int32" Nullable="false" />
+    <Property Name="SubstractGovHours" Type="Boolean" Nullable="false" />
   </EntityType>
   <EntityType Name="GrandfatherHour">
     <Key>
@@ -5037,6 +5257,7 @@
     <Property Type="Decimal" Name="CcGrant" Nullable="true" Precision="19" />
     <Property Type="Int32" Name="ServiceId" Nullable="false" />
     <Property Type="Int32" Name="AppId" Nullable="false" />
+    <Property Type="Decimal" Name="Total" Nullable="true" Precision="19" />
   </ComplexType>
   <EntityType Name="MhmCap">
     <Key>
@@ -5164,6 +5385,7 @@
     <Property Type="String" Name="MasterFundName" Nullable="false" MaxLength="50" />
     <Property Type="Decimal" Name="CcGrant" Nullable="true" Precision="38" Scale="6" />
     <Property Type="Decimal" Name="AverageCostPerUnduplicatedClient" Nullable="true" Precision="38" Scale="6" />
+    <Property Type="Decimal" Name="Total" Nullable="true" Precision="19" />
   </ComplexType>
   <EntityType Name="viewFinSumDet">
     <Key>
@@ -5227,6 +5449,8 @@
     <Property Name="FirstName" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
     <Property Name="LastName" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
     <Property Name="MasterId" Type="Int32" />
+    <Property Name="Remarks" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="Total" Type="Decimal" Precision="19" Scale="4" />
   </EntityType>
   <EntityType Name="viewClientDetail">
     <Key>
@@ -5234,6 +5458,9 @@
       <PropertyRef Name="HomecareWaitlist" />
       <PropertyRef Name="OtherServicesWaitlist" />
       <PropertyRef Name="UnableToSign" />
+      <PropertyRef Name="NursingHome" />
+      <PropertyRef Name="AssistedLiving" />
+      <PropertyRef Name="IsraelCaseManagement" />
     </Key>
     <Property Name="InternalAgencyID" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
     <Property Name="ORGID" Type="Int32" Nullable="false" />
@@ -5292,7 +5519,7 @@
     <Property Name="HomecareApprovalStatusName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
     <Property Name="IsCeefRecipient" Type="Boolean" Nullable="false" />
     <Property Name="CeefId" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
-    <Property Name="HcHours" Type="Decimal" Precision="12" Scale="2" />
+    <Property Name="HcHours" Type="Decimal" Precision="18" Scale="2" />
     <Property Name="AgencyId" Type="Int32" Nullable="false" />
     <Property Name="SC_Client" Type="Boolean" Nullable="false" />
     <Property Name="DCC_Client" Type="Boolean" Nullable="false" />
@@ -5312,6 +5539,17 @@
     <Property Name="CareReceivedId" Type="Int32" />
     <Property Name="UnableToSign" Type="Boolean" Nullable="false" />
     <Property Name="Has2Date" Type="DateTime" Precision="3" />
+    <Property Name="NursingHome" Type="Boolean" Nullable="false" />
+    <Property Name="AssistedLiving" Type="Boolean" Nullable="false" />
+    <Property Name="NursingStartDate" Type="DateTime" Precision="3" />
+    <Property Name="NursingEndDate" Type="DateTime" Precision="3" />
+    <Property Name="AuthorizedContactName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="AuthorizedContactRelation" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="AuthorizedContactEmail" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="IsraelCaseManagement" Type="Boolean" Nullable="false" />
+    <Property Name="BNFApplicationSentDate" Type="DateTime" Precision="3" />
+    <Property Name="BNFEligibleStartDate" Type="DateTime" Precision="3" />
+    <Property Name="BNFEligibleEndDate" Type="DateTime" Precision="3" />
   </EntityType>
   <ComplexType Name="spValidateWeeklyHcCaps_Result">
     <Property Type="Int32" Name="ClientId" Nullable="false" />
@@ -5333,6 +5571,7 @@
     <Property Name="TotalCount" Type="Int32" />
     <Property Name="Remarks" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
     <NavigationProperty Name="SubReport" Relationship="ccModel.FK__ClientEventsCountReport__SubRe__" FromRole="ClientEventsCountReport" ToRole="SubReport" />
+    <Property Name="CaregiverCount" Type="Int32" />
   </EntityType>
   <Association Name="FK__ClientEventsCountReport__SubRe__">
     <End Type="ccModel.SubReport" Role="SubReport" Multiplicity="1" />
@@ -5512,6 +5751,9 @@
     <Property Name="Amount" Type="Decimal" Nullable="false" Precision="9" Scale="4" />
     <NavigationProperty Name="Currency" Relationship="ccModel.FK__CfsAmount__Curre__2C3F4C1F" FromRole="CfsAmount" ToRole="Currency" />
     <NavigationProperty Name="Countries" Relationship="ccModel.CfsAmountCountries" FromRole="CfsAmount" ToRole="Country" />
+    <Property Name="CountryId" Type="Int32" Nullable="false" />
+    <Property Name="GroupId" Type="Int32" />
+    <NavigationProperty Name="Countries1" Relationship="ccModel.FK_cfsamounts_Countries" FromRole="CfsAmount" ToRole="Country" />
   </EntityType>
   <Association Name="FK__CfsAmount__Curre__2C3F4C1F">
     <End Type="ccModel.Currency" Role="Currency" Multiplicity="1" />
@@ -5550,6 +5792,7 @@
     <Property Name="IsLandingPage" Type="Boolean" Nullable="false" />
     <Property Name="FileEnding" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
     <Property Name="Order" Type="Double" Nullable="false" />
+    <Property Name="IsHelpPage" Type="Boolean" Nullable="false" />
   </EntityType>
   <Association Name="CfsAmountCountries">
     <End Type="ccModel.CfsAmount" Role="CfsAmount" Multiplicity="*" />
@@ -5649,6 +5892,19 @@
     <Property Name="MAF105Date" Type="DateTime" Precision="3" />
     <Property Name="HAS2Date" Type="DateTime" Precision="3" />
     <Property Name="UnableToSign" Type="Boolean" />
+    <Property Name="NursingHome" Type="Boolean" />
+    <Property Name="AssistedLiving" Type="Boolean" />
+    <Property Name="KibbutzMoshav" Type="Int32" />
+    <Property Name="AuthorizedContactName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="AuthorizedContactRelation" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="AuthorizedContactEmail" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="Email" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="BNFApplicationSentDate" Type="DateTime" Precision="3" />
+    <Property Name="BNFEligibleStartDate" Type="DateTime" Precision="3" />
+    <Property Name="BNFEligibleEndDate" Type="DateTime" Precision="3" />
+    <Property Name="NursingStartDate" Type="DateTime" Precision="3" />
+    <Property Name="NursingEndDate" Type="DateTime" Precision="3" />
+    <Property Name="BNFEndDateReasonId" Type="Int32" />
   </EntityType>
   <ComplexType Name="sp_helpdiagramdefinition_Result">
     <Property Type="Int32" Name="version" Nullable="true" />
@@ -5784,6 +6040,8 @@
     <Property Type="Boolean" Name="IsEstimated" Nullable="true" />
     <Property Type="Decimal" Name="CcGrant" Nullable="true" Precision="18" Scale="0" />
     <Property Type="String" Name="AppCur" Nullable="false" MaxLength="3" />
+    <Property Type="String" Name="Remarks" Nullable="true" MaxLength="255" />
+    <Property Type="Decimal" Name="Total" Nullable="true" Precision="19" />
   </ComplexType>
   <EntityType Name="HcCapsTableRaw_Original">
     <Key>
@@ -5829,4 +6087,563 @@
     <Property Type="Int32" Name="Maf" Nullable="false" />
     <Property Type="Int32" Name="Maf105" Nullable="false" />
   </ComplexType>
+  <EntityType Name="HcCapsTableRaw_2022">
+    <Key>
+      <PropertyRef Name="ClientId" />
+      <PropertyRef Name="AgencyGroupId" />
+      <PropertyRef Name="FunctionalityLevelId" />
+      <PropertyRef Name="Has2" />
+      <PropertyRef Name="Maf" />
+      <PropertyRef Name="Maf105" />
+    </Key>
+    <Property Name="ClientId" Type="Int32" Nullable="false" />
+    <Property Name="AgencyGroupId" Type="Int32" Nullable="false" />
+    <Property Name="StartDate" Type="DateTime" Precision="0" />
+    <Property Name="EndDate" Type="DateTime" Precision="0" />
+    <Property Name="JoinDate" Type="DateTime" Precision="0" />
+    <Property Name="LeaveDate" Type="DateTime" Precision="0" />
+    <Property Name="DeceasedDate" Type="DateTime" Precision="0" />
+    <Property Name="HcCap" Type="Decimal" Precision="19" Scale="2" />
+    <Property Name="HospiceCareCap" Type="Decimal" Precision="20" Scale="2" />
+    <Property Name="GovHcHours" Type="Decimal" Precision="9" Scale="2" />
+    <Property Name="HasStatusId" Type="Int32" />
+    <Property Name="FunctionalityLevelId" Type="Int32" Nullable="false" />
+    <Property Name="gfhours" Type="Decimal" Precision="9" Scale="2" />
+    <Property Name="Has2" Type="Int32" Nullable="false" />
+    <Property Name="Maf" Type="Int32" Nullable="false" />
+    <Property Name="Maf105" Type="Int32" Nullable="false" />
+    <Property Name="gfstartdate" Type="DateTime" Precision="0" />
+    <Property Name="gfenddate" Type="DateTime" Precision="0" />
+  </EntityType>
+  <ComplexType Name="spHcCapsTableRaw_2022_Result">
+    <Property Type="Int32" Name="ClientId" Nullable="false" />
+    <Property Type="Int32" Name="AgencyGroupId" Nullable="false" />
+    <Property Type="DateTime" Name="StartDate" Nullable="true" />
+    <Property Type="DateTime" Name="EndDate" Nullable="true" />
+    <Property Type="DateTime" Name="JoinDate" Nullable="true" />
+    <Property Type="DateTime" Name="LeaveDate" Nullable="true" />
+    <Property Type="DateTime" Name="DeceasedDate" Nullable="true" />
+    <Property Type="Decimal" Name="HcCap" Nullable="true" Precision="13" Scale="2" />
+    <Property Type="Decimal" Name="HospiceCareCap" Nullable="true" Precision="14" Scale="2" />
+    <Property Type="Decimal" Name="GovHcHours" Nullable="true" Precision="9" Scale="2" />
+    <Property Type="Int32" Name="HasStatusId" Nullable="true" />
+    <Property Type="Int32" Name="FunctionalityLevelId" Nullable="false" />
+    <Property Type="Decimal" Name="gfhours" Nullable="true" Precision="9" Scale="2" />
+    <Property Type="Int32" Name="Has2" Nullable="false" />
+    <Property Type="Int32" Name="Maf" Nullable="false" />
+    <Property Type="Int32" Name="Maf105" Nullable="false" />
+  </ComplexType>
+  <Association Name="FK_ApprovedAppBudgetServices_Agencies">
+    <End Type="ccModel.Agency" Role="Agency" Multiplicity="1" />
+    <End Type="ccModel.ApprovedAppBudgetService" Role="ApprovedAppBudgetService" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Agency">
+        <PropertyRef Name="Id" />
+      </Principal>
+      <Dependent Role="ApprovedAppBudgetService">
+        <PropertyRef Name="AgencyId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_ApprovedAppBudgetServices_AppBudgets">
+    <End Type="ccModel.AppBudget" Role="AppBudget" Multiplicity="1" />
+    <End Type="ccModel.ApprovedAppBudgetService" Role="ApprovedAppBudgetService" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="AppBudget">
+        <PropertyRef Name="Id" />
+      </Principal>
+      <Dependent Role="ApprovedAppBudgetService">
+        <PropertyRef Name="AppBudgetId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_ApprovedAppBudgetServices_Services">
+    <End Type="ccModel.Service" Role="Service" Multiplicity="1" />
+    <End Type="ccModel.ApprovedAppBudgetService" Role="ApprovedAppBudgetService" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Service">
+        <PropertyRef Name="Id" />
+      </Principal>
+      <Dependent Role="ApprovedAppBudgetService">
+        <PropertyRef Name="ServiceId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <ComplexType Name="ComplexType1" />
+  <ComplexType Name="Over40HcHours_Result">
+    <Property Type="Int32" Name="AgencyGroupId" Nullable="true" />
+    <Property Type="String" Name="AgencyGroupName" Nullable="true" MaxLength="255" />
+    <Property Type="Int32" Name="Year" Nullable="true" />
+    <Property Type="String" Name="Month" Nullable="true" MaxLength="30" />
+    <Property Type="Int32" Name="ClientId" Nullable="false" />
+    <Property Type="Decimal" Name="TotalHours" Nullable="true" Precision="38" Scale="6" />
+    <Property Type="Decimal" Name="ReportedHours" Nullable="true" Precision="38" Scale="6" />
+    <Property Type="Decimal" Name="GovHours" Nullable="true" Precision="9" Scale="2" />
+    <Property Type="Int32" Name="RegionId" Nullable="true" />
+    <Property Type="DateTime" Name="ReportDate" Nullable="true" />
+    <Property Type="Int32" Name="Week" Nullable="true" />
+  </ComplexType>
+  <EntityType Name="CC_Agency_Portal_Paneem">
+    <Key>
+      <PropertyRef Name="ID" />
+    </Key>
+    <Property Name="client_id" Type="Int32" />
+    <Property Name="NAME_FIRST" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="NAME_LAST" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="Paneem_Status" Type="String" MaxLength="150" FixedLength="false" Unicode="true" />
+    <Property Name="ADD_POSTCODE" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+    <Property Name="Claim_type" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="claim_registration_num" Type="Int32" />
+    <Property Name="name_date_birth" Type="DateTime" Precision="3" />
+    <Property Name="ID" Type="Int32" Nullable="false" />
+  </EntityType>
+  <EntityType Name="HcCapsTableRaw_2024">
+    <Key>
+      <PropertyRef Name="ClientId" />
+      <PropertyRef Name="AgencyGroupId" />
+      <PropertyRef Name="FunctionalityLevelId" />
+      <PropertyRef Name="Has2" />
+      <PropertyRef Name="Maf" />
+      <PropertyRef Name="Maf105" />
+      <PropertyRef Name="TemporaryTransitionalCareCap" />
+    </Key>
+    <Property Name="ClientId" Type="Int32" Nullable="false" />
+    <Property Name="AgencyGroupId" Type="Int32" Nullable="false" />
+    <Property Name="StartDate" Type="DateTime" Precision="0" />
+    <Property Name="EndDate" Type="DateTime" Precision="0" />
+    <Property Name="JoinDate" Type="DateTime" Precision="0" />
+    <Property Name="LeaveDate" Type="DateTime" Precision="0" />
+    <Property Name="DeceasedDate" Type="DateTime" Precision="0" />
+    <Property Name="HcCap" Type="Decimal" Precision="19" Scale="2" />
+    <Property Name="HospiceCareCap" Type="Decimal" Precision="20" Scale="2" />
+    <Property Name="GovHcHours" Type="Decimal" Precision="9" Scale="2" />
+    <Property Name="HasStatusId" Type="Int32" />
+    <Property Name="FunctionalityLevelId" Type="Int32" Nullable="false" />
+    <Property Name="gfhours" Type="Decimal" Precision="9" Scale="2" />
+    <Property Name="Has2" Type="Int32" Nullable="false" />
+    <Property Name="Maf" Type="Int32" Nullable="false" />
+    <Property Name="Maf105" Type="Int32" Nullable="false" />
+    <Property Name="gfstartdate" Type="DateTime" Precision="0" />
+    <Property Name="gfenddate" Type="DateTime" Precision="0" />
+    <Property Name="TemporaryTransitionalCareCap" Type="Int32" Nullable="false" />
+  </EntityType>
+  <ComplexType Name="spHcCapsTableRaw_2024_Result">
+    <Property Type="Int32" Name="ClientId" Nullable="false" />
+    <Property Type="Int32" Name="AgencyGroupId" Nullable="false" />
+    <Property Type="DateTime" Name="StartDate" Nullable="true" />
+    <Property Type="DateTime" Name="EndDate" Nullable="true" />
+    <Property Type="DateTime" Name="JoinDate" Nullable="true" />
+    <Property Type="DateTime" Name="LeaveDate" Nullable="true" />
+    <Property Type="DateTime" Name="DeceasedDate" Nullable="true" />
+    <Property Type="Decimal" Name="HcCap" Nullable="true" Precision="19" Scale="2" />
+    <Property Type="Decimal" Name="HospiceCareCap" Nullable="true" Precision="20" Scale="2" />
+    <Property Type="Decimal" Name="GovHcHours" Nullable="true" Precision="9" Scale="2" />
+    <Property Type="Int32" Name="HasStatusId" Nullable="true" />
+    <Property Type="Int32" Name="FunctionalityLevelId" Nullable="false" />
+    <Property Type="Decimal" Name="gfhours" Nullable="true" Precision="9" Scale="2" />
+    <Property Type="Int32" Name="Has2" Nullable="false" />
+    <Property Type="Int32" Name="Maf" Nullable="false" />
+    <Property Type="Int32" Name="Maf105" Nullable="false" />
+    <Property Type="DateTime" Name="gfstartdate" Nullable="true" />
+    <Property Type="DateTime" Name="gfenddate" Nullable="true" />
+    <Property Type="Int32" Name="TemporaryTransitionalCareCap" Nullable="false" />
+  </ComplexType>
+  <ComplexType Name="spClientReports_Result">
+    <Property Type="Int32" Name="SubReportId" Nullable="false" />
+    <Property Type="Int32" Name="ClientId" Nullable="false" />
+    <Property Type="Int32" Name="TypeId" Nullable="true" />
+    <Property Type="String" Name="TypeName" Nullable="true" MaxLength="255" />
+    <Property Type="String" Name="PurposeOfGrant" Nullable="true" MaxLength="255" />
+    <Property Type="Decimal" Name="Quantity" Nullable="true" Precision="18" Scale="6" />
+    <Property Type="Decimal" Name="Rate" Nullable="true" Precision="10" />
+    <Property Type="DateTime" Name="ReportDate" Nullable="true" />
+    <Property Type="Decimal" Name="Amount" Nullable="true" Precision="29" Scale="10" />
+    <Property Type="Decimal" Name="Discretionary" Nullable="true" Precision="10" />
+    <Property Type="Decimal" Name="TotalAmount" Nullable="true" Precision="30" Scale="10" />
+  </ComplexType>
+  <ComplexType Name="spScRepSource_Result">
+    <Property Type="Int32" Name="subreportid" Nullable="false" />
+    <Property Type="Int32" Name="clientid" Nullable="false" />
+    <Property Type="Int32" Name="MrStatusId" Nullable="false" />
+    <Property Type="Decimal" Name="HoursHoldCost" Nullable="true" Precision="19" />
+    <Property Type="Int32" Name="MonthsCount" Nullable="true" />
+    <Property Type="Decimal" Name="Amount" Nullable="true" Precision="19" />
+  </ComplexType>
+  <ComplexType Name="spValidateCCGrants_Result">
+    <Property Type="Int32" Name="SubReportId" Nullable="false" />
+    <Property Type="String" Name="ServiceName" Nullable="false" MaxLength="255" />
+    <Property Type="Int32" Name="id" Nullable="false" />
+    <Property Type="String" Name="ServiceTypeName" Nullable="false" MaxLength="50" />
+    <Property Type="Int32" Name="ServiceTypeId" Nullable="false" />
+    <Property Type="String" Name="AgencyName" Nullable="false" MaxLength="255" />
+    <Property Type="Int32" Name="AgencyId" Nullable="false" />
+    <Property Type="Decimal" Name="TotalAmount" Nullable="true" Precision="38" Scale="6" />
+    <Property Type="Decimal" Name="CCGrant" Nullable="false" Precision="19" />
+    <Property Type="Int32" Name="ReportingMethodId" Nullable="false" />
+  </ComplexType>
+  <ComplexType Name="spSubreportAmounts_Result">
+    <Property Type="Int32" Name="id" Nullable="false" />
+    <Property Type="Int32" Name="MainReportId" Nullable="false" />
+    <Property Type="Int32" Name="AppBudgetServiceId" Nullable="false" />
+    <Property Type="Decimal" Name="MatchingSum" Nullable="true" Precision="19" />
+    <Property Type="Decimal" Name="AgencyContribution" Nullable="true" Precision="19" />
+    <Property Type="Decimal" Name="Amount" Nullable="false" Precision="38" Scale="6" />
+    <Property Type="Decimal" Name="Quantity" Nullable="true" Precision="38" Scale="6" />
+    <Property Type="Int32" Name="ClientReportsCount" Nullable="true" />
+    <Property Type="Decimal" Name="EstAmountPerClient" Nullable="true" Precision="19" />
+    <Property Type="Int32" Name="ServiceId" Nullable="false" />
+  </ComplexType>
+  <ComplexType Name="spValidateReport_Result">
+    <Property Type="String" Name="MessageTypeName" Nullable="true" MaxLength="255" />
+    <Property Type="String" Name="MessageText" Nullable="true" MaxLength="1000" />
+  </ComplexType>
+  <EntityType Name="AgencyContacts">
+    <Key>
+      <PropertyRef Name="Id" />
+    </Key>
+    <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="ClientId" Type="Int32" Nullable="false" />
+    <Property Name="ContactDate" Type="DateTime" Precision="0" />
+    <Property Name="ReasonForContact" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="EntryDate" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="UserId" Type="Int32" Nullable="false" />
+    <Property Name="Filename" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+    <NavigationProperty Name="Clients" Relationship="ccModel.FK__AgencyCon__Clien__2BEA4664" FromRole="AgencyContacts" ToRole="Client" />
+    <NavigationProperty Name="Users" Relationship="ccModel.FK__AgencyCon__UserI__2CDE6A9D" FromRole="AgencyContacts" ToRole="User" />
+  </EntityType>
+  <Association Name="FK__AgencyCon__Clien__2BEA4664">
+    <End Type="ccModel.Client" Role="Client" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Type="ccModel.AgencyContacts" Role="AgencyContacts" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Client">
+        <PropertyRef Name="Id" />
+      </Principal>
+      <Dependent Role="AgencyContacts">
+        <PropertyRef Name="ClientId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__AgencyCon__UserI__2CDE6A9D">
+    <End Type="ccModel.User" Role="User" Multiplicity="1" />
+    <End Type="ccModel.AgencyContacts" Role="AgencyContacts" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="User">
+        <PropertyRef Name="Id" />
+      </Principal>
+      <Dependent Role="AgencyContacts">
+        <PropertyRef Name="UserId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityType Name="GOIBenefitTypes">
+    <Key>
+      <PropertyRef Name="Id" />
+    </Key>
+    <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="Name" Type="String" Nullable="false" MaxLength="255" FixedLength="false" Unicode="true" />
+    <NavigationProperty Name="Clients" Relationship="ccModel.FK__Clients__GOIBene__6E7723D0" FromRole="GOIBenefitTypes" ToRole="Client" />
+    <NavigationProperty Name="Clients1" Relationship="ccModel.ClientGOIBenefitTypes" FromRole="GOIBenefitTypes" ToRole="Client" />
+  </EntityType>
+  <EntityType Name="LegacyTypes">
+    <Key>
+      <PropertyRef Name="Id" />
+    </Key>
+    <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="Name" Type="String" Nullable="false" MaxLength="255" FixedLength="false" Unicode="true" />
+  </EntityType>
+  <EntityType Name="UnmetNeedsProgramTypes">
+    <Key>
+      <PropertyRef Name="Id" />
+    </Key>
+    <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="Name" Type="String" Nullable="false" MaxLength="255" FixedLength="false" Unicode="true" />
+    <NavigationProperty Name="Clients" Relationship="ccModel.FL_UnmetNeedsProgram" FromRole="UnmetNeedsProgramTypes" ToRole="Client" />
+  </EntityType>
+  <Association Name="FK__Clients__GOIBene__6E7723D0">
+    <End Type="ccModel.GOIBenefitTypes" Role="GOIBenefitTypes" Multiplicity="0..1" />
+    <End Type="ccModel.Client" Role="Client" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="GOIBenefitTypes">
+        <PropertyRef Name="Id" />
+      </Principal>
+      <Dependent Role="Client">
+        <PropertyRef Name="GOIBenefitTypeId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityType Name="CompensationRights">
+    <Key>
+      <PropertyRef Name="ClientId" />
+    </Key>
+    <Property Name="ClientId" Type="Int32" Nullable="false" />
+    <Property Name="EuropeanGovernmentCompensation" Type="String" MaxLength="150" FixedLength="false" Unicode="true" />
+    <Property Name="Type" Type="Int32" Nullable="false" />
+    <Property Name="UpdatedAt" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="UpdatedBy" Type="Int32" Nullable="false" />
+    <NavigationProperty Name="Clients" Relationship="ccModel.FK_CompensationRights_Clients" FromRole="CompensationRights" ToRole="Client" />
+    <NavigationProperty Name="Users" Relationship="ccModel.FK__Compensat__Updat__3EC810AE" FromRole="CompensationRights" ToRole="User" />
+  </EntityType>
+  <Association Name="FK_CompensationRights_Clients">
+    <End Type="ccModel.Client" Role="Client" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Type="ccModel.CompensationRights" Role="CompensationRights" Multiplicity="0..1" />
+    <ReferentialConstraint>
+      <Principal Role="Client">
+        <PropertyRef Name="Id" />
+      </Principal>
+      <Dependent Role="CompensationRights">
+        <PropertyRef Name="ClientId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Compensat__Updat__3EC810AE">
+    <End Type="ccModel.User" Role="User" Multiplicity="1" />
+    <End Type="ccModel.CompensationRights" Role="CompensationRights" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="User">
+        <PropertyRef Name="Id" />
+      </Principal>
+      <Dependent Role="CompensationRights">
+        <PropertyRef Name="UpdatedBy" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="ClientGOIBenefitTypes">
+    <End Type="ccModel.Client" Role="Client" Multiplicity="*" />
+    <End Type="ccModel.GOIBenefitTypes" Role="GOIBenefitTypes" Multiplicity="*" />
+  </Association>
+  <EntityType Name="Maintenance">
+    <Key>
+      <PropertyRef Name="Id" />
+    </Key>
+    <Property Name="MaintenanceStatus" Type="Boolean" Nullable="false" />
+    <Property Name="MaintenanceDisabledTime" Type="DateTime" Precision="7" />
+    <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+  </EntityType>
+  <EntityType Name="EmergencyReportPurposeOfGrant">
+    <Key>
+      <PropertyRef Name="Id" />
+    </Key>
+    <Property Name="Id" Type="Int32" Nullable="false" />
+    <Property Name="Name" Type="String" Nullable="false" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="Description" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <NavigationProperty Name="EmergencyTypePurposeOfGrant" Relationship="ccModel.fk_emergencytypepurposeofgrant_emergencyreportpurposeofgrant" FromRole="EmergencyReportPurposeOfGrant" ToRole="EmergencyTypePurposeOfGrant" />
+    <Property Name="ERTypeId" Type="Int32" />
+    <NavigationProperty Name="EmergencyReports" Relationship="ccModel.FK__Emergency__Purpo__5FBEF025" FromRole="EmergencyReportPurposeOfGrant" ToRole="EmergencyReport" />
+    <NavigationProperty Name="EmergencyReportTypes" Relationship="ccModel.FK__Emergency__ERTyp__72D1C499" FromRole="EmergencyReportPurposeOfGrant" ToRole="EmergencyReportType" />
+  </EntityType>
+  <EntityType Name="EmergencyTypePurposeOfGrant">
+    <Key>
+      <PropertyRef Name="Id" />
+    </Key>
+    <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="TypeId" Type="Int32" Nullable="false" />
+    <Property Name="PurposeOfGrantId" Type="Int32" Nullable="false" />
+    <NavigationProperty Name="EmergencyReportPurposeOfGrant" Relationship="ccModel.fk_emergencytypepurposeofgrant_emergencyreportpurposeofgrant" FromRole="EmergencyTypePurposeOfGrant" ToRole="EmergencyReportPurposeOfGrant" />
+    <NavigationProperty Name="EmergencyReportTypes" Relationship="ccModel.fk_emergencytypepurposeofgrant_emergencyreporttypes" FromRole="EmergencyTypePurposeOfGrant" ToRole="EmergencyReportType" />
+  </EntityType>
+  <Association Name="fk_emergencytypepurposeofgrant_emergencyreportpurposeofgrant">
+    <End Type="ccModel.EmergencyReportPurposeOfGrant" Role="EmergencyReportPurposeOfGrant" Multiplicity="1" />
+    <End Type="ccModel.EmergencyTypePurposeOfGrant" Role="EmergencyTypePurposeOfGrant" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="EmergencyReportPurposeOfGrant">
+        <PropertyRef Name="Id" />
+      </Principal>
+      <Dependent Role="EmergencyTypePurposeOfGrant">
+        <PropertyRef Name="PurposeOfGrantId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="fk_emergencytypepurposeofgrant_emergencyreporttypes">
+    <End Type="ccModel.EmergencyReportType" Role="EmergencyReportType" Multiplicity="1" />
+    <End Type="ccModel.EmergencyTypePurposeOfGrant" Role="EmergencyTypePurposeOfGrant" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="EmergencyReportType">
+        <PropertyRef Name="Id" />
+      </Principal>
+      <Dependent Role="EmergencyTypePurposeOfGrant">
+        <PropertyRef Name="TypeId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <ComplexType Name="spHcCapsTableRaw_Transitional_Result">
+    <Property Type="Int32" Name="ClientId" Nullable="false" />
+    <Property Type="Int32" Name="AgencyGroupId" Nullable="false" />
+    <Property Type="DateTime" Name="StartDate" Nullable="true" />
+    <Property Type="DateTime" Name="EndDate" Nullable="true" />
+    <Property Type="DateTime" Name="JoinDate" Nullable="true" />
+    <Property Type="DateTime" Name="LeaveDate" Nullable="true" />
+    <Property Type="DateTime" Name="DeceasedDate" Nullable="true" />
+    <Property Type="Decimal" Name="HcCap" Nullable="true" Precision="19" Scale="2" />
+    <Property Type="Decimal" Name="HospiceCareCap" Nullable="true" Precision="20" Scale="2" />
+    <Property Type="Decimal" Name="GovHcHours" Nullable="true" Precision="9" Scale="2" />
+    <Property Type="Int32" Name="HasStatusId" Nullable="true" />
+    <Property Type="Int32" Name="FunctionalityLevelId" Nullable="false" />
+    <Property Type="Decimal" Name="gfhours" Nullable="true" Precision="9" Scale="2" />
+    <Property Type="Int32" Name="Has2" Nullable="false" />
+    <Property Type="Int32" Name="Maf" Nullable="false" />
+    <Property Type="Int32" Name="Maf105" Nullable="false" />
+    <Property Type="DateTime" Name="gfstartdate" Nullable="true" />
+    <Property Type="DateTime" Name="gfenddate" Nullable="true" />
+    <Property Type="Int32" Name="TemporaryTransitionalCareCap" Nullable="false" />
+  </ComplexType>
+  <EntityType Name="BNFEndDateReasons">
+    <Key>
+      <PropertyRef Name="Id" />
+    </Key>
+    <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="Name" Type="String" Nullable="false" MaxLength="255" FixedLength="false" Unicode="true" />
+  </EntityType>
+  <EntityType Name="ImportRemoveFromBNFMailing">
+    <Key>
+      <PropertyRef Name="ImportId" />
+      <PropertyRef Name="RowIndex" />
+    </Key>
+    <Property Name="ImportId" Type="Guid" Nullable="false" />
+    <Property Name="RowIndex" Type="Int32" Nullable="false" />
+    <Property Name="ClientId" Type="Int32" />
+    <Property Name="FirstName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="LastName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="BirthDate" Type="DateTime" Precision="0" />
+    <Property Name="AgencyId" Type="Int32" />
+  </EntityType>
+  <EntityType Name="RemoveFromBNFMailing">
+    <Key>
+      <PropertyRef Name="Id" />
+    </Key>
+    <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="ClientId" Type="Int32" Nullable="false" />
+    <Property Name="FirstName" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="LastName" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="BirthDate" Type="DateTime" Precision="3" />
+    <Property Name="AgencyId" Type="Int32" Nullable="false" />
+    <Property Name="DateOfRequest" Type="DateTime" Nullable="false" Precision="3" />
+  </EntityType>
+  <EntityType Name="PaperRequestForBNFProgram">
+    <Key>
+      <PropertyRef Name="Id" />
+    </Key>
+    <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="RegistrationNumber" Type="Int32" Nullable="false" />
+    <Property Name="FirstName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="LastName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="BirthDate" Type="DateTime" Precision="3" Nullable="false" />
+    <Property Name="DateOfRequest" Type="DateTime" Precision="3" Nullable="false" />
+    <Property Name="BirthDateMonth" Type="Int32" />
+    <Property Name="BirthDateDay" Type="Int32" />
+    <Property Name="BirthDateYear" Type="Int32" />
+    <Property Name="Language" Type="String" MaxLength="25" FixedLength="true" Unicode="true" />
+  </EntityType>
+  <EntityType Name="BNFNewClientRequest">
+    <Key>
+      <PropertyRef Name="Id" />
+    </Key>
+    <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="RegistrationNumber" Type="Int32" Nullable="false" />
+    <Property Name="FirstName" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="LastName" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="BirthDate" Type="DateTime" Precision="3" Nullable="false" />
+    <Property Name="DateOfRequest" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="BirthDateMonth" Type="Int32" />
+    <Property Name="BirthDateDay" Type="Int32" />
+    <Property Name="BirthDateYear" Type="Int32" />
+  </EntityType>
+  <Association Name="FK__Emergency__Purpo__5FBEF025">
+    <End Type="ccModel.EmergencyReportPurposeOfGrant" Role="EmergencyReportPurposeOfGrant" Multiplicity="0..1" />
+    <End Type="ccModel.EmergencyReport" Role="EmergencyReport" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="EmergencyReportPurposeOfGrant">
+        <PropertyRef Name="Id" />
+      </Principal>
+      <Dependent Role="EmergencyReport">
+        <PropertyRef Name="PurposeGrantId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Emergency__ERTyp__72D1C499">
+    <End Type="ccModel.EmergencyReportType" Role="EmergencyReportType" Multiplicity="0..1" />
+    <End Type="ccModel.EmergencyReportPurposeOfGrant" Role="EmergencyReportPurposeOfGrant" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="EmergencyReportType">
+        <PropertyRef Name="Id" />
+      </Principal>
+      <Dependent Role="EmergencyReportPurposeOfGrant">
+        <PropertyRef Name="ERTypeId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityType Name="BNF_population">
+    <Key>
+      <PropertyRef Name="two_countries" />
+    </Key>
+    <Property Name="edw_claimant_id" Type="Int32" />
+    <Property Name="first_name" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="last_name" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="DOB" Type="DateTime" Precision="0" />
+    <Property Name="BIRTH_COUNTRY" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="gender" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="ISO_country" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="add_line_1" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="add_line_2" Type="String" MaxLength="35" FixedLength="false" Unicode="true" />
+    <Property Name="zipcode" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="city" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="state" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="phone" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="email" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="claim_registration_num" Type="Int32" />
+    <Property Name="latest_pay" Type="DateTime" Precision="0" />
+    <Property Name="client_id" Type="Int32" />
+    <Property Name="agency" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="agency_id" Type="Int32" />
+    <Property Name="latest_service" Type="DateTime" Precision="0" />
+    <Property Name="two_countries" Type="Int32" Nullable="false" />
+    <Property Name="county" Type="String" MaxLength="40" FixedLength="false" Unicode="true" />
+    <Property Name="language" Type="String" MaxLength="40" FixedLength="false" Unicode="true" />
+    <Property Name="double_sided" Type="String" MaxLength="40" FixedLength="false" Unicode="true" />
+    <Property Name="bnf_group" Type="String" MaxLength="40" FixedLength="false" Unicode="true" />
+    <Property Name="bnf_agency" Type="String" MaxLength="80" FixedLength="false" Unicode="true" />
+    <Property Name="bnf_agency_id" Type="Int32" />
+    <Property Name="id_in_bnf_agency" Type="Int32" />
+    <Property Name="leave_date_bnf_agency" Type="DateTime" Precision="0" />
+    <Property Name="agency_client" Type="String" MaxLength="3" FixedLength="false" Unicode="true" />
+    <Property Name="paneem_email" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="bnf_currency" Type="String" MaxLength="3" FixedLength="false" Unicode="true" />
+    <Property Name="bnf_income_limit" Type="Int32" />
+    <Property Name="mail_agency_name" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="mail_agency_address" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="mail_agency_city_state_zip" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="mail_agency_country" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="mail_agency_contact" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="mail_agency_email" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="mail_agency_phone" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="mail_agency_fax" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="BNF_population_062025" Type="Int32" />
+  </EntityType>
+  <Association Name="FK_cfsamounts_Countries">
+    <End Type="ccModel.Country" Role="Country" Multiplicity="1" />
+    <End Type="ccModel.CfsAmount" Role="CfsAmount" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Country">
+        <PropertyRef Name="Id" />
+      </Principal>
+      <Dependent Role="CfsAmount">
+        <PropertyRef Name="CountryId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FL_UnmetNeedsProgram">
+    <End Type="ccModel.UnmetNeedsProgramTypes" Role="UnmetNeedsProgramTypes" Multiplicity="0..1" />
+    <End Type="ccModel.Client" Role="Client" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="UnmetNeedsProgramTypes">
+        <PropertyRef Name="Id" />
+      </Principal>
+      <Dependent Role="Client">
+        <PropertyRef Name="UnmetNeedsProgramTypeId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
 </Schema>

@@ -1104,6 +1104,12 @@
       <Parameter Name="checkPeriodStart" Mode="In" Type="DateTime" />
       <Parameter Name="checkPeriodEnd" Mode="In" Type="DateTime" />
     </FunctionImport>
+    <EntitySet Name="HcCapsTableRaw_2022" EntityType="ccModel.HcCapsTableRaw_2022" />
+    <FunctionImport Name="spHcCapsTableRaw_2022" ReturnType="Collection(ccModel.spHcCapsTableRaw_2022_Result)">
+      <Parameter Name="clientid" Mode="In" Type="Int32" />
+      <Parameter Name="checkPeriodStart" Mode="In" Type="DateTime" />
+      <Parameter Name="checkPeriodEnd" Mode="In" Type="DateTime" />
+    </FunctionImport>
   </EntityContainer>
   <EntityType Name="ApprovalStatus">
     <Key>
@@ -1146,7 +1152,7 @@
     <Property Name="Active" Nullable="false" Type="Boolean" />
     <Property Name="MinScore" Nullable="false" Precision="9" Scale="2" Type="Decimal" />
     <Property Name="MaxScore" Nullable="false" Precision="9" Scale="2" Type="Decimal" />
-    <Property Name="HcHoursLimit" Nullable="false" Type="Int32" />
+    <Property Name="HcHoursLimit" Nullable="false" Type="Decimal" Precision="18" Scale="2" />
     <Property Name="StartDate" Nullable="false" Precision="3" Type="DateTime" />
     <Property Name="RelatedLevel" Nullable="false" Type="Int32" />
     <NavigationProperty Name="RelatedFunctionalityLevel" Relationship="ccModel.FK__FunctionalityLevels__f56e6b97382ad3536687" FromRole="FunctionalityLevel" ToRole="RelatedFunctionalityLevel" />
@@ -1167,7 +1173,6 @@
     <NavigationProperty Name="FunctionalityLevel" Relationship="ccModel.FK__FunctionalityScores__d66d66590b60f293f0a0" FromRole="FunctionalityScore" ToRole="FunctionalityLevel" />
     <NavigationProperty Name="User" Relationship="ccModel.FK__FunctionalityScores__67b29b49b15a5ea755ae" FromRole="FunctionalityScore" ToRole="User" />
     <NavigationProperty Name="Client" Relationship="ccModel.FK__FunctionalityScores__Clients" FromRole="FunctionalityScore" ToRole="Client" />
-    <Property Type="String" Name="Errors" MaxLength="Max" FixedLength="false" Unicode="true" />
     <NavigationProperty Name="Dafs" Relationship="ccModel.FK_daf_func" FromRole="FunctionalityScore" ToRole="Daf" />
   </EntityType>
   <EntityType Name="FundStatus">
@@ -1682,6 +1687,7 @@
     <Property Name="CfsDate" Type="DateTime" Precision="3" />
     <Property Name="FluxxOrganizationId" Type="Int32" />
     <Property Name="FluxxOrganizationName" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="FluxxId" Type="Int32" />
   </EntityType>
   <Association Name="FK__Agencies__b55fc748a1647ea8440d">
     <End Type="ccModel.AgencyGroup" Multiplicity="1" Role="AgencyGroup" />
@@ -2658,6 +2664,10 @@
     <NavigationProperty Name="CfsRows" Relationship="ccModel.fk_cfs_clients" FromRole="Client" ToRole="CfsRow" />
     <Property Name="HAS2Date" Type="DateTime" Precision="3" />
     <Property Name="UnableToSign" Type="Boolean" Nullable="false" />
+    <Property Name="NursingHome" Type="Boolean" Nullable="false" />
+    <Property Name="AssistedLiving" Type="Boolean" Nullable="false" />
+    <Property Name="NursingStartDate" Type="DateTime" Precision="3" />
+    <Property Name="NursingEndDate" Type="DateTime" Precision="3" />
   </EntityType>
   <Association Name="FK__Clients__AgencyI__3AA27A0F">
     <End Type="ccModel.Agency" Role="Agency" Multiplicity="1" />
@@ -3037,6 +3047,10 @@
     <Property Name="MAF105Date" Type="DateTime" Precision="3" />
     <Property Name="UnableToSign" Type="Boolean" />
     <Property Name="HAS2Date" Type="DateTime" Precision="3" />
+    <Property Name="NursingHome" Type="Boolean" />
+    <Property Name="AssistedLiving" Type="Boolean" />
+    <Property Name="NursingStartDate" Type="DateTime" Precision="3" />
+    <Property Name="NursingEndDate" Type="DateTime" Precision="3" />
   </EntityType>
   <EntityType Name="UserAgreementAudit">
     <Key>
@@ -3136,6 +3150,7 @@
       <PropertyRef Name="id" />
       <PropertyRef Name="MainReportId" />
       <PropertyRef Name="AppBudgetServiceId" />
+      <PropertyRef Name="ServiceId" />
     </Key>
     <Property Type="Int32" Name="id" Nullable="false" />
     <Property Type="Int32" Name="MainReportId" Nullable="false" />
@@ -3146,6 +3161,7 @@
     <Property Type="Int32" Name="ClientReportsCount" />
     <Property Type="Decimal" Name="EstAmountPerClient" Precision="19" Scale="4" />
     <Property Name="Quantity" Type="Decimal" Precision="38" Scale="6" />
+    <Property Name="ServiceId" Type="Int32" Nullable="false" />
   </EntityType>
   <Association Name="FK__ImportCli__Impor__507CAC95">
     <End Type="ccModel.Import" Role="Import" Multiplicity="1">
@@ -3367,6 +3383,7 @@
     <Property Type="String" Name="CountryName" Nullable="true" MaxLength="255" />
     <Property Type="String" Name="BirthCountryName" Nullable="true" MaxLength="50" />
     <Property Type="Int32" Name="AgencyId" Nullable="false" />
+    <Property Type="DateTime" Name="DeceasedDate" Nullable="true" Precision="23" />
   </ComplexType>
   <EntityType Name="viewGgQuarterlyHcFl">
     <Key>
@@ -3634,6 +3651,8 @@
     <Property Name="MAF105Date" Type="DateTime" Precision="3" />
     <Property Name="UnableToSign" Type="Boolean" />
     <Property Name="HAS2Date" Type="DateTime" Precision="3" />
+    <Property Name="NursingHome" Type="Boolean" />
+    <Property Name="AssistedLiving" Type="Boolean" />
   </EntityType>
   <EntityType Name="viewHc">
     <Key>
@@ -4944,6 +4963,8 @@
       <PropertyRef Name="ClientId" />
       <PropertyRef Name="AgencyGroupId" />
       <PropertyRef Name="GovHcHours" />
+      <PropertyRef Name="HcHours" />
+      <PropertyRef Name="SubstractGovHours" />
     </Key>
     <Property Name="ClientId" Type="Int32" Nullable="false" />
     <Property Name="AgencyGroupId" Type="Int32" Nullable="false" />
@@ -4952,8 +4973,10 @@
     <Property Name="JoinDate" Type="DateTime" Precision="0" />
     <Property Name="LeaveDate" Type="DateTime" Precision="0" />
     <Property Name="DeceasedDate" Type="DateTime" Precision="0" />
-    <Property Name="HcCap" Type="Decimal" Precision="13" Scale="2" />
+    <Property Name="HcCap" Type="Decimal" Precision="19" Scale="2" />
     <Property Name="GovHcHours" Type="Decimal" Nullable="false" Precision="9" Scale="2" />
+    <Property Name="HcHours" Type="Int32" Nullable="false" />
+    <Property Name="SubstractGovHours" Type="Boolean" Nullable="false" />
   </EntityType>
   <EntityType Name="GrandfatherHour">
     <Key>
@@ -5037,6 +5060,7 @@
     <Property Type="Decimal" Name="CcGrant" Nullable="true" Precision="19" />
     <Property Type="Int32" Name="ServiceId" Nullable="false" />
     <Property Type="Int32" Name="AppId" Nullable="false" />
+    <Property Type="Decimal" Name="Total" Nullable="true" Precision="19" />
   </ComplexType>
   <EntityType Name="MhmCap">
     <Key>
@@ -5164,6 +5188,7 @@
     <Property Type="String" Name="MasterFundName" Nullable="false" MaxLength="50" />
     <Property Type="Decimal" Name="CcGrant" Nullable="true" Precision="38" Scale="6" />
     <Property Type="Decimal" Name="AverageCostPerUnduplicatedClient" Nullable="true" Precision="38" Scale="6" />
+    <Property Type="Decimal" Name="Total" Nullable="true" Precision="19" />
   </ComplexType>
   <EntityType Name="viewFinSumDet">
     <Key>
@@ -5227,6 +5252,8 @@
     <Property Name="FirstName" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
     <Property Name="LastName" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
     <Property Name="MasterId" Type="Int32" />
+    <Property Name="Remarks" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="Total" Type="Decimal" Precision="19" Scale="4" />
   </EntityType>
   <EntityType Name="viewClientDetail">
     <Key>
@@ -5234,6 +5261,8 @@
       <PropertyRef Name="HomecareWaitlist" />
       <PropertyRef Name="OtherServicesWaitlist" />
       <PropertyRef Name="UnableToSign" />
+      <PropertyRef Name="NursingHome" />
+      <PropertyRef Name="AssistedLiving" />
     </Key>
     <Property Name="InternalAgencyID" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
     <Property Name="ORGID" Type="Int32" Nullable="false" />
@@ -5271,7 +5300,7 @@
     <Property Name="FunctionalityLevelName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
     <Property Name="GrandfatheredHours" Type="Decimal" Precision="9" Scale="2" />
     <Property Name="GFStartDate" Type="DateTime" Precision="0" />
-    <Property Name="GFType" Type="String" Nullable="false" MaxLength="13" FixedLength="false" Unicode="false" />
+    <Property Name="GFType" Type="String" Nullable="false" MaxLength="11" FixedLength="false" Unicode="false" />
     <Property Name="ApprovalStatus" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
     <Property Name="NaziPersecutionDetails" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
     <Property Name="CompensationProgram" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
@@ -5312,6 +5341,10 @@
     <Property Name="CareReceivedId" Type="Int32" />
     <Property Name="UnableToSign" Type="Boolean" Nullable="false" />
     <Property Name="Has2Date" Type="DateTime" Precision="3" />
+    <Property Name="NursingHome" Type="Boolean" Nullable="false" />
+    <Property Name="AssistedLiving" Type="Boolean" Nullable="false" />
+    <Property Name="NursingStartDate" Type="DateTime" Precision="3" />
+    <Property Name="NursingEndDate" Type="DateTime" Precision="3" />
   </EntityType>
   <ComplexType Name="spValidateWeeklyHcCaps_Result">
     <Property Type="Int32" Name="ClientId" Nullable="false" />
@@ -5550,6 +5583,7 @@
     <Property Name="IsLandingPage" Type="Boolean" Nullable="false" />
     <Property Name="FileEnding" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
     <Property Name="Order" Type="Double" Nullable="false" />
+    <Property Name="IsHelpPage" Type="Boolean" Nullable="false" />
   </EntityType>
   <Association Name="CfsAmountCountries">
     <End Type="ccModel.CfsAmount" Role="CfsAmount" Multiplicity="*" />
@@ -5649,6 +5683,8 @@
     <Property Name="MAF105Date" Type="DateTime" Precision="3" />
     <Property Name="HAS2Date" Type="DateTime" Precision="3" />
     <Property Name="UnableToSign" Type="Boolean" />
+    <Property Name="NursingHome" Type="Boolean" />
+    <Property Name="AssistedLiving" Type="Boolean" />
   </EntityType>
   <ComplexType Name="sp_helpdiagramdefinition_Result">
     <Property Type="Int32" Name="version" Nullable="true" />
@@ -5784,6 +5820,8 @@
     <Property Type="Boolean" Name="IsEstimated" Nullable="true" />
     <Property Type="Decimal" Name="CcGrant" Nullable="true" Precision="18" Scale="0" />
     <Property Type="String" Name="AppCur" Nullable="false" MaxLength="3" />
+    <Property Type="String" Name="Remarks" Nullable="true" MaxLength="255" />
+    <Property Type="Decimal" Name="Total" Nullable="true" Precision="19" />
   </ComplexType>
   <EntityType Name="HcCapsTableRaw_Original">
     <Key>
@@ -5812,6 +5850,52 @@
     <Property Name="Maf105" Type="Int32" Nullable="false" />
   </EntityType>
   <ComplexType Name="spHcCapsTableRawBefore2021_Result">
+    <Property Type="Int32" Name="ClientId" Nullable="false" />
+    <Property Type="Int32" Name="AgencyGroupId" Nullable="false" />
+    <Property Type="DateTime" Name="StartDate" Nullable="true" />
+    <Property Type="DateTime" Name="EndDate" Nullable="true" />
+    <Property Type="DateTime" Name="JoinDate" Nullable="true" />
+    <Property Type="DateTime" Name="LeaveDate" Nullable="true" />
+    <Property Type="DateTime" Name="DeceasedDate" Nullable="true" />
+    <Property Type="Decimal" Name="HcCap" Nullable="true" Precision="13" Scale="2" />
+    <Property Type="Decimal" Name="HospiceCareCap" Nullable="true" Precision="14" Scale="2" />
+    <Property Type="Decimal" Name="GovHcHours" Nullable="true" Precision="9" Scale="2" />
+    <Property Type="Int32" Name="HasStatusId" Nullable="true" />
+    <Property Type="Int32" Name="FunctionalityLevelId" Nullable="false" />
+    <Property Type="Decimal" Name="gfhours" Nullable="true" Precision="9" Scale="2" />
+    <Property Type="Int32" Name="Has2" Nullable="false" />
+    <Property Type="Int32" Name="Maf" Nullable="false" />
+    <Property Type="Int32" Name="Maf105" Nullable="false" />
+  </ComplexType>
+  <EntityType Name="HcCapsTableRaw_2022">
+    <Key>
+      <PropertyRef Name="ClientId" />
+      <PropertyRef Name="AgencyGroupId" />
+      <PropertyRef Name="FunctionalityLevelId" />
+      <PropertyRef Name="Has2" />
+      <PropertyRef Name="Maf" />
+      <PropertyRef Name="Maf105" />
+    </Key>
+    <Property Name="ClientId" Type="Int32" Nullable="false" />
+    <Property Name="AgencyGroupId" Type="Int32" Nullable="false" />
+    <Property Name="StartDate" Type="DateTime" Precision="0" />
+    <Property Name="EndDate" Type="DateTime" Precision="0" />
+    <Property Name="JoinDate" Type="DateTime" Precision="0" />
+    <Property Name="LeaveDate" Type="DateTime" Precision="0" />
+    <Property Name="DeceasedDate" Type="DateTime" Precision="0" />
+    <Property Name="HcCap" Type="Decimal" Precision="19" Scale="2" />
+    <Property Name="HospiceCareCap" Type="Decimal" Precision="20" Scale="2" />
+    <Property Name="GovHcHours" Type="Decimal" Precision="9" Scale="2" />
+    <Property Name="HasStatusId" Type="Int32" />
+    <Property Name="FunctionalityLevelId" Type="Int32" Nullable="false" />
+    <Property Name="gfhours" Type="Decimal" Precision="9" Scale="2" />
+    <Property Name="Has2" Type="Int32" Nullable="false" />
+    <Property Name="Maf" Type="Int32" Nullable="false" />
+    <Property Name="Maf105" Type="Int32" Nullable="false" />
+    <Property Name="gfstartdate" Type="DateTime" Precision="0" />
+    <Property Name="gfenddate" Type="DateTime" Precision="0" />
+  </EntityType>
+  <ComplexType Name="spHcCapsTableRaw_2022_Result">
     <Property Type="Int32" Name="ClientId" Nullable="false" />
     <Property Type="Int32" Name="AgencyGroupId" Nullable="false" />
     <Property Type="DateTime" Name="StartDate" Nullable="true" />

@@ -18,6 +18,9 @@ select
 				c.MiddleName as MiddleName,
 				c.OtherFirstName as OtherFirstName,
 				c.OtherLastName as OtherLastName,
+				c.AuthorizedContactName as AuthorizedContactName,
+				c.AuthorizedContactRelation as AuthorizedContactRelation,
+				c.AuthorizedContactEmail as AuthorizedContactEmail,
 				c.PrevFirstName as PreviousFirstName,
 				c.PrevLastName as PreviousLastName,
 				c.Address as Address,
@@ -102,7 +105,14 @@ select
 			c.CommPrefsId,
 			[careOption].Name as CareReceivedVia,
 			c.CareReceivedId,
-			c.UnableToSign
+			c.UnableToSign,
+			c.NursingHome,
+			c.NursingStartDate,
+			c.NursingEndDate,
+			c.AssistedLiving,
+			c.BNFApplicationSentDate,
+			c.BNFEligibleStartDate,
+			c.BNFEligibleEndDate
 from clients as c
 join agencies as a on c.agencyid = a.Id
 left outer join states as [state] on c.StateId = [state].Id

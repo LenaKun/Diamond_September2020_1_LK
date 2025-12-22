@@ -1,7 +1,10 @@
-﻿using System;
+﻿using CC.Data;
+using DocumentFormat.OpenXml.Bibliography;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
+using System.Linq.Dynamic;
 using System.Web;
 using System.Web.Mvc;
 
@@ -38,6 +41,25 @@ namespace CC.Web.Models
             {
                 filtered = filtered.Where(f => f.ServiceId == this.ServiceId);
             }
+            if (this.RegionId.HasValue)
+            {
+                if (this.RegionId == 1) //ROW
+                {
+                    filtered = filtered.Where(f => f.RegionId == 3 || f.RegionId == 4 || f.RegionId == 5 || f.RegionId == 6 || f.RegionId == 7);
+                }
+                else
+                {
+                    filtered = filtered.Where(f => f.RegionId == this.RegionId);
+                }
+            }
+            if (this.CountryId.HasValue)
+            {
+                filtered = filtered.Where(f => f.CountryId == this.CountryId);
+            }
+            if (this.StateId.HasValue)
+            {
+                filtered = filtered.Where(f => f.StateId == this.StateId);
+            }
             return filtered;
         }
 
@@ -61,6 +83,7 @@ namespace CC.Web.Models
                     End = abs.AppBudget.App.EndDate,
                     Amount = abs.CcGrant,
                     AppId = abs.AppBudget.AppId,
+                    //StateId = abs.S
                     MasterFundId = abs.AppBudget.App.Fund.MasterFundId
                 };
 
@@ -93,27 +116,177 @@ namespace CC.Web.Models
             {
                 raw = raw.Where(f => f.AppId == this.AppId);
             }
+
+            //if (this.StateId.HasValue)
+            //{
+            //    raw = raw.Where(f => f.S == this.StateId);
+            //}
+
             #endregion
+            if (this.RegionId != 5 && this.RegionId != null) //not USA
+            {
+                var source = from item in raw
+                             join agency in db.Agencies.Where(permissions.AgencyFilter) on item.AgencyId equals agency.Id
+                             join ag in db.AgencyGroups.Where(permissions.AgencyGroupsFilter) on agency.GroupId equals ag.Id
+                             join country in db.Countries.Where(permissions.CountriesFilter) on ag.CountryId equals country.Id
+                             join region in db.Regions.Where(permissions.RegionsFilter) on country.RegionId equals region.Id
+                             join fund in db.Funds.Where(permissions.FundsFilter) on item.FundId equals fund.Id
+                             join app in db.Apps.Where(permissions.AppsFilter) on item.AppId equals app.Id
+                             select new BudgetSummaryDataRow
+                             {
+                                 AgencyName = agency.Name,
+                                 ServiceName = item.serviceName,
+                                 ServiceId = item.ServiceId,
+                                 ServiceTypeId = item.ServiceTypeId,
+                                 ServiceTypeName = item.serviceType,
+                                 AppName = app.Name,
+                                 Fund = fund.Name,
+                                 CCGrant = item.Amount * item.AppExRate ?? 0,
+                                 CurrencyCode = this.CurId,
+                                 MasterFundId = item.MasterFundId,
+                                 RegionId = region.Id,
+                                 CountryId = ag.CountryId,
+                                 //StateId =(int)ag.StateId ? (int)ag.StateId  : 0 
+                             };
+                if (this.RegionId.HasValue)
+                {
+                    if (this.RegionId == 1) //ROW
+                    {
+                        source = source.Where(f => f.RegionId == 3 || f.RegionId == 4 || f.RegionId == 5 || f.RegionId == 6 || f.RegionId == 7);
+                    }
+                    else
+                    {
+                        source = source.Where(f => f.RegionId == this.RegionId);
+                    }
+                }
+                if (this.CountryId.HasValue)
+                {
+                    source = source.Where(f => f.CountryId == this.CountryId);
+                }
+                if (this.StateId.HasValue)
+                {
+                    source = source.Where(f => f.StateId == this.StateId);
+                }
+                return source;
+            }
+            else if   (this.RegionId is null && this.CountryId != 241)
+            {
+                var source = from item in raw
+                             join agency in db.Agencies.Where(permissions.AgencyFilter) on item.AgencyId equals agency.Id
+                             join ag in db.AgencyGroups.Where(permissions.AgencyGroupsFilter) on agency.GroupId equals ag.Id
+                             join country in db.Countries.Where(permissions.CountriesFilter) on ag.CountryId equals country.Id
+                             join region in db.Regions.Where(permissions.RegionsFilter) on country.RegionId equals region.Id
+                             join fund in db.Funds.Where(permissions.FundsFilter) on item.FundId equals fund.Id
+                             join app in db.Apps.Where(permissions.AppsFilter) on item.AppId equals app.Id
+                             select new BudgetSummaryDataRow
+                             {
+                                 AgencyName = agency.Name,
+                                 ServiceName = item.serviceName,
+                                 ServiceId = item.ServiceId,
+                                 ServiceTypeId = item.ServiceTypeId,
+                                 ServiceTypeName = item.serviceType,
+                                 AppName = app.Name,
+                                 Fund = fund.Name,
+                                 CCGrant = item.Amount * item.AppExRate ?? 0,
+                                 CurrencyCode = this.CurId,
+                                 MasterFundId = item.MasterFundId,
+                                 RegionId = region.Id,
+                                 CountryId = ag.CountryId,
+                                 //StateId =(int)ag.StateId ? (int)ag.StateId  : 0 
+                             };
+                if (this.RegionId.HasValue)
+                {
+                    if (this.RegionId == 1) //ROW
+                    {
+                        source = source.Where(f => f.RegionId == 3 || f.RegionId == 4 || f.RegionId == 5 || f.RegionId == 6 || f.RegionId == 7);
+                    }
+                    else
+                    {
+                        source = source.Where(f => f.RegionId == this.RegionId);
+                    }
+                }
+                if (this.CountryId.HasValue)
+                {
+                    source = source.Where(f => f.CountryId == this.CountryId);
+                }
+                if (this.StateId.HasValue)
+                {
+                    source = source.Where(f => f.StateId == this.StateId);
+                }
+                return source;
+            }
+            //else if 
+            else
+            {
 
-            var source = from item in raw
-                         join agency in db.Agencies.Where(permissions.AgencyFilter) on item.AgencyId equals agency.Id
-                         join fund in db.Funds.Where(permissions.FundsFilter) on item.FundId equals fund.Id
-                         join app in db.Apps.Where(permissions.AppsFilter) on item.AppId equals app.Id
-                         select new BudgetSummaryDataRow
-                         {
-                             AgencyName = agency.Name,
-                             ServiceName = item.serviceName,
-                             ServiceId = item.ServiceId,
-                             ServiceTypeId = item.ServiceTypeId,
-                             ServiceTypeName = item.serviceType,
-                             AppName = app.Name,
-                             Fund = fund.Name,
-                             CCGrant = item.Amount * item.AppExRate ?? 0,
-                             CurrencyCode = this.CurId,
-                             MasterFundId = item.MasterFundId
-                         };
+                var source = from item in raw
+                             join agency in db.Agencies.Where(permissions.AgencyFilter) on item.AgencyId equals agency.Id
+                             join ag in db.AgencyGroups.Where(permissions.AgencyGroupsFilter) on agency.GroupId equals ag.Id
+                             join country in db.Countries.Where(permissions.CountriesFilter) on ag.CountryId equals country.Id
+                             join region in db.Regions.Where(permissions.RegionsFilter) on country.RegionId equals region.Id
+                             join fund in db.Funds.Where(permissions.FundsFilter) on item.FundId equals fund.Id
+                             join app in db.Apps.Where(permissions.AppsFilter) on item.AppId equals app.Id
+                             select new BudgetSummaryDataRow
+                             {
+                                 AgencyName = agency.Name,
+                                 ServiceName = item.serviceName,
+                                 ServiceId = item.ServiceId,
+                                 ServiceTypeId = item.ServiceTypeId,
+                                 ServiceTypeName = item.serviceType,
+                                 AppName = app.Name,
+                                 Fund = fund.Name,
+                                 CCGrant = item.Amount * item.AppExRate ?? 0,
+                                 CurrencyCode = this.CurId,
+                                 MasterFundId = item.MasterFundId,
+                                 RegionId = region.Id,
+                                 CountryId = ag.CountryId,
+                                 StateId =(int)ag.StateId 
+                             };
+                if (this.RegionId.HasValue)
+                {
+                    if (this.RegionId == 1) //ROW
+                    {
+                        source = source.Where(f => f.RegionId == 3 || f.RegionId == 4 || f.RegionId == 5 || f.RegionId == 6 || f.RegionId == 7);
+                    }
+                    else
+                    {
+                        source = source.Where(f => f.RegionId == this.RegionId);
+                    }
+                }
+                if (this.CountryId.HasValue)
+                {
+                    source = source.Where(f => f.CountryId == this.CountryId);
+                }
+                if (this.StateId.HasValue)
+                {
+                    source = source.Where(f => f.StateId == this.StateId);
+                }
+                return source;
+            }
 
-            return source;
+           
+
+
+            //if (this.RegionId.HasValue)
+            //{
+            //    if (this.RegionId == 1) //ROW
+            //    {
+            //        source = source.Where(f => f.RegionId == 3 || f.RegionId == 4 || f.RegionId == 5 || f.RegionId == 6 || f.RegionId == 7);
+            //    }
+            //    else
+            //    {
+            //        source = source.Where(f => f.RegionId == this.RegionId);
+            //    }
+            //}
+            //if (this.CountryId.HasValue)
+            //{
+            //    source = source.Where(f => f.CountryId == this.CountryId);
+            //}
+            //if (this.StateId.HasValue)
+            //{
+            //    source = source.Where(f => f.StateId == this.StateId);
+            //}
+            //return source;
         }
 
         public class BudgetSummaryDataRow
@@ -145,6 +318,12 @@ namespace CC.Web.Models
             [ScaffoldColumn(false)]
             public int ServiceId { get; set; }
 
+            public int RegionId { get; set; }
+
+            public int CountryId { get; set; }
+
+            public int StateId { get; set; }
+
             [ScaffoldColumn(false)]
             public int ServiceTypeId { get; set; }
         }        
@@ -164,6 +343,12 @@ namespace CC.Web.Models
         public DateTime? EndDate { get; set; }
         [Display(Name = "Agency")]
         public int? AgencyId { get; set; }
+        [Display(Name = "Region")]
+        public int? RegionId { get; set; }
+        [Display(Name = "Country")]
+        public int? CountryId { get; set; }
+        [Display(Name = "State")]
+        public int? StateId { get; set; }
         public SelectList AgenciesList { get; set; }
         [Display(Name = "Service Type")]
         public int? ServiceTypeId { get; set; }
@@ -181,16 +366,42 @@ namespace CC.Web.Models
         public int? AppId { get; set; }
         public SelectList AppsList { get; set; }
 
-        public void Load(CC.Data.ccEntities db, CC.Data.Services.IPermissionsBase permissions)
+        
+        
+            public void Load(CC.Data.ccEntities db, CC.Data.Services.IPermissionsBase permissions)
         {
             this.AgenciesList = new SelectList(
                 db.Agencies.Where(permissions.AgencyFilter)
                 .Select(f => new { Id = f.Id, Name = f.Name })
                 .OrderBy(f => f.Name), "id", "name");
+
+            //var source = db.Agencies.AsQueryable();
+            //if (this.RegionId.HasValue)
+            //{
+            //    if (this.RegionId == 1) //ROW
+            //    {this.AgenciesList = new SelectList(source.Where(f => f.AgencyGroup.Country.RegionId == 3 || f.AgencyGroup.Country.RegionId == 4 || f.AgencyGroup.Country.RegionId == 5 || f.AgencyGroup.Country.RegionId == 6 || f.AgencyGroup.Country.RegionId == 7).Select(f => new { Id = f.Id, Name = f.Name })
+            //    .OrderBy(f => f.Name), "id", "name"); ; }
+            //    else
+            //    {
+            //        this.AgenciesList = new SelectList(source.Where(f => f.AgencyGroup.Country.RegionId == this.RegionId).Select(f => new { Id = f.Id, Name = f.Name })
+            //    .OrderBy(f => f.Name), "id", "name"); ;
+            //    }
+            //}
+            //if (this.CountryId.HasValue)
+            //{
+            //    this.AgenciesList = new SelectList(source.Where(f => f.AgencyGroup.CountryId == this.CountryId).Select(f => new { Id = f.Id, Name = f.Name })
+            //    .OrderBy(f => f.Name), "id", "name"); ;
+            //}
+            //if (this.StateId.HasValue)
+            //{
+            //    this.AgenciesList = new SelectList(source.Where(f => f.AgencyGroup.StateId == this.StateId).Select(f => new { Id = f.Id, Name = f.Name })
+            //    .OrderBy(f => f.Name), "id", "name"); ;
+            //}
             this.AppsList = new SelectList(
                 db.Apps.Where(permissions.AppsFilter)
                 .Select(f => new { Id = f.Id, Name = f.Name })
                 .OrderBy(f => f.Name), "id", "name");
+
             this.MusterFundsList = new SelectList(
                 (from a in db.Apps.Where(permissions.AppsFilter)
                  group a by a.Fund.MasterFund into g

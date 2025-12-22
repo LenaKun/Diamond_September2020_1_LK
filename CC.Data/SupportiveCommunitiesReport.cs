@@ -76,6 +76,12 @@ namespace CC.Data
             get;
             set;
         }
+    
+        public virtual string UniqueCircumstances
+        {
+            get;
+            set;
+        }
 
         #endregion
 

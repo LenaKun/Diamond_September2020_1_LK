@@ -17,7 +17,9 @@ namespace CC.Data
 			this.HomecareMin = 0;
 			this.AdminMax = 100;
 			this.AgencyContribution = true;
-		}
+			//this.AllowableMaxHcCaseManagementPersonnel = (this.MaxHcCaseManagementPersonnel / 100) * 2 + this.MaxHcCaseManagementPersonnel;
+
+        }
 
 		public DateTime EndDateDisplay { get { return this.EndDate.AddDays(-1); } set { this.EndDate = value.AddDays(1); } }
 		[Display(Name = "Calendaric Year")]

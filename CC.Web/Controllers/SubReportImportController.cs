@@ -10,11 +10,12 @@ using CC.Web.Models.Import.ClientReports;
 
 namespace CC.Web.Controllers
 {
-	[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer)]
+	[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer, FixedRoles.SuperUser)]
 	public class SubReportImportController : CC.Web.Controllers.PrivateCcControllerBase
 	{
 		private readonly log4net.ILog _log = log4net.LogManager.GetLogger(typeof(SubReportImportController));
 		private ccEntities _db;
+        
 		private Func<ccEntities> getDbContext = () => { var db = new ccEntities(false, false); return db; };
 
 		#region Constructors
@@ -41,6 +42,8 @@ namespace CC.Web.Controllers
 		[HttpGet]
 		public ActionResult Upload(UploadModel model)
 		{
+            
+            _db.CommandTimeout = 1000;
 			var reportingMethodId = _db.AppBudgetServices.Where(Permissions.AppBudgetServicesFilter)
 				.Where(f => f.Id == model.AppBudgetServiceId)
 				.Select(f => f.Service.ReportingMethodId).Single();
@@ -147,6 +150,7 @@ namespace CC.Web.Controllers
 				Id = id,
 				Finished = !fileExists,
 			};
+            
 			if (model.Finished)
 			{
 				var service = getservicebyimportid(id);

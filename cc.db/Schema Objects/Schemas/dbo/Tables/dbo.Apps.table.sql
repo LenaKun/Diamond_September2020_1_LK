@@ -32,7 +32,9 @@
     [AvgReimbursementCost] MONEY NULL,
 	[FluxxGrantRequestId] int NULL,
 	[FluxxGrantRequestError] nvarchar(255) NULL, 
-    [FuneralExpenses] INT NULL,
+    [FuneralExpenses] INT NULL, 
+    [AllowableHcCapCaseManagementPersonnel] MONEY NULL, 
+    [BNFGrant] MONEY NULL,
 
 
 )

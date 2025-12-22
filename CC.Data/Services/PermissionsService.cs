@@ -62,7 +62,10 @@ namespace CC.Data.Services
 				case FixedRoles.SerAndReviewer:
 					result = new SerAndReviewerPermissions(user);
 					break;
-				default:
+                case FixedRoles.SuperUser:
+                    result = new SuperUserPermissions(user);
+                    break;
+                default:
 					result = new PermissionsBase(user);
 					break;
 			}

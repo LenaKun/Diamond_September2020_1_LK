@@ -1,0 +1,60 @@
+﻿@{
+    Layout = null;
+}
+
+<table id="AgencyContactsTable"></table>
+
+<script>
+	$(function () {
+		var CanDelete = '@ViewBag.CanDelete' == 'True';
+		var CanEdit = '@ViewBag.CanEdit' == 'True';
+		var oTable = $('#AgencyContactsTable').dataTable({
+			"aaSorting": [[0, "desc"]],
+			"bServerSide": true,
+			"sAjaxSource": '@Url.Action("IndexData", "AgencyContacts", new { ClientId = Model })',
+			"fnServerParams": function (aoData) {
+				aoData.push({ name: "ClientId", value: parseInt('@Model') });
+			},
+			"aoColumns": [
+				{ mData: "Id", sTitle: "Id" },
+				{ mData: "DateOfContact", sTitle: "Date Of Contact", mRender: function (a) { return renderDate(a); } },
+				{ mData: "ReasonForContact", sTitle: "Reason For Contact" },
+				{ mData: "EntryDate", sTitle: "Entry Date", mRender: function (a) { return renderDate(a); } },
+				{ mData: "UserName", sTitle: "Username" },
+				{
+					mData: "DocumentName",
+					sTitle: "Document Name",
+					mRender: function (a, b, c) {
+						if (a == null) {
+							return null;
+						}
+						else {
+							return '<a href="@Url.Action("Download")/' + c.Id + '">' + a + '</a>';
+						}
+					}
+				},
+				{
+					"mData": "Id",
+					sTitle: "",
+					"bSortable": false,
+					"mRender": function (a) {
+                        var result = '<a href="@Url.Action("Details")/' + a + '">Details</a>  ';
+						if (CanEdit) {
+							//var result = '<a href="@Url.Action("Edit")/' + a + '">Edit</a> | ';
+                            result += ' | <a href="@Url.Action("Edit")/' + a + '">Edit</a>';
+						}
+						if (CanDelete) {
+							result += ' | <a href="@Url.Action("Delete")/' + a + '">Delete</a>';
+						}
+						return result;
+					}
+				}
+			]
+		});
+	});
+</script> 
+@if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.SuperUser) || User.IsInRole(FixedRoles.AgencyUser) || User.IsInRole(FixedRoles.AgencyUserAndReviewer) || User.IsInRole(FixedRoles.Ser) || User.IsInRole(FixedRoles.SerAndReviewer))
+{
+<a href="@Url.Action("Create", "AgencyContacts", new { ClientId = Model })">Add New</a>
+}
+

@@ -59,6 +59,29 @@ namespace CC.Data
             get;
             set;
         }
+    
+        public virtual int CountryId
+        {
+            get { return _countryId; }
+            set
+            {
+                if (_countryId != value)
+                {
+                    if (Countries1 != null && Countries1.Id != value)
+                    {
+                        Countries1 = null;
+                    }
+                    _countryId = value;
+                }
+            }
+        }
+        private int _countryId;
+    
+        public virtual Nullable<int> GroupId
+        {
+            get;
+            set;
+        }
 
         #endregion
 
@@ -111,6 +134,22 @@ namespace CC.Data
             }
         }
         private ICollection<Country> _countries;
+    
+    		
+    	public virtual Country Countries1
+        {
+            get { return _countries1; }
+            set
+            {
+                if (!ReferenceEquals(_countries1, value))
+                {
+                    var previousValue = _countries1;
+                    _countries1 = value;
+                    FixupCountries1(previousValue);
+                }
+            }
+        }
+        private Country _countries1;
 
         #endregion
 
@@ -132,6 +171,26 @@ namespace CC.Data
                 if (CurrencyId != Currency.Id)
                 {
                     CurrencyId = Currency.Id;
+                }
+            }
+        }
+    
+        private void FixupCountries1(Country previousValue)
+        {
+            if (previousValue != null && previousValue.CfsAmounts1.Contains(this))
+            {
+                previousValue.CfsAmounts1.Remove(this);
+            }
+    
+            if (Countries1 != null)
+            {
+                if (!Countries1.CfsAmounts1.Contains(this))
+                {
+                    Countries1.CfsAmounts1.Add(this);
+                }
+                if (CountryId != Countries1.Id)
+                {
+                    CountryId = Countries1.Id;
                 }
             }
         }

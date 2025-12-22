@@ -3,14 +3,15 @@
 @{
     ViewBag.Title = "Log On";
     Layout = "~/Views/Shared/_LayoutNoMenu.cshtml";
-	
+
 }
 <h2>Log On</h2>
 
 
 @Html.ValidationSummary(true, "Login was unsuccessful. Please correct the errors and try again.")
 
-@using (Html.BeginForm()) {
+@using (Html.BeginForm())
+{
     <div>
         <fieldset>
             <legend>Account Information</legend>
@@ -36,10 +37,10 @@
                 @Html.LabelFor(m => m.RememberMe)
             </div>
 
-			@if (ViewBag.FailedLogonAttempts >= 2)
-			{ 
-				<div class="g-recaptcha" data-sitekey="6Lem5SUUAAAAAHcfFsn7XcntMiSTDYNUGHjw37l7"></div>
-			}
+            @if (ViewBag.FailedLogonAttempts >= 2)
+            {
+                <div class="g-recaptcha" data-sitekey="6Lem5SUUAAAAAHcfFsn7XcntMiSTDYNUGHjw37l7"></div>
+            }
 
             <p>
                 <input type="submit" value="Log On" />
@@ -52,3 +53,4 @@
 		$('#@Html.FieldIdFor(m => m.UserName)').focus();
 	});
 </script>
+  

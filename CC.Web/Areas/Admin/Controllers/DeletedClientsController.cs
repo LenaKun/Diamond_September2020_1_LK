@@ -7,10 +7,12 @@ using CC.Data;
 using CC.Web.Models;
 using System.Linq.Expressions;
 using System.ComponentModel.DataAnnotations;
+using MvcContrib;
+using DocumentFormat.OpenXml.VariantTypes;
 
 namespace CC.Web.Areas.Admin.Controllers
 {
-    [CcAuthorize(CC.Data.FixedRoles.Admin)]
+    [CcAuthorize(CC.Data.FixedRoles.Admin, CC.Data.FixedRoles.SuperUser)]
     public class DeletedClientsController : AdminControllerBase
     {
         //
@@ -47,10 +49,30 @@ namespace CC.Web.Areas.Admin.Controllers
                 {
                     foreach (var s in input.sSearch.Split(new char[] { ' ' }).Where(f => !string.IsNullOrWhiteSpace(f)))
                     {
-                        filtered = filtered.Where(f => f.Address.Contains(s) || f.Name.Contains(s) || f.UserName.Contains(s) || f.DeleteReason.Contains(s));
+                        int num = -1;
+                        var  ClientId = 0;
+                        if (int.TryParse(input.sSearch, out num))
+                        {
+                            ClientId = Int32.Parse(input.sSearch);
+                        }
+                            filtered = filtered.Where(f => f.Address.Contains(s) || f.Name.Contains(s) || f.UserName.Contains(s) || f.DeleteReason.Contains(s) || f.Id == ClientId);
+
+                        //int num = -1;
+                        //if (int.TryParse(input.sSearch, out num))
+                        //{
+                        //    var ClientId = Int32.Parse(input.sSearch);
+                        //    filtered = filtered.Where(f => f.Id == ClientId);
+                        //}
                     }
+                    //int num = -1;
+                    //if (int.TryParse(input.sSearch, out num))
+                    //{
+                    //    var ClientId = int.Parse(input.sSearch);
+                    //    filtered = filtered.Where(f => f.Id == ClientId);
+                    //}
                 }
 
+               
                 string sortColName = null;
                 switch (input.iSortCol_0)
                 {

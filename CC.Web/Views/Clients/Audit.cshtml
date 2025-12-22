@@ -1,14 +1,16 @@
 ﻿@model int
 @{
-    ViewBag.Title = null;
+    ViewBag.Title = "Audit";
 }
+
 <!--~/Views/Clients/Audit.cshtml start @Model-->
 <div class="dataTablesContainer">
     <table class="layoutTable">
         <tr>
             <td class="labelCell">
                 <label>
-                    Filter By:</label>
+                    Filter By:
+                </label>
             </td>
             <td id="historyFilter">
                 Date From:&nbsp;
@@ -19,10 +21,12 @@
                 <input type="text" id="fieldName" />
                 &nbsp;
                 <button type="button" id="go" class="button">
-                    Go</button>
+                    Go
+                </button>
                 &nbsp;
                 <button type="button" id="reset" class="button">
-                    Reset</button>
+                    Reset
+                </button>
             </td>
         </tr>
     </table>
@@ -75,7 +79,8 @@
 
         });
 
-        $('#historyFilter #go').click(function () {
+
+       $('#historyFilter #go').click(function () {
             historyDataTable.fnDraw();
         });
 

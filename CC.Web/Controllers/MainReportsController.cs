@@ -24,6 +24,9 @@ using CC.Web.Helpers;
 using System.Data.Objects;
 using System.Text;
 using System.Threading;
+using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Drawing.Charts;
+using Resources;
 
 namespace CC.Web.Controllers
 {
@@ -38,7 +41,8 @@ namespace CC.Web.Controllers
         , FixedRoles.RegionReadOnly
         , FixedRoles.Ser
         , FixedRoles.SerAndReviewer
-        , FixedRoles.AgencyUserAndReviewer)]
+        , FixedRoles.AgencyUserAndReviewer
+        , FixedRoles.SuperUser)]
     public class MainReportsController : PrivateCcControllerBase
     {
         private readonly log4net.ILog _log = log4net.LogManager.GetLogger(typeof(MainReportsController));
@@ -69,6 +73,7 @@ namespace CC.Web.Controllers
                 {
                     try
                     {
+                      //  Thread.Sleep(60000);//delay 1 minute
                         Thread t = new Thread(this.RunCommandLineApp);
                         t.Start(report.Id);
                     }
@@ -148,6 +153,36 @@ namespace CC.Web.Controllers
                 }, JsonRequestBehavior.AllowGet);
         }
 
+        public ActionResult ReportingCheck(int id)
+        {
+
+            return View(id);
+        }
+
+      
+        public JsonResult ReportingCheckDetailedData(int id, jQueryDataTableParamModel p)
+        {
+            var source = ReportingCheckModel.ReportingCheckDetailedData(db, this.Permissions, id);
+
+            var filtered = source;
+
+            var ordered = filtered.OrderByField(p.sSortCol_0, p.bSortDir_0);
+            //var ordered = filtered.OrderByDescending(p.sSortCol_0, p.bSortDir_0);
+            var result = new jQueryDataTableResult
+            {
+                aaData = ordered.Skip(p.iDisplayStart).Take(p.iDisplayLength).ToList(),
+                iTotalDisplayRecords = filtered.Count(),
+                iTotalRecords = source.Count(),
+                sEcho = p.sEcho
+            };
+            return this.MyJsonResult(result);
+
+        }
+        public ActionResult ReportingCheckExport(int id)
+        {
+            var model = ReportingCheckModel.ReportingCheckDetailedData(db, this.Permissions, id);
+            return this.Excel("output", "data", model);
+        }
         private IQueryable<MainReportsListRow> GetReportDetailsQuery(int? regionId, int? countryId, int? stateId, int? agencyGroupId, DateTime? start, DateTime? end, int? statusId, bool? GGOnly, IQueryable<MainReport> source)
         {
             var SubReports = db.SubReports.AsQueryable();
@@ -295,7 +330,13 @@ namespace CC.Web.Controllers
 
         private static IQueryable<MainReport> Filter(int? regionId, int? countryId, int? stateId, int? agencyGroupId, DateTime? start, DateTime? end, int? statusId, bool? GGOnly, IQueryable<MainReport> filtered)
         {
-            if (regionId.HasValue) { filtered = filtered.Where(f => f.AppBudget.App.AgencyGroup.Country.RegionId == regionId); }
+            if (regionId.HasValue)
+            {
+                if(regionId == 1)
+                { filtered = filtered.Where(f => f.AppBudget.App.AgencyGroup.Country.RegionId == 3 || f.AppBudget.App.AgencyGroup.Country.RegionId == 4 || f.AppBudget.App.AgencyGroup.Country.RegionId == 5 || f.AppBudget.App.AgencyGroup.Country.RegionId == 6 || f.AppBudget.App.AgencyGroup.Country.RegionId == 7); }
+                else
+                { filtered = filtered.Where(f => f.AppBudget.App.AgencyGroup.Country.RegionId == regionId); }
+             }
             if (countryId.HasValue) { filtered = filtered.Where(f => f.AppBudget.App.AgencyGroup.CountryId == countryId); }
             if (stateId.HasValue) { filtered = filtered.Where(f => f.AppBudget.App.AgencyGroup.StateId == stateId); }
             if (agencyGroupId.HasValue) { filtered = filtered.Where(f => f.AppBudget.App.AgencyGroupId == agencyGroupId); }
@@ -707,7 +748,7 @@ namespace CC.Web.Controllers
 
 
         [HttpPost]
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer, FixedRoles.SuperUser)]
         public ActionResult Delete(int id)
         {
             var mr = new MainReport() { Id = id };
@@ -874,7 +915,7 @@ namespace CC.Web.Controllers
             }
         }
 
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.GlobalReadOnly, FixedRoles.RegionReadOnly, FixedRoles.AuditorReadOnly)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.GlobalReadOnly, FixedRoles.RegionReadOnly, FixedRoles.AuditorReadOnly, FixedRoles.SuperUser)]
 
         public class ReportInPdf //fluxx
         {
@@ -884,7 +925,7 @@ namespace CC.Web.Controllers
         }
 
         //----------------------
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.GlobalReadOnly, FixedRoles.RegionReadOnly, FixedRoles.AuditorReadOnly)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.GlobalReadOnly, FixedRoles.RegionReadOnly, FixedRoles.AuditorReadOnly, FixedRoles.SuperUser)]
         //fluxx, former method public void ExportToPdf(int id)
         ReportInPdf GetPDF(int id)
         {
@@ -964,8 +1005,9 @@ namespace CC.Web.Controllers
                 pdfTabAppTotals.AddCell(tempValue + " " + financialReportDetails.Totals.CurrencyId);
                 tempValue = financialReportDetails.Totals.AppBalance.HasValue ? financialReportDetails.Totals.AppBalance.Value.Format() : "0";
                 pdfTabAppTotals.AddCell(tempValue + " " + financialReportDetails.Totals.CurrencyId);
-                // tempValue = financialReportDetails.Totals.AppMatchBalance.HasValue ? financialReportDetails.Totals.AppMatchBalance.Value.Format() : "0";
-                tempValue = financialReportDetails.Totals.TotalReportedAppMatchBalance.HasValue ? financialReportDetails.Totals.TotalReportedAppMatchBalance.Value.Format() : "0";
+               // tempValue = string.Format("N{0}", 3, financialReportDetails.Totals.AppMatchBalance.Value.Format());
+                tempValue = financialReportDetails.Totals.AppMatchBalance.HasValue ? financialReportDetails.Totals.AppMatchBalance.Value.Format() : "0";
+                //  tempValue = financialReportDetails.Totals.TotalReportedAppMatchBalance.HasValue ? financialReportDetails.Totals.TotalReportedAppMatchBalance.Value.Format() : "0";//Lena commented for issue 81
                 pdfTabAppTotals.AddCell(tempValue + " " + financialReportDetails.Totals.CurrencyId);
                 foreach (var total in financialReportDetails.Totals.AgencySubTotals)
                 {
@@ -1225,7 +1267,7 @@ namespace CC.Web.Controllers
                         // colspan parameters
                         int emergencyColspan = 11;
                         int homecareColspan = 9 + numOfDates;
-                        int scColspan = 10;
+                        int scColspan = 11;
                         int dccColspan = 10;
                         int clientUnitAmountColspan = 8;
                         int clientNamesAndCosts = 8;
@@ -1431,6 +1473,23 @@ namespace CC.Web.Controllers
                                     pdfTabSubDetailsEmergency.AddCell("Total");
                                     pdfTabSubDetailsEmergency.AddCell("Unique Circumstances");
                                     break;
+                                case Service.ReportingMethods.EAP:
+                                    subReportHeaderCell.Colspan = emergencyColspan;
+                                    pdfTabSubDetailsEmergency.AddCell(subReportHeaderCell);
+                                    globalHeader.Colspan = emergencyColspan;
+                                    pdfTabSubDetailsEmergency.AddCell(globalHeader);
+                                    pdfTabSubDetailsEmergency.AddCell("Client First Name");
+                                    pdfTabSubDetailsEmergency.AddCell("Client Last Name");
+                                    pdfTabSubDetailsEmergency.AddCell("Client JNV Status");
+                                    pdfTabSubDetailsEmergency.AddCell("CC ID");
+                                    pdfTabSubDetailsEmergency.AddCell("Date");
+                                    pdfTabSubDetailsEmergency.AddCell("Type");
+                                    pdfTabSubDetailsEmergency.AddCell("Purpose of grant");
+                                    pdfTabSubDetailsEmergency.AddCell("Amount");
+                                    pdfTabSubDetailsEmergency.AddCell("Discretionary");
+                                    pdfTabSubDetailsEmergency.AddCell("Total");
+                                    pdfTabSubDetailsEmergency.AddCell("Unique Circumstances");
+                                    break;
                                 case Service.ReportingMethods.Homecare:
                                     subReportHeaderCell.Colspan = homecareColspan;
                                     pdfTabSubDetailsHomcare.AddCell(subReportHeaderCell);
@@ -1500,6 +1559,7 @@ namespace CC.Web.Controllers
                                     pdfTabSubDetailsSc.AddCell("Months reported");
                                     pdfTabSubDetailsSc.AddCell("Total paid by CC");
                                     pdfTabSubDetailsSc.AddCell("Reported");
+                                    pdfTabSubDetailsSc.AddCell("Unique Circumstances");
                                     break;
                                 case Service.ReportingMethods.DayCenters:
                                     subReportHeaderCell.Colspan = dccColspan;
@@ -1608,6 +1668,22 @@ namespace CC.Web.Controllers
                                             reportRow.Remarks = (string)datalist[7];
                                             clients.Add((object)reportRow);
                                         } }
+                                    else if (model.ServiceName == "Passover Package" || model.ServiceName == "Food Packages")
+                                    {
+                                        foreach (var d in dataTotalCost.aaData)
+                                        {
+                                            reportRow = new ReportsRow();
+                                            var datalist = d.ToList();
+                                            reportRow.Id = (int?)datalist[0];
+                                            reportRow.ClientFirstName = (string)datalist[1];
+                                            reportRow.ClientLastName = (string)datalist[2];
+                                            reportRow.ClientApprovalStatus = (string)datalist[3];
+                                            reportRow.ClientId = (int)datalist[5];
+                                            reportRow.Reported = (bool)datalist[6];
+                                            reportRow.Remarks = (string)datalist[7];
+                                            clients.Add((object)reportRow);
+                                        }
+                                    }
                                     else
                                     {
                                         foreach (var d in dataTotalCost.aaData)
@@ -1702,6 +1778,27 @@ namespace CC.Web.Controllers
                                         clients.Add((object)reportRow);
                                     }
                                     break;
+                                case Service.ReportingMethods.EAP:
+                                    var dataEAP = (SubReportDetailsJqDt)result.Data;
+                                    foreach (var d in dataEAP.aaData)
+                                    {
+                                        reportRow = new ReportsRow();
+                                        var datalist = d.ToList();
+                                        reportRow.ClientFirstName = (string)datalist[3];
+                                        reportRow.ClientLastName = (string)datalist[4];
+                                        reportRow.ClientApprovalStatus = (string)datalist[5];
+                                        reportRow.ClientId = (int)datalist[6];
+                                        reportRow.ReportDate = (DateTime?)datalist[7];
+                                        reportRow.TypeName = (string)datalist[8];
+                                        reportRow.PurposeGrantName = (string)datalist[9];
+                                        // reportRow.Remarks = (string)datalist[8];
+                                        reportRow.Amount = (decimal?)datalist[10];
+                                        reportRow.Discretionary = (decimal?)datalist[11];
+                                        reportRow.Total = (decimal?)datalist[12];
+                                        reportRow.UniqueCircumstances = (string)datalist[13];
+                                        clients.Add((object)reportRow);
+                                    }
+                                    break;
                                 case Service.ReportingMethods.Homecare:
                                 case Service.ReportingMethods.HomecareWeekly:
                                 case Service.ReportingMethods.ClientEventsCount:
@@ -1725,6 +1822,7 @@ namespace CC.Web.Controllers
                                         reportRow.MonthsCount = (int?)datalist[8];
                                         reportRow.Amount = (decimal?)datalist[9];
                                         reportRow.Reported = (bool)datalist[10];
+                                        reportRow.UniqueCircumstances = (string)datalist[11];
                                         clients.Add((object)reportRow);
                                     }
                                     break;
@@ -1800,6 +1898,7 @@ namespace CC.Web.Controllers
                             DateTime? reportDate = null;
                             decimal? amount = null;
                             string type = "";
+                            string purposegrant = "";
                             decimal? discretionary = null;
                             decimal? total = null;
                             string uniqueCirc = "";
@@ -2063,6 +2162,8 @@ namespace CC.Web.Controllers
                                                 break;
                                         }
                                     }
+
+                                
                                     pdfTabSubDetailsEmergency.AddCell(firstName);
                                     pdfTabSubDetailsEmergency.AddCell(lastName);
                                     pdfTabSubDetailsEmergency.AddCell(approvalStatus);
@@ -2071,6 +2172,65 @@ namespace CC.Web.Controllers
                                     pdfTabSubDetailsEmergency.AddCell(temp);
                                     pdfTabSubDetailsEmergency.AddCell(type);
                                     pdfTabSubDetailsEmergency.AddCell(remarks);
+                                    temp = amount.HasValue ? amount.Value.Format() : "0";
+                                    pdfTabSubDetailsEmergency.AddCell(temp);
+                                    temp = discretionary.HasValue ? discretionary.Value.Format() : "0";
+                                    pdfTabSubDetailsEmergency.AddCell(temp);
+                                    temp = total.HasValue ? total.Value.Format() : "0";
+                                    pdfTabSubDetailsEmergency.AddCell(temp);
+                                    pdfTabSubDetailsEmergency.AddCell(uniqueCirc);
+                                    break;
+
+                                case Service.ReportingMethods.EAP:
+                                    for (int i = 0; i < props.Count(); i++)
+                                    {
+                                        switch (props[i].Name)
+                                        {
+                                            case "ClientFirstName":
+                                                firstName = (string)props[i].GetValue(c, null);
+                                                break;
+                                            case "ClientLastName":
+                                                lastName = (string)props[i].GetValue(c, null);
+                                                break;
+                                            case "ClientApprovalStatus":
+                                                approvalStatus = (string)props[i].GetValue(c, null);
+                                                break;
+                                            case "ClientId":
+                                                clientId = (int)props[i].GetValue(c, null);
+                                                break;
+                                            case "ReportDate":
+                                                reportDate = (DateTime?)props[i].GetValue(c, null);
+                                                break;
+                                            case "Amount":
+                                                amount = (decimal?)props[i].GetValue(c, null);
+                                                break;
+                                            case "TypeName":
+                                                type = (string)props[i].GetValue(c, null);
+                                                break;
+                                            case "PurposeGrantName":
+                                                purposegrant = (string)props[i].GetValue(c, null);
+                                                break;
+                                            case "Discretionary":
+                                                discretionary = (decimal?)props[i].GetValue(c, null);
+                                                break;
+                                            case "Total":
+                                                total = (decimal?)props[i].GetValue(c, null);
+                                                break;
+                                            case "UniqueCircumstances":
+                                                uniqueCirc = (string)props[i].GetValue(c, null);
+                                                break;
+                                        }
+                                    }
+
+
+                                    pdfTabSubDetailsEmergency.AddCell(firstName);
+                                    pdfTabSubDetailsEmergency.AddCell(lastName);
+                                    pdfTabSubDetailsEmergency.AddCell(approvalStatus);
+                                    pdfTabSubDetailsEmergency.AddCell(clientId.ToString());
+                                    temp = reportDate != null ? ((DateTime)reportDate).ToShortDateString() : "N/A";
+                                    pdfTabSubDetailsEmergency.AddCell(temp);
+                                    pdfTabSubDetailsEmergency.AddCell(type);
+                                    pdfTabSubDetailsEmergency.AddCell(purposegrant);
                                     temp = amount.HasValue ? amount.Value.Format() : "0";
                                     pdfTabSubDetailsEmergency.AddCell(temp);
                                     temp = discretionary.HasValue ? discretionary.Value.Format() : "0";
@@ -2450,7 +2610,7 @@ namespace CC.Web.Controllers
                                                     hcClientId = (int)hcprops[i].GetValue(h, null);
                                                     break;
                                                 case "HcCap":
-                                                    cap = (decimal?)hcprops[i].GetValue(h, null);
+                                                   cap =  Convert.ToDecimal(hcprops[i].GetValue(h, null)) ;
                                                     break;
                                                 case "StartDate":
                                                     StartDate = (DateTime)hcprops[i].GetValue(h, null);
@@ -2547,6 +2707,9 @@ namespace CC.Web.Controllers
                                             case "Reported":
                                                 reported = (bool)props[i].GetValue(c, null);
                                                 break;
+                                            case "UniqueCircumstances":
+                                                uniqueCirc = (string)props[i].GetValue(c, null);
+                                                break;
                                         }
                                     }
                                     pdfTabSubDetailsSc.AddCell(clientId.ToString());
@@ -2564,6 +2727,7 @@ namespace CC.Web.Controllers
                                     pdfTabSubDetailsSc.AddCell(temp);
                                     temp = reported.HasValue && reported.Value ? "True" : "False";
                                     pdfTabSubDetailsSc.AddCell(temp);
+                                    pdfTabSubDetailsSc.AddCell(uniqueCirc);
                                     break;
                                 case Service.ReportingMethods.DayCenters:
                                     for (int i = 0; i < props.Count(); i++)
@@ -2722,6 +2886,11 @@ namespace CC.Web.Controllers
                                     subReportsTables.Add(pdfTabSubDetailsSc, true);
                                     break;
                                 case Service.ReportingMethods.Emergency:
+                                    subReportTotalsCell.Colspan = emergencyColspan;
+                                    pdfTabSubDetailsEmergency.AddCell(subReportTotalsCell);
+                                    subReportsTables.Add(pdfTabSubDetailsEmergency, true);
+                                    break;
+                                case Service.ReportingMethods.EAP:
                                     subReportTotalsCell.Colspan = emergencyColspan;
                                     pdfTabSubDetailsEmergency.AddCell(subReportTotalsCell);
                                     subReportsTables.Add(pdfTabSubDetailsEmergency, true);
@@ -3110,7 +3279,7 @@ namespace CC.Web.Controllers
             return diamand_report_name;
         }
 
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.GlobalReadOnly, FixedRoles.RegionReadOnly, FixedRoles.AuditorReadOnly)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.GlobalReadOnly, FixedRoles.RegionReadOnly, FixedRoles.AuditorReadOnly, FixedRoles.SuperUser)]
         public void ExportToPdf(int id, bool ifCtera = false)
         {
             try
@@ -3168,6 +3337,7 @@ namespace CC.Web.Controllers
             public DateTime? ReportDate { get; set; }
             public string TypeName { get; set; }
             public string Remarks { get; set; }
+            public string PurposeGrantName { get; set; }
             public decimal? Amount { get; set; }
             public decimal? Discretionary { get; set; }
             public decimal? Total { get; set; }
@@ -3187,12 +3357,12 @@ namespace CC.Web.Controllers
         }
 
         [HttpPost]
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer, FixedRoles.SuperUser)]
         public ActionResult Update(MainReport input)
         {
             db.ContextOptions.LazyLoadingEnabled = false;
             db.ContextOptions.ProxyCreationEnabled = false;
-            db.CommandTimeout = 400;
+            db.CommandTimeout = 50000;
 
             var mr = db.MainReports.Where(this.Permissions.MainReportsFilter)
                 .Include(f => f.AppBudget.App.AgencyGroup)
@@ -3208,7 +3378,7 @@ namespace CC.Web.Controllers
                 mr.ExcRateSource = input.ExcRateSource;
 
                 MainReport.Statuses oldStatus = mr.Status;
-                if (this.CcUser.RoleId == (int)FixedRoles.Admin)
+                if (this.CcUser.RoleId == (int)FixedRoles.Admin || this.CcUser.RoleId == (int)FixedRoles.SuperUser)
                 {
                     mr.StatusId = input.StatusId;
                 }
@@ -3247,6 +3417,7 @@ namespace CC.Web.Controllers
             {
                 try
                 {
+                    db.CommandTimeout = 10000;//LF
                     db.SaveChanges();
                     AddOrUpdateMainReportAtFluxx(mr);
                 }
@@ -3424,7 +3595,7 @@ namespace CC.Web.Controllers
         }
 
         [HttpGet]
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.GlobalOfficer)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.GlobalOfficer, FixedRoles.SuperUser)]
         public ActionResult InternalRemarks(int id)
         {
             var model = new MainReportInternalCommentsModel();
@@ -3433,7 +3604,7 @@ namespace CC.Web.Controllers
             return View("Remarks", model);
         }
         [HttpPost]
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.GlobalOfficer)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.GlobalOfficer, FixedRoles.SuperUser)]
         [ValidateInput(false)]
         public ActionResult InternalRemarks(MainReportInternalCommentsModel model)
         {
@@ -3478,7 +3649,7 @@ namespace CC.Web.Controllers
         }
         [HttpPost]
         [ValidateInput(false)]
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionAssistant, FixedRoles.RegionOfficer)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionAssistant, FixedRoles.RegionOfficer,  FixedRoles.SuperUser)]
         public ActionResult PostApprovalRemarks(MainReportPostApprovalCommentsModel model)
         {
             var mainRep = db.MainReports.Where(this.Permissions.MainReportsFilter).Single(f => f.Id == model.Id);
@@ -3562,7 +3733,7 @@ namespace CC.Web.Controllers
 
             try
             {
-                db.CommandTimeout = 10000;
+                db.CommandTimeout = 50000;
                 model.LoadData();
             }
             catch (Exception ex)
@@ -3585,6 +3756,7 @@ namespace CC.Web.Controllers
             var model = new MainReportSubmissionScreenModel() { Id = input.Id, Ser = input };
            
             model.mainReportsRepository = new GenericRepository<MainReport>(db);
+            db.CommandTimeout = 50000;
             model.LoadData();
             var b = ModelState.IsValid;
             model.Ser.Remarks = input.Remarks;
@@ -3626,6 +3798,7 @@ namespace CC.Web.Controllers
                 }
             }
 
+            
             foreach (var row in model.Errors)
             {
                 ModelState.AddModelError(string.Empty, row.Message);
@@ -3644,12 +3817,21 @@ namespace CC.Web.Controllers
                 }
             }
 
+            if (model.Warnings.Any(f => f.MessageTypeName.Contains("Client Transitional Temporary Service Warning")))
+            {
+                foreach (var msg in model.Warnings.Where(f => f.MessageTypeName.Contains("Client Transitional Temporary Service Warning")))
+                {
+                    internalRemarks += " " + msg.Message;
+                }
+               
+            }
+
             if (model.Warnings.Any(f => !f.MessageTypeName.Contains("Maximum Admin YTD") && !f.MessageTypeName.Contains("Maximum non homecare YTD")) && string.IsNullOrEmpty(input.Remarks))
             {
                 ModelState.AddModelError(string.Empty, "The remarks are missing.");
             }
 
-
+           
 
 
             if (ModelState.IsValid)
@@ -3670,6 +3852,7 @@ namespace CC.Web.Controllers
 
                     if (mainReport.Status == MainReport.Statuses.AwaitingProgramAssistantApproval)
                     {
+                        db.CommandTimeout = 50000;
                         var duplicateErrors = db.spValidateMrHcD(mainReport.Id).ToList();
                         if (duplicateErrors.Any())
                         {
@@ -3865,7 +4048,7 @@ namespace CC.Web.Controllers
                             {
                                 SaveMhsaFile(mainReport.Id, mhsaFile);
                             }
-                            db.CommandTimeout = 10000;
+                            db.CommandTimeout = 50000;
                             var rowsUpdated = db.SaveChanges();
                             SendYTDHcExceeding(mainReport.Id, true);
                         }
@@ -3905,7 +4088,7 @@ namespace CC.Web.Controllers
 
         [HttpPost]
         [ConfirmPassword()]
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.SuperUser)]
         public ActionResult Approve(MainReportApproveModel input)
         {
             return ChangeStatus(input, true);
@@ -3913,7 +4096,7 @@ namespace CC.Web.Controllers
 
         [HttpPost]
         [ConfirmPassword()]
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.SuperUser)]
         public ActionResult Reject(MainReportApproveModel input)
         {
             input.MainReportStatus = MainReport.Statuses.Rejected;
@@ -3922,7 +4105,7 @@ namespace CC.Web.Controllers
 
         [HttpPost]
         [ConfirmPassword()]
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.SuperUser)]
         public ActionResult AwaitingAgencyResponse(MainReportApproveModel input)
         {
             input.MainReportStatus = MainReport.Statuses.AwaitingAgencyResponse;
@@ -3931,7 +4114,7 @@ namespace CC.Web.Controllers
 
         [HttpPost]
         [ConfirmPassword()]
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.SuperUser)]
         public ActionResult ChangeStatusBack(MainReportApproveModel input)
         {
             return ChangeStatus(input, true);
@@ -3978,6 +4161,7 @@ namespace CC.Web.Controllers
                     case FixedRoles.GlobalOfficer:
                     case FixedRoles.RegionOfficer:
                     case FixedRoles.Admin:
+                   
                         if (mainreport.Status == MainReport.Statuses.AwaitingProgramAssistantApproval)
                         {
                             if (approve)
@@ -3994,6 +4178,200 @@ namespace CC.Web.Controllers
                             {
                                 if (input.LastReport)
                                 {
+                                    if (userRole == FixedRoles.RegionOfficer)
+                                    {
+                                       // ModelState.AddModelError(string.Empty, string.Format("Test", input.Id));
+                                        //LastReport RO approve - update automatically budget , .. numbers to YTD
+                                        var mainreport1 = db.MainReports.SingleOrDefault(f => f.Id == input.Id);
+                                        // var subreport = db.SubReports.SingleOrDefault(f => f.MainReportId == input.Id);
+                                        // var appbudgetservice = db.AppBudgetServices.SingleOrDefault(f => f.Id == subreport.AppBudgetServiceId);
+                                        int Id = input.Id;
+                                        var ytdStart = mainreport1.Start;
+                                        var editableStatuses = MainReport.EditableStatuses.Select(f => (int)f).ToArray();
+
+
+                                        var q = from mainReport1 in db.MainReports.Where(this.Permissions.MainReportsFilter)
+                                                where mainReport1.Id == input.Id
+                                                join appBudgetService in db.AppBudgetServices.Where(this.Permissions.AppBudgetServicesFilter)
+                                                       on mainReport1.AppBudgetId equals appBudgetService.AppBudgetId
+                                                join subReport in db.SubReports.Where(this.Permissions.SubReportsFilter) on new { a = mainReport1.Id, b = appBudgetService.Id } equals new { a = subReport.MainReportId, b = subReport.AppBudgetServiceId } into subReportGroup
+                                                from subReport in subReportGroup.DefaultIfEmpty()
+                                                    //join clientReport in db.ClientReports.Where(this.Permissions.ClientReportsFilter) on new { a = subReport.Id} equals new { a = clientReport.SubReportId} into clientReportGroup
+                                                    // from clientReport  in clientReportGroup.DefaultIfEmpty()//.Where(f => f.Amount != null).DefaultIfEmpty()
+                                                join appBudgetServiceTotals in
+                                                    (from a in
+                                                         (from item in db.SubReports
+                                                          join innerabs in db.AppBudgetServices on item.AppBudgetServiceId equals innerabs.Id
+                                                          join mr in db.MainReports.Where(MainReport.Submitted) on item.MainReportId equals mr.Id
+                                  //join cr in db.ClientReports on item.Id equals cr.SubReportId where cr.Amount != null
+                                  where mr.Id != input.Id
+                                                          where mr.Start < ytdStart
+                                                          select new
+                                                          {
+                                                              asdf = innerabs,
+                                                              MainRepLen = ccEntities.DiffMonths(mr.Start, mr.End),
+                                                              Amount = item.Amount,
+                                      // FunExpAmount = cr.Amount,
+                                      MatchingSum = item.MatchingSum,
+                                                              AgencyContribution = item.AgencyContribution
+                                                          })
+                                                     group a by a.asdf into g
+                                                     select new
+                                                     {
+                                                         Key = g.Key.Id,
+                                                         RequiredMatch = g.Key.RequiredMatch * g.Sum(f => f.MainRepLen),
+                                                         Amount = g.Sum(f => f.Amount),
+                                 // FunExpAmount = g.Sum(f => f.FunExpAmount), 
+                                 MatchingSum = g.Sum(f => f.MatchingSum),
+                                                         AgencyContribution = g.Sum(f => f.AgencyContribution)
+
+                                                     }) on appBudgetService.Id equals appBudgetServiceTotals.Key into appBudgetServiceTotalsGroup
+                                                from appbudgetservicetotals in appBudgetServiceTotalsGroup.DefaultIfEmpty()
+                                                join FuneralExpAmountTotal in
+                                                (from a in
+                                                         (from item in db.ClientReports
+                                                          join sr in db.SubReports on item.SubReportId equals sr.Id
+                                                          where sr.MainReportId == input.Id
+                                                          join innerabs in db.AppBudgetServices on sr.AppBudgetServiceId equals innerabs.Id
+                                                          where innerabs.ServiceId == 484 //454 //LenaKFE
+                                                                                          //join serv in db.Services on innerabs.ServiceId equals serv.Id
+
+                                  //join mr in db.MainReports.Where(MainReport.Submitted) on sr.MainReportId equals mr.Id
+                                  // where mr.Id != id
+                                  //where item.Amount != null && serv.Id == 454 //LenaKFE
+                                  // where  serv.Id == 454//LenaKFE
+                                  select new
+                                                          {
+                                                              asdf = innerabs,
+                                                              FunExpAmount = item.Amount
+                                                          })
+                                                 group a by a.asdf into g
+                                                 select new
+                                                 {
+                                                     Key = g.Key.Id,
+                                                     FunExpAmount = g.Sum(f => f.FunExpAmount)
+
+                                                 }) on appBudgetService.Id equals FuneralExpAmountTotal.Key into FuneralExpAmountTotalGroup
+                                                from FuneralExpAmountTotal in FuneralExpAmountTotalGroup.DefaultIfEmpty()
+                                                join FuneralExpAmountTotalYTD in
+                                                (from a in
+                                                         (from item in db.ClientReports
+                                                          join sr in db.SubReports on item.SubReportId equals sr.Id //where sr.MainReportId == id
+                                  join innerabs in db.AppBudgetServices on sr.AppBudgetServiceId equals innerabs.Id
+                                  // join mr in db.MainReports.Where(MainReport.Submitted) on sr.MainReportId equals mr.Id
+                                  join mr in db.MainReports on sr.MainReportId equals mr.Id
+                                  //join serv in db.Services on innerabs.ServiceId equals serv.Id
+                                  where mr.Id != input.Id
+                                                          where mr.Start < ytdStart
+                                                          where innerabs.ServiceId == 484 //484454 //item.Amount != null //LenaKMay
+                                  select new
+                                                          {
+                                                              asdf = innerabs,
+                                                              FunExpAmountYTD = item.Amount
+                                                          })
+                                                 group a by a.asdf into g
+                                                 select new
+                                                 {
+                                                     Key = g.Key.Id,
+                                                     FunExpAmountYTD = g.Sum(f => f.FunExpAmountYTD)
+
+                                                 }) on appBudgetService.Id equals FuneralExpAmountTotalYTD.Key into FuneralExpAmountTotalYTDGroup
+                                                from FuneralExpAmountTotalYTD in FuneralExpAmountTotalYTDGroup.DefaultIfEmpty()
+
+                                                join smr in db.MainReports
+                                                   .Where(MainReport.CurrentOrSubmitted(input.Id))
+                                                   .Where(f => f.Start <= ytdStart)
+                                               on appBudgetService.AppBudgetId equals smr.AppBudgetId into smrg
+                                                where subReport.Id != null || !editableStatuses.Contains(mainReport1.StatusId) || appBudgetService.Service.Active
+                                                select new tmpclass()
+                                                {
+                                                    Id = (int?)subReport.Id,
+                                                    AppBudgetServiceId = appBudgetService.Id,
+                                                    AgencyName = appBudgetService.Agency.Name,
+                                                    ServiceTypeId = appBudgetService.Service.TypeId,
+                                                    ServiceTypeName = appBudgetService.Service.ServiceType.Name,
+                                                    ServiceName = appBudgetService.Service.Name,
+                                                    CcGrant = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? appBudgetService.CcGrant : (decimal?)null,
+                                                    // CcExp = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (decimal?)subReport.Amount : (decimal?)null,
+                                                    // if(appBudgetService.Service.Name == "Funeral Expenses")
+
+                                                    CcExp = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (subReport.Amount ?? 0) + (FuneralExpAmountTotal.FunExpAmount ?? 0) : (decimal?)null,
+                                                    MatchExp = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (decimal?)subReport.MatchingSum : (decimal?)null,
+                                                    AgencyContribution = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (decimal?)subReport.AgencyContribution : (decimal?)null,
+                                                    RequiredMatch = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (decimal?)appBudgetService.RequiredMatch : (decimal?)null,
+                                                    RequiredAgencyContribution = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (decimal?)appBudgetService.AgencyContribution : (decimal?)null,
+                                                    //YtdCcExp = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (appbudgetservicetotals.Amount ?? 0) + (subReport.Amount ?? 0) + (FuneralExpAmountTotal.FunExpAmount ?? 0) + (FuneralExpAmountTotalYTD.FunExpAmountYTD ?? 0)  : (decimal?)null,
+                                                    YtdCcExp = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (appbudgetservicetotals.Amount ?? 0) + (subReport.Amount ?? 0) + (FuneralExpAmountTotal.FunExpAmount ?? 0) + (FuneralExpAmountTotalYTD.FunExpAmountYTD ?? 0) : (decimal?)null,//(appbudgetservicetotals.Amount ?? 0) : (decimal?)null,// +(subReport.Amount ?? 0) +(FuneralExpAmountTotal.FunExpAmount ?? 0) + (FuneralExpAmountTotalYTD.FunExpAmountYTD ?? 0) : (decimal?)null,
+                                                                                                                                                                                                                                                                                                                                             // YtdCcExp = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (appbudgetservicetotals.Amount ?? 0) + (FuneralExpAmountTotalYTD.FunExpAmountYTD ?? 0) : (decimal?)null,
+                                                    YtdMatchExp = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (appbudgetservicetotals.MatchingSum ?? 0) + (subReport.MatchingSum ?? 0) : (decimal?)null,
+                                                    YtdAgencyContribution = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (appbudgetservicetotals.AgencyContribution ?? 0) + (subReport.AgencyContribution ?? 0) : (decimal?)null,
+                                                    YtdMatchExpStatus = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (decimal?)
+                                                        (appbudgetservicetotals.MatchingSum ?? 0) + (subReport.MatchingSum ?? 0) -
+                                                         appbudgetservicetotals.RequiredMatch / ccEntities.DiffMonths(mainReport1.AppBudget.App.StartDate, mainReport1.AppBudget.App.EndDate) :
+                                                         (decimal?)null,
+
+                                                    AppBudgetServiceRemarks = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? appBudgetService.Remarks : "",
+                                                    Cur = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? appBudgetService.AppBudget.App.CurrencyId : "",
+                                                    FirstHomecareWeekly = appBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.HomecareWeekly
+                                                        && !db.SubReports.Any(f => f.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.HomecareWeekly && f.MainReport.Start.Year == mainReport1.Start.Year
+                                                            && f.AppBudgetService.Agency.GroupId == appBudgetService.Agency.GroupId && f.AppBudgetService.AppBudget.AppId == appBudgetService.AppBudget.AppId) &&
+                                                        !db.AgencyApps.Any(f => f.Agency.GroupId == appBudgetService.Agency.GroupId && f.AppId == appBudgetService.AppBudget.AppId)
+
+                                                };
+
+                                        if (mainreport1 == null)
+                                        {
+                                            //main reports does not exists
+                                            ModelState.AddModelError(string.Empty, string.Format("The main report (id: {0}) can not be found", input.Id));
+                                            return this.Index(new MainReportsListModel());
+                                        }
+
+
+                                        var result = q.ToList();
+                                        if (result != null && input.LastReport == true)
+                                        {
+                                            foreach (var item in result) //modify in-memory list
+                                            {
+                                                //
+                                                // if (item.Id != null && (item.RequiredAgencyContribution != null && item.YtdAgencyContribution != null))
+                                                if (item.Id != null && item.RequiredAgencyContribution != null && item.YtdAgencyContribution != null)
+                                                {
+                                                    int subreportid = (int)item.Id;
+                                                    int appbudgetserviceid = (int)item.AppBudgetServiceId;
+                                                    var appbudgetservice = db.AppBudgetServices.SingleOrDefault(f => f.Id == appbudgetserviceid);
+                                                    var app = db.Apps.SingleOrDefault(f => f.Id == appbudgetservice.AppBudget.AppId);
+                                                    appbudgetservice.AgencyContribution = (decimal)item.YtdAgencyContribution;
+                                                    appbudgetservice.CcGrant = (decimal)item.YtdCcExp;
+                                                    appbudgetservice.RequiredMatch = (decimal)item.YtdMatchExp;
+                                                    app.CcGrant = (decimal)GetDetailsModel(input.Id).Totals.TotalReportedApp;
+                                                    db.SaveChanges();
+                                                }
+                                                //  }
+                                                else //subreport was not created, but we atill need to update budget tand others even if 0
+                                                {
+                                                    //    if ( (item.RequiredAgencyContribution != null && item.YtdAgencyContribution != null))
+                                                    //    {
+                                                    //        int subreportid = (int)item.Id;
+                                                    int appbudgetserviceid = (int)item.AppBudgetServiceId;
+                                                    var appbudgetservice = db.AppBudgetServices.SingleOrDefault(f => f.Id == appbudgetserviceid);
+                                                    var app = db.Apps.SingleOrDefault(f => f.Id == appbudgetservice.AppBudget.AppId);
+                                                    appbudgetservice.AgencyContribution = (decimal?)item.YtdAgencyContribution ?? 0;//Lena (decimal?)f.Amount) ?? 0
+                                                    appbudgetservice.CcGrant = (decimal?)item.YtdCcExp ?? 0;
+                                                    appbudgetservice.RequiredMatch = (decimal?)item.YtdMatchExp ?? 0;
+                                                    // app.CcGrant = (decimal)GetDetailsModel(input.Id).Totals.TotalReportedApp;
+                                                    db.SaveChanges();
+                                                }
+
+                                                //}
+                                                // item.AgencyContribution = item.YtdAgencyContribution;
+                                            }
+
+                                        }
+
+
+                                        var modelInput = new MainReportDetailsModel(input.Id);
+                                        UpdateLastReport(modelInput);
+                                    }
                                     NumberFormatInfo nfi = new CultureInfo("en-US", false).NumberFormat;
                                     string amountStr = input.CancellationAmount.HasValue ? input.CancellationAmount.Value.Format() : "N/A";
                                     input.RejectionRemarks = string.Format("The report is approved and marked as last report. The cancellation amount recorded is  {0} {1}", amountStr, input.CurrencyId);
@@ -4068,7 +4446,7 @@ namespace CC.Web.Controllers
                     switch (mainreport.Status)
                     {
                         case MainReport.Statuses.Approved:
-                            SendEmailNotification(mainreport);
+                            SendEmailNotification(mainreport);// LenaUncomment
                             //fluxx
                             try
                             {
@@ -4099,22 +4477,224 @@ namespace CC.Web.Controllers
         }
 
         [HttpPost]
-       
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.RegionOfficer) ]
+
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.RegionOfficer)]
         public ActionResult UpdateLastReport(MainReportDetailsModel input)
         {
-            var mainreport = db.MainReports.SingleOrDefault(f => f.Id == input.Id);
-            if (mainreport == null)
-            {
-                //main reports does not exists
-                ModelState.AddModelError(string.Empty, string.Format("The main report (id: {0}) can not be found", input.Id));
-                return this.Index(new MainReportsListModel());
-            }
-            mainreport.LastReport = input.LastReport;
-            db.SaveChanges();
-            return this.RedirectToAction(f => f.Details(input.Id));
-        }
+           // if (this.User.IsInRole(FixedRoles.RegionOfficer))
+          //  {
+              //  var mainreport = db.MainReports.SingleOrDefault(f => f.Id == input.Id);
+                // var subreport = db.SubReports.SingleOrDefault(f => f.MainReportId == input.Id);
+                // var appbudgetservice = db.AppBudgetServices.SingleOrDefault(f => f.Id == subreport.AppBudgetServiceId);
+              //  int Id = input.Id;
+              //  var ytdStart = mainreport.Start;
+              //  var editableStatuses = MainReport.EditableStatuses.Select(f => (int)f).ToArray();
 
+
+                //var q = from mainReport in db.MainReports.Where(this.Permissions.MainReportsFilter)
+                //        where mainReport.Id == input.Id
+                //        join appBudgetService in db.AppBudgetServices.Where(this.Permissions.AppBudgetServicesFilter)
+                //               on mainReport.AppBudgetId equals appBudgetService.AppBudgetId
+                //        join subReport in db.SubReports.Where(this.Permissions.SubReportsFilter) on new { a = mainReport.Id, b = appBudgetService.Id } equals new { a = subReport.MainReportId, b = subReport.AppBudgetServiceId } into subReportGroup
+                //        from subReport in subReportGroup.DefaultIfEmpty()
+                //            //join clientReport in db.ClientReports.Where(this.Permissions.ClientReportsFilter) on new { a = subReport.Id} equals new { a = clientReport.SubReportId} into clientReportGroup
+                //            // from clientReport  in clientReportGroup.DefaultIfEmpty()//.Where(f => f.Amount != null).DefaultIfEmpty()
+                //        join appBudgetServiceTotals in
+                //            (from a in
+                //                 (from item in db.SubReports
+                //                  join innerabs in db.AppBudgetServices on item.AppBudgetServiceId equals innerabs.Id
+                //                  join mr in db.MainReports.Where(MainReport.Submitted) on item.MainReportId equals mr.Id
+                //                  //join cr in db.ClientReports on item.Id equals cr.SubReportId where cr.Amount != null
+                //                  where mr.Id != input.Id
+                //                  where mr.Start < ytdStart
+                //                  select new
+                //                  {
+                //                      asdf = innerabs,
+                //                      MainRepLen = ccEntities.DiffMonths(mr.Start, mr.End),
+                //                      Amount = item.Amount,
+                //                      // FunExpAmount = cr.Amount,
+                //                      MatchingSum = item.MatchingSum,
+                //                      AgencyContribution = item.AgencyContribution
+                //                  })
+                //             group a by a.asdf into g
+                //             select new
+                //             {
+                //                 Key = g.Key.Id,
+                //                 RequiredMatch = g.Key.RequiredMatch * g.Sum(f => f.MainRepLen),
+                //                 Amount = g.Sum(f => f.Amount),
+                //                 // FunExpAmount = g.Sum(f => f.FunExpAmount), 
+                //                 MatchingSum = g.Sum(f => f.MatchingSum),
+                //                 AgencyContribution = g.Sum(f => f.AgencyContribution)
+
+                //             }) on appBudgetService.Id equals appBudgetServiceTotals.Key into appBudgetServiceTotalsGroup
+                //        from appbudgetservicetotals in appBudgetServiceTotalsGroup.DefaultIfEmpty()
+                //        join FuneralExpAmountTotal in
+                //        (from a in
+                //                 (from item in db.ClientReports
+                //                  join sr in db.SubReports on item.SubReportId equals sr.Id
+                //                  where sr.MainReportId == input.Id
+                //                  join innerabs in db.AppBudgetServices on sr.AppBudgetServiceId equals innerabs.Id
+                //                  where innerabs.ServiceId == 484 //454 //LenaKFE
+                //                                                  //join serv in db.Services on innerabs.ServiceId equals serv.Id
+
+                //                  //join mr in db.MainReports.Where(MainReport.Submitted) on sr.MainReportId equals mr.Id
+                //                  // where mr.Id != id
+                //                  //where item.Amount != null && serv.Id == 454 //LenaKFE
+                //                  // where  serv.Id == 454//LenaKFE
+                //                  select new
+                //                  {
+                //                      asdf = innerabs,
+                //                      FunExpAmount = item.Amount
+                //                  })
+                //         group a by a.asdf into g
+                //         select new
+                //         {
+                //             Key = g.Key.Id,
+                //             FunExpAmount = g.Sum(f => f.FunExpAmount)
+
+                //         }) on appBudgetService.Id equals FuneralExpAmountTotal.Key into FuneralExpAmountTotalGroup
+                //        from FuneralExpAmountTotal in FuneralExpAmountTotalGroup.DefaultIfEmpty()
+                //        join FuneralExpAmountTotalYTD in
+                //        (from a in
+                //                 (from item in db.ClientReports
+                //                  join sr in db.SubReports on item.SubReportId equals sr.Id //where sr.MainReportId == id
+                //                  join innerabs in db.AppBudgetServices on sr.AppBudgetServiceId equals innerabs.Id
+                //                  // join mr in db.MainReports.Where(MainReport.Submitted) on sr.MainReportId equals mr.Id
+                //                  join mr in db.MainReports on sr.MainReportId equals mr.Id
+                //                  //join serv in db.Services on innerabs.ServiceId equals serv.Id
+                //                  where mr.Id != input.Id
+                //                  where mr.Start < ytdStart
+                //                  where innerabs.ServiceId == 484 //484454 //item.Amount != null //LenaKMay
+                //                  select new
+                //                  {
+                //                      asdf = innerabs,
+                //                      FunExpAmountYTD = item.Amount
+                //                  })
+                //         group a by a.asdf into g
+                //         select new
+                //         {
+                //             Key = g.Key.Id,
+                //             FunExpAmountYTD = g.Sum(f => f.FunExpAmountYTD)
+
+                //         }) on appBudgetService.Id equals FuneralExpAmountTotalYTD.Key into FuneralExpAmountTotalYTDGroup
+                //        from FuneralExpAmountTotalYTD in FuneralExpAmountTotalYTDGroup.DefaultIfEmpty()
+
+                //        join smr in db.MainReports
+                //           .Where(MainReport.CurrentOrSubmitted(input.Id))
+                //           .Where(f => f.Start <= ytdStart)
+                //       on appBudgetService.AppBudgetId equals smr.AppBudgetId into smrg
+                //        where subReport.Id != null || !editableStatuses.Contains(mainReport.StatusId) || appBudgetService.Service.Active
+                //        select new tmpclass()
+                //        {
+                //            Id = (int?)subReport.Id,
+                //            AppBudgetServiceId = appBudgetService.Id,
+                //            AgencyName = appBudgetService.Agency.Name,
+                //            ServiceTypeId = appBudgetService.Service.TypeId,
+                //            ServiceTypeName = appBudgetService.Service.ServiceType.Name,
+                //            ServiceName = appBudgetService.Service.Name,
+                //            CcGrant = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? appBudgetService.CcGrant : (decimal?)null,
+                //            // CcExp = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (decimal?)subReport.Amount : (decimal?)null,
+                //            // if(appBudgetService.Service.Name == "Funeral Expenses")
+
+                //            CcExp = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (subReport.Amount ?? 0) + (FuneralExpAmountTotal.FunExpAmount ?? 0) : (decimal?)null,
+                //            MatchExp = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (decimal?)subReport.MatchingSum : (decimal?)null,
+                //            AgencyContribution = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (decimal?)subReport.AgencyContribution : (decimal?)null,
+                //            RequiredMatch = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (decimal?)appBudgetService.RequiredMatch : (decimal?)null,
+                //            RequiredAgencyContribution = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (decimal?)appBudgetService.AgencyContribution : (decimal?)null,
+                //            //YtdCcExp = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (appbudgetservicetotals.Amount ?? 0) + (subReport.Amount ?? 0) + (FuneralExpAmountTotal.FunExpAmount ?? 0) + (FuneralExpAmountTotalYTD.FunExpAmountYTD ?? 0)  : (decimal?)null,
+                //            YtdCcExp = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (appbudgetservicetotals.Amount ?? 0) + (subReport.Amount ?? 0) + (FuneralExpAmountTotal.FunExpAmount ?? 0) + (FuneralExpAmountTotalYTD.FunExpAmountYTD ?? 0) : (decimal?)null,//(appbudgetservicetotals.Amount ?? 0) : (decimal?)null,// +(subReport.Amount ?? 0) +(FuneralExpAmountTotal.FunExpAmount ?? 0) + (FuneralExpAmountTotalYTD.FunExpAmountYTD ?? 0) : (decimal?)null,
+                //                                                                                                                                                                                                                                                                                                     // YtdCcExp = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (appbudgetservicetotals.Amount ?? 0) + (FuneralExpAmountTotalYTD.FunExpAmountYTD ?? 0) : (decimal?)null,
+                //            YtdMatchExp = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (appbudgetservicetotals.MatchingSum ?? 0) + (subReport.MatchingSum ?? 0) : (decimal?)null,
+                //            YtdAgencyContribution = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (appbudgetservicetotals.AgencyContribution ?? 0) + (subReport.AgencyContribution ?? 0) : (decimal?)null,
+                //            YtdMatchExpStatus = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (decimal?)
+                //                (appbudgetservicetotals.MatchingSum ?? 0) + (subReport.MatchingSum ?? 0) -
+                //                 appbudgetservicetotals.RequiredMatch / ccEntities.DiffMonths(mainReport.AppBudget.App.StartDate, mainReport.AppBudget.App.EndDate) :
+                //                 (decimal?)null,
+
+                //            AppBudgetServiceRemarks = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? appBudgetService.Remarks : "",
+                //            Cur = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? appBudgetService.AppBudget.App.CurrencyId : "",
+                //            FirstHomecareWeekly = appBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.HomecareWeekly
+                //                && !db.SubReports.Any(f => f.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.HomecareWeekly && f.MainReport.Start.Year == mainReport.Start.Year
+                //                    && f.AppBudgetService.Agency.GroupId == appBudgetService.Agency.GroupId && f.AppBudgetService.AppBudget.AppId == appBudgetService.AppBudget.AppId) &&
+                //                !db.AgencyApps.Any(f => f.Agency.GroupId == appBudgetService.Agency.GroupId && f.AppId == appBudgetService.AppBudget.AppId)
+
+                //        };
+
+                //if (mainreport == null)
+                //{
+                //    //main reports does not exists
+                //    ModelState.AddModelError(string.Empty, string.Format("The main report (id: {0}) can not be found", input.Id));
+                //    return this.Index(new MainReportsListModel());
+                //}
+
+
+                //var result = q.ToList();
+                //if (result != null && input.LastReport == true)
+                //{
+                //    foreach (var item in result) //modify in-memory list
+                //    {
+                //        //
+                //        // if (item.Id != null && (item.RequiredAgencyContribution != null && item.YtdAgencyContribution != null))
+                //        if  (item.Id != null && item.RequiredAgencyContribution != null && item.YtdAgencyContribution != null)
+                //        {
+                //                int subreportid = (int)item.Id;
+                //                int appbudgetserviceid = (int)item.AppBudgetServiceId;
+                //                var appbudgetservice = db.AppBudgetServices.SingleOrDefault(f => f.Id == appbudgetserviceid);
+                //                var app = db.Apps.SingleOrDefault(f => f.Id == appbudgetservice.AppBudget.AppId);
+                //                appbudgetservice.AgencyContribution = (decimal)item.YtdAgencyContribution;
+                //                appbudgetservice.CcGrant = (decimal)item.YtdCcExp;
+                //                appbudgetservice.RequiredMatch = (decimal)item.YtdMatchExp;
+                //                app.CcGrant = (decimal)GetDetailsModel(input.Id).Totals.TotalReportedApp;
+                //                db.SaveChanges();
+                //         }
+                //      //  }
+                //        else //subreport was not created, but we atill need to update budget tand others even if 0
+                //        {
+                //        //    if ( (item.RequiredAgencyContribution != null && item.YtdAgencyContribution != null))
+                //        //    {
+                //        //        int subreportid = (int)item.Id;
+                //               int appbudgetserviceid = (int)item.AppBudgetServiceId;
+                //               var appbudgetservice = db.AppBudgetServices.SingleOrDefault(f => f.Id == appbudgetserviceid);
+                //               var app = db.Apps.SingleOrDefault(f => f.Id == appbudgetservice.AppBudget.AppId);
+                //               appbudgetservice.AgencyContribution = (decimal?)item.YtdAgencyContribution ?? 0;//Lena (decimal?)f.Amount) ?? 0
+                //            appbudgetservice.CcGrant = (decimal?)item.YtdCcExp ?? 0;
+                //               appbudgetservice.RequiredMatch = (decimal?)item.YtdMatchExp ?? 0;
+                //              // app.CcGrant = (decimal)GetDetailsModel(input.Id).Totals.TotalReportedApp;
+                //               db.SaveChanges();
+                //           }
+
+                //        //}
+                //        // item.AgencyContribution = item.YtdAgencyContribution;
+                //    }
+
+                //}
+
+                // var subreport = db.SubReports.SingleOrDefault(f => f.MainReportId == input.Id);
+              //  mainreport.LastReport = input.LastReport;
+                // var financialReportDetails = GetDetailsModel(input.Id);
+                // financialReportDetails.Totals.AppAmount = financialReportDetails.Totals.TotalReportedApp;
+                //  GetDetailsModel(input.Id).Totals.AppAmount = GetDetailsModel(input.Id).Totals.TotalReportedApp;
+
+                // dataLastReport. = (appbudgetservicetotals.AgencyContribution ?? 0) + (subReport.AgencyContribution ?? 0)
+                // RequiredAgencyContribution
+              //  db.SaveChanges();
+               // return this.RedirectToAction(f => f.Details(input.Id));
+          //  }
+
+           // else
+          //  {
+                var mainreport = db.MainReports.SingleOrDefault(f => f.Id == input.Id);
+                if (mainreport == null)
+                {
+                    //main reports does not exists
+                    ModelState.AddModelError(string.Empty, string.Format("The main report (id: {0}) can not be found", input.Id));
+                    return this.Index(new MainReportsListModel());
+                }
+                mainreport.LastReport = input.LastReport;
+                db.SaveChanges();
+                return this.RedirectToAction(f => f.Details(input.Id));
+           // }
+        }
         public string GetMainReportMailText(MainReport mainreport)
         {
             string Header = " <br> ";
@@ -4185,10 +4765,12 @@ namespace CC.Web.Controllers
 
 
             msg.IsBodyHtml = true;
+            var prevStatus = db.MainReportStatusAudits.Where(f => f.MainReportId == mainreport.Id).OrderByDescending(f => f.StatusChangeDate).FirstOrDefault();
+            
 
-
-            if (mainreport.Status == MainReport.Statuses.Approved)
+            if (mainreport.Status == MainReport.Statuses.Approved)// && prevStatus.NewStatusId != 2)
             {
+                
                 CC.Web.Helpers.EmailHelper.AddRecipeintsByMainReportId(msg, mainreport.Id);
                 msg.Subject = "Diamond Financial Report Approval for  ";
                 msg.Body = GetMainReportMailText(mainreport);
@@ -4212,6 +4794,10 @@ namespace CC.Web.Controllers
                 msg.Subject = "Diamond Financial Report Awaiting Agency Response for  ";
                 msg.Body = GetMainReportMailText(mainreport);
             }
+           // else if (mainreport.Status == MainReport.Statuses.Approved && prevStatus.NewStatusId == 2) //change status from Approved to Approved - don't want to send an email
+           // {
+               // return;
+          //  }
             else
             {
                 throw new InvalidOperationException();
@@ -4242,6 +4828,8 @@ namespace CC.Web.Controllers
 
             return View(id);
         }
+
+
         public JsonResult HseapDetailedData(int id, jQueryDataTableParamModel p)
         {
 
@@ -4425,9 +5013,22 @@ namespace CC.Web.Controllers
             IQueryable<ClientAmountReport> ClientAmountReports = from cra in db.ClientAmountReports join cr in ClientReports on cra.ClientReportId equals cr.Id select cra;
             IQueryable<Client> Clients = db.Clients;
             var mainReport = db.MainReports.SingleOrDefault(f => f.Id == id);
+            var Q = mainReport.Start;
+            var Quater = "";
+            if (Q.Month == 1)
+            { Quater = "Q1"; }
+            if(Q.Month == 4)
+            { Quater = "Q2";}
+            if (Q.Month == 7)
+            { Quater = "Q3"; }
+            if (Q.Month == 10)
+            { Quater = "Q4"; }
             var appId = (from mr in db.MainReports
                          where mr.Id == mainReport.Id
                          select mr.AppBudget.AppId).SingleOrDefault();
+            var appName = (from ap in db.Apps
+                         where ap.Id == appId
+                           select ap.Name).SingleOrDefault();
             var startOfYear = new DateTime(mainReport.Start.Year, 1, 1);
             var ytdq = Queries.YTDHCWeeklyCapSummary(HCWeeklyCaps, Clients, ClientReports, ClientAmountReports, mainReport.Id, startOfYear);
             decimal monthlyPerc = (decimal)(mainReport.End.AddDays(-1).Month / 12.0);
@@ -4435,12 +5036,12 @@ namespace CC.Web.Controllers
             foreach (var capExceedingExp in capExceedingExpGrouped.GroupBy(f => f.AgencyId))
             {
                 //Lena
-              //  capExceedingExp.ToList().Count = 2;
+                //capExceedingExp.ToList().Count == 2;
                 if (capExceedingExp.ToList().Count > 0)
                 {
                     try
                     {
-                        EmailHelper.SendHCYTDExceedingNotification(capExceedingExp.Take(100).ToList(), mainReport.Id, appId, monthlyPerc * 100);
+                        EmailHelper.SendHCYTDExceedingNotification(capExceedingExp.Take(100).ToList(), mainReport.Id, appId, monthlyPerc * 100, appName, Quater);
                         successMsgs++;
                     }
                     catch (Exception ex)

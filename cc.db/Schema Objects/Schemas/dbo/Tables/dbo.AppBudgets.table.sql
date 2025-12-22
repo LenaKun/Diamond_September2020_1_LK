@@ -33,8 +33,8 @@
 	ValidRemarks maxString null,	--conditiona approval agency remarks
 
 	StatusId int,
+	TotalCcGrant money NOT NULL DEFAULT (0),
 		CONSTRAINT FK_AppBudgets_AppBudgetApprovalStatuses FOREIGN KEY (StatusId) REFERENCES AppBudgetApprovalStatuses(Id),
-	TotalCcGrant money not null default(0),
 	RequiredMatch money not null default(0), 
     FluxxStateUpdatedAt DATETIME NULL, 
     FluxxGrantRequestError NVARCHAR(255) NULL, 

@@ -20,7 +20,7 @@
                     Functionality Level
                 </th>
                 <th class="HcHours">
-					Functionality HC Hours
+                    Functionality HC Hours
                 </th>
                 <th class="UpdatedBy">
                     Updated By
@@ -28,30 +28,36 @@
                 <th class="UpdatedAt">
                     Updated At
                 </th>
-				<th class="DafId">
-					DAF ID
-				</th>
+                <th class="DafId">
+                    DAF ID
+                </th>
             </tr>
         </thead>
     </table>
-	@if (Model.Permissions.CanUpdateExistingClient)
-	{
-		<button id="addNewFuncScoreDialog" onclick="javascript: $('#newFunctionalityScore').dialog({modal:true});"
-				class="button">
-			Add New
-		</button>
-		<div id="newFunctionalityScore" style="display: none">
-			<script type="text/javascript">
-				$(function () { $("#fsCreateForm").ajaxify($('#newFunctionalityScore')); });
-			</script>
-			@Html.Partial("~/Views/FunctionalityScores/Create.cshtml", new FunctionalityScore() { ClientId = Model.Data })
-		</div>
-	}
-	@if (Model.Permissions.CanDeleteFuncScore)
-	{
-		<button id="btnDeleteFuncRow"></button>
-	}
-</div>
+    @if ((Model.Permissions.CanUpdateExistingClient) && (!User.IsInRole(FixedRoles.AuditorReadOnly) && !User.IsInRole(FixedRoles.RegionReadOnly) && !User.IsInRole(FixedRoles.GlobalReadOnly)) && (!User.IsInRole(FixedRoles.GlobalOfficer)  ))
+    {
+       
+
+            <button id="addNewFuncScoreDialog" onclick="javascript: $('#newFunctionalityScore').dialog({modal:true});"
+                    class="button">
+                Add New 
+            </button>
+
+            <div id="newFunctionalityScore" style="display: none">
+
+                <script type="text/javascript">
+                    $(function () { $("#fsCreateForm").ajaxify($('#newFunctionalityScore')); });
+                </script>
+                
+                    @Html.Partial("~/Views/FunctionalityScores/Create.cshtml", new FunctionalityScore() { ClientId = Model.Data })
+                    
+            </div>
+        }
+        @if (Model.Permissions.CanDeleteFuncScore)
+        {
+            <button id="btnDeleteFuncRow"></button>
+        }
+    </div>
 <script type="text/javascript">
     $(function () {
 

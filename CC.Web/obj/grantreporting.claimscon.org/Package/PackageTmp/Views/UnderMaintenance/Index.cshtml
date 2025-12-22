@@ -1,0 +1,54 @@
+﻿@{
+    ViewBag.Title = "Site Under Maintenance";
+    Layout = null; /* To avoid using the default site layout */
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Under Maintenance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background-color: #f8f9fa; /* Light grey background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .maintenance-container {
+            background-color: #fff; /* White background */
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+            padding: 20px;
+            text-align: center;
+            max-width: 600px;
+            margin: auto;
+        }
+
+            .maintenance-container h1 {
+                color: #dc3545; /* Red color */
+                font-size: 24px;
+                font-weight: bold;
+            }
+
+            .maintenance-container p {
+                color: #6c757d; /* Grey text */
+                font-size: 16px;
+                margin-top: 10px;
+            }
+    </style>
+</head>
+<body>
+    <div class="maintenance-container">
+        <h1>Diamond Site Under Maintenance</h1>
+        <p>We apologize for the inconvenience, but our website is currently undergoing scheduled maintenance.</p>
+        <p>Please check back later. Thank you for your patience!</p>
+    </div>
+</body>
+</html>
+

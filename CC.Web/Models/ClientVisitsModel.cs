@@ -28,7 +28,9 @@ namespace CC.Web.Models
         public List<bool> dlist = new List<bool>();
 
         public int VisitsCount { get; set; }
-		public decimal? Amount { get; set; }
+
+        public string UniqueCircumstances { get; set; }
+        public decimal? Amount { get; set; }
     }
 
     public class ClientsVisitsByDays : ModelBase
@@ -94,6 +96,8 @@ namespace CC.Web.Models
         public bool dlist31 { get; set; }
 
         public int VisitsCount { get; set; }
+
+        public string UniqueCircumstances { get; set; }
 
     }
 

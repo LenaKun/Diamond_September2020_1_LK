@@ -24,7 +24,10 @@
 <p>
 	<a href="@Url.Action("GovHcHoursUpload", "Clients")" class="button">Update GovHcHours.</a>
 </p>
-@if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.Ser) || User.IsInRole(FixedRoles.AgencyUser) || User.IsInRole(FixedRoles.SerAndReviewer) || User.IsInRole(FixedRoles.AgencyUserAndReviewer))
+<p>
+    <a href="@Url.Action("BNFDataUpload", "Clients")" class="button">Update Clients – BNF Data.</a>
+</p>
+@if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.Ser) || User.IsInRole(FixedRoles.AgencyUser) || User.IsInRole(FixedRoles.SerAndReviewer) || User.IsInRole(FixedRoles.AgencyUserAndReviewer) || User.IsInRole(FixedRoles.SuperUser))
 {
 	<p>
 		<a href="@Url.Action("UnmetNeedsUpload", "Clients")" class="button">Update Unmet Needs.</a>

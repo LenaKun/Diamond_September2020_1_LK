@@ -50,17 +50,23 @@ namespace CC.Web.Models
 		[Display(Name="CFS to")]
 		public DateTime? EndDate { get; set; }
 
-		[Display(Name="Client Response")]
-		public string ClientResponseIsYes { get; set; }
+        [Display(Name = "Current Allowable Hours")]
+        public decimal? AllowedHcHours { get; set; }
 
-		[Display(Name="Agency Over-Ride")]
-		public string AgencyOverRide { get; set; }
+        
 
-		[Display(Name="Communications Preference")]
+
+        // [Display(Name="Client Response")]
+        //public string ClientResponseIsYes { get; set; }
+
+        //[Display(Name="Agency Over-Ride")]
+        //public string AgencyOverRide { get; set; }
+
+        [Display(Name="Communications Preference")]
 		public string CommunicationsPreference { get; set; }
 
-		[Display(Name="Care Received Via")]
-		public string CareReceivedVia { get; set; }
+		//[Display(Name="Care Received Via")]
+		//public string CareReceivedVia { get; set; }
 
 		[Display(Name="Ser Name")]
 		public string AgencyGroupName { get; set; }
