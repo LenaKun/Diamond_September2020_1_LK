@@ -168,4 +168,18 @@
     <Property Name="ParentElementType" Value="SqlTable" />
     <Property Name="NewName" Value="AgencyRequestorFirstName" />
   </Operation>
+  <Operation Name="Rename Refactor" Key="f88294d7-f2c3-4745-ab0e-ee347ab5435e" ChangeDateTime="01/16/2025 17:59:56">
+    <Property Name="ElementName" Value="[dbo].[Clients].[OtherEmail]" />
+    <Property Name="ElementType" Value="SqlSimpleColumn" />
+    <Property Name="ParentElementName" Value="[dbo].[Clients]" />
+    <Property Name="ParentElementType" Value="SqlTable" />
+    <Property Name="NewName" Value="Email" />
+  </Operation>
+  <Operation Name="Rename Refactor" Key="0ef40e4c-ec4f-49c9-b956-139d6fba2630" ChangeDateTime="03/12/2025 03:38:48">
+    <Property Name="ElementName" Value="[dbo].[Apps].[BNF Grant]" />
+    <Property Name="ElementType" Value="SqlSimpleColumn" />
+    <Property Name="ParentElementName" Value="[dbo].[Apps]" />
+    <Property Name="ParentElementType" Value="SqlTable" />
+    <Property Name="NewName" Value="AllowableHcCapCaseManagementPersonnel" />
+  </Operation>
 </Operations>

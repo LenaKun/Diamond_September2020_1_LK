@@ -13,6 +13,7 @@ using MvcContrib;
 using MvcContrib.ActionResults;
 using System.ComponentModel.DataAnnotations;
 using System.Data.Objects.SqlClient;
+using OpenXmlPowerTools;
 
 namespace CC.Web.Controllers
 {
@@ -50,7 +51,7 @@ namespace CC.Web.Controllers
 
 			if (!string.IsNullOrEmpty(model.sSearch))
 			{
-				filtered = filtered.Where(f => f.AgencyGroupName.Contains(model.sSearch) || f.CareReceivedVia.Contains(model.sSearch) || f.CommunicationsPreference.Contains(model.sSearch)
+				filtered = filtered.Where(f => f.AgencyGroupName.Contains(model.sSearch)  || f.CommunicationsPreference.Contains(model.sSearch)
 								|| f.FirstName.Contains(model.sSearch) || f.LastName.Contains(model.sSearch) || f.SerCurrency.Contains(model.sSearch));
 			}
 
@@ -71,43 +72,96 @@ namespace CC.Web.Controllers
 		public ActionResult Export(int? regionId, int? countryId, int? stateId, int? agencyGroupId, int? agencyId, int? clientId, DateTime? from, DateTime? to)
 		{
 			int totalRecords = 0;
-			var q = GetCfsRows(regionId, countryId, stateId, agencyGroupId, agencyId, clientId, from, to, ref totalRecords);
+            db.CommandTimeout = 20000;
+            var q = GetCfsRows(regionId, countryId, stateId, agencyGroupId, agencyId, clientId, from, to, ref totalRecords);
+			
 			return this.Excel("CFS", "Sheet1", q.ToList());
 		}
 
 		public IQueryable<CfsTableRow> GetCfsRows(int? regionId, int? countryId, int? stateId, int? agencyGroupId, int? agencyId, int? clientId, DateTime? from, DateTime? to, ref int totalRecords)
 		{
-			var now = DateTime.Now;
-			var source = from c in db.CfsRows
+            db.CommandTimeout = 20000;
+            var now = DateTime.Now;
+
+            var changeDate = new DateTime(2025, 4, 1);
+            var useGroupID = now >= changeDate;
+
+
+            var source = from c in db.CfsRows
 						 join client in db.Clients.Where(Permissions.CfsClientsFilter) on c.ClientId equals client.Id
 						 where client.Agency.AgencyGroup.CfsDate != null
                           let cfsLevel = ccEntitiesExtensions.CfsLevelForGivenDate(client.Id, now)
-                        // let cfsLevel =5
+                         // let cfsLevel =5
 
-                         let cfsAmount = db.CfsAmounts.FirstOrDefault(f => f.CurrencyId == client.Agency.AgencyGroup.DefaultCurrency && f.Level == cfsLevel && f.Year == now.Year 
-                                            && f.Countries.Select(c => c.Id).Contains(client.Agency.AgencyGroup.CountryId))
-						 select new
+                         //let cfsAmount = db.CfsAmounts.FirstOrDefault(f => f.CurrencyId == client.Agency.AgencyGroup.DefaultCurrency && f.Level == cfsLevel && f.Year == now.Year 
+                         //                   && f.Countries.Select(c => c.Id).Contains(client.Agency.AgencyGroup.CountryId))
+                         //Ryan's changes:
+                         let cfsAmount = db.CfsAmounts
+                    .Where(a =>
+                        a.Year == now.Year &&
+                        a.CurrencyId == client.Agency.AgencyGroup.DefaultCurrency &&
+                        a.Level == cfsLevel &&
+                        (useGroupID ? a.GroupId == client.Agency.GroupId : a.GroupId == null)
+                    )
+                    .Select(a => (decimal?)a.Amount)
+                    .FirstOrDefault()
+
+                         let CurHcCap = db.HcCapsTableRaw_2024
+                         .Where(cap => cap.ClientId == client.Id)
+                         .Where(cap => cap.StartDate <= now)
+                         .Where(cap => cap.EndDate == null || cap.EndDate > now)
+                         .OrderByDescending(cap => cap.StartDate)
+                         .Select(cap => (decimal?)cap.HcCap)
+                         .FirstOrDefault()
+
+                         select new
 						 {
-							 Id = c.Id,
-							 ClientId = client.Id,
-							 LastName = client.LastName,
-							 FirstName = client.FirstName,
-							 CfsLevel = cfsLevel,
-							 CfsAmount =  cfsAmount != null ? cfsAmount.Amount : 0,
-							 SerCurrency = client.Agency.AgencyGroup.DefaultCurrency,
-							 StartDate = c.StartDate,
-							 EndDate = c.EndDate,
-							 ClientResponseIsYes = c.ClientResponseIsYes,
-							 AgencyOverRide = c.AgencyOverRide,
-							 CommunicationsPreference = client.CommunicationsPreference.Name,
-							 CareReceivedVia = client.CareReceivingOption.Name,
-							 AgencyGroupName = client.Agency.AgencyGroup.Name,
-							 RegionId = client.Agency.AgencyGroup.Country.RegionId,
-							 CountryId = client.Agency.AgencyGroup.CountryId,
-							 States = client.Agency.AgencyGroup.Country.States,
-							 AgencyGroupId = client.Agency.GroupId,
-							 AgencyId = client.AgencyId
-						 };
+                             //Id = c.Id,
+                             //ClientId = client.Id,
+                             //                     GGReportedOnly = client.GGReportedCount,
+                             //BMFOverride = client.BMFViewOverride,
+                             //                     LastName = client.LastName,
+                             //FirstName = client.FirstName,
+                             //CfsLevel = cfsLevel,
+                             //CfsAmount =  cfsAmount != null ? cfsAmount.Amount : 0,
+                             //SerCurrency = client.Agency.AgencyGroup.DefaultCurrency,
+                             //StartDate = c.StartDate,
+                             //                     EndDate = client.LeaveReasonId != 1 || client.LeaveReasonId == null ? (c.EndDate != null ? c.EndDate : client.LeaveDate) : client.DeceasedDate != null ? client.DeceasedDate:  null,//if LeaveReason not "moved away", then if it was cfs end date - then cfs end date or leave date; if deceased date, then cfs end date = deceased date, no matter what leave reason
+                             ////EndDate = client.LeaveReasonId != 1 ? c.EndDate : null, //Lena_Task32 //c.EndDate, //client.LeaveReasonId != 1 ? c.EndDate : null, //Lena_Task32
+                             //                     ClientResponseIsYes = c.ClientResponseIsYes,
+                             //AgencyOverRide = c.AgencyOverRide,
+                             //CommunicationsPreference = client.CommunicationsPreference.Name,
+                             //CareReceivedVia = client.CareReceivingOption.Name,
+                             //AgencyGroupName = client.Agency.AgencyGroup.Name,
+                             //RegionId = client.Agency.AgencyGroup.Country.RegionId,
+                             //CountryId = client.Agency.AgencyGroup.CountryId,
+                             //States = client.Agency.AgencyGroup.StateId,//,.Country.States,
+                             //AgencyGroupId = client.Agency.GroupId,
+                             //AgencyId = client.AgencyId
+                             Id = c.Id,
+                             ClientId = client.Id,
+                             GGReportedOnly = client.GGReportedCount,
+                             BMFOverride = client.BMFViewOverride,
+                             LastName = client.LastName,
+                             FirstName = client.FirstName,
+                             CfsLevel = cfsLevel,
+                             CfsAmount = cfsAmount ?? 0m,
+                             SerCurrency = client.Agency.AgencyGroup.DefaultCurrency,
+                             StartDate = c.StartDate,
+                             EndDate = client.LeaveReasonId != 1 || client.LeaveReasonId == null ? (c.EndDate != null ? c.EndDate : client.LeaveDate) : client.DeceasedDate != null ? client.DeceasedDate : null,//if LeaveReason not "moved away", then if it was cfs end date - then cfs end date or leave date; if deceased date, then cfs end date = deceased date, no matter what leave reason
+                                                                                                                                                                                                                 //EndDate = client.LeaveReasonId != 1 ? c.EndDate : null, //Lena_Task32 //c.EndDate, //client.LeaveReasonId != 1 ? c.EndDate : null, //Lena_Task32
+                            // ClientResponseIsYes = c.ClientResponseIsYes,
+                            // AgencyOverRide = c.AgencyOverRide,
+                             CommunicationsPreference = client.CommunicationsPreference.Name,
+                            // CareReceivedVia = client.CareReceivingOption.Name,
+                             AgencyGroupName = client.Agency.AgencyGroup.Name,
+                             RegionId = client.Agency.AgencyGroup.Country.RegionId,
+                             CountryId = client.Agency.AgencyGroup.CountryId,
+                             States = client.Agency.AgencyGroup.StateId,//,.Country.States,
+                             AgencyGroupId = client.Agency.GroupId,
+                             AgencyId = client.AgencyId,
+                             AllowedHcHours = CurHcCap
+                         };
 			totalRecords = source.Count();
 
 			var filtered = source;
@@ -117,20 +171,31 @@ namespace CC.Web.Controllers
 			}
 			if(regionId.HasValue)
 			{
-				filtered = filtered.Where(f => f.RegionId == regionId);
+				if (regionId == 1) //ROW
+				{ filtered = filtered.Where(f => f.RegionId == 3 || f.RegionId == 4 || f.RegionId == 5 || f.RegionId == 6 || f.RegionId == 7); }
+				else
+				{
+					filtered = filtered.Where(f => f.RegionId == regionId);
+				}
 				if(User.IsInRole("RegionReadOnly"))
 				{
 					totalRecords = filtered.Count();
 				}
 			}
-			if(countryId.HasValue)
+            if (User.IsInRole("BMF"))
+			{
+                filtered = filtered = filtered.Where(f => f.GGReportedOnly > 0 || f.BMFOverride == 1);
+
+            }
+                if (countryId.HasValue)
 			{
 				filtered = filtered.Where(f => f.CountryId == countryId);
 			}
 			if(stateId.HasValue)
 			{
-				filtered = filtered.Where(f => f.States.Select(c => c.Id).Contains(stateId.Value));
-			}
+				//filtered = filtered.Where(f => f.States.Select(c => c.Id).Contains(stateId.Value));
+                filtered =  filtered.Where(f => f.States == stateId);
+            }
 			if(agencyGroupId.HasValue)
 			{
 				filtered = filtered.Where(f => f.AgencyGroupId == agencyGroupId);
@@ -163,10 +228,11 @@ namespace CC.Web.Controllers
 				SerCurrency = f.SerCurrency,
 				StartDate = f.StartDate,
 				EndDate = f.EndDate,
-				ClientResponseIsYes = f.ClientResponseIsYes ? "Yes" : "No",
-				AgencyOverRide = f.AgencyOverRide ? "Yes" : "No",
+                AllowedHcHours = f.AllowedHcHours,
+              //  ClientResponseIsYes = f.ClientResponseIsYes ? "Yes" : "No",
+				//AgencyOverRide = f.AgencyOverRide ? "Yes" : "No",
 				CommunicationsPreference = f.CommunicationsPreference,
-				CareReceivedVia = f.CareReceivedVia,
+				//CareReceivedVia = f.CareReceivedVia,
 				AgencyGroupName = f.AgencyGroupName
 			});
 		}
@@ -181,16 +247,19 @@ namespace CC.Web.Controllers
 
 		public JsonResult Data(jQueryDataTableParamModel model)
 		{
-			var q = from c in db.CfsRows
-					where c.ClientId == model.ClientId
-					select new
-					{
-						c.Id,
-						c.CreatedAt,
-						c.ClientResponseIsYes,
-						c.StartDate,
-						c.EndDate
-					};
+            var q = from c in db.CfsRows
+                    join client in db.Clients.Where(Permissions.CfsClientsFilter) on c.ClientId equals client.Id
+                    where client.Agency.AgencyGroup.CfsDate != null
+                    where c.ClientId == model.ClientId
+                    select new
+                    {
+                        Id = c.Id,
+                        CreatedAt = c.CreatedAt,
+                        ClientResponseIsYes = c.ClientResponseIsYes,
+                        StartDate = c.StartDate,
+                        EndDate = client.LeaveReasonId != 1 || client.LeaveReasonId == null ? (c.EndDate!= null? c.EndDate : client.LeaveDate) : client.DeceasedDate != null ? client.DeceasedDate :   null//if LeaveReason not "moved away", then if it was end date - end date or leave date; if client deceased, then CFS end date = deceased date no matter what leave reason
+
+                    };
 
 
 			var result = new jQueryDataTableResult
@@ -202,7 +271,7 @@ namespace CC.Web.Controllers
 			return this.MyJsonResult(result);
 		}
 
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin, FixedRoles.AgencyUser, FixedRoles.Ser, FixedRoles.AgencyUserAndReviewer, FixedRoles.SerAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin, FixedRoles.AgencyUser, FixedRoles.Ser, FixedRoles.AgencyUserAndReviewer, FixedRoles.SerAndReviewer, FixedRoles.SuperUser)]
 		public ActionResult Create(int clientId)
 		{
 			var model = new CfsRow();
@@ -219,7 +288,7 @@ namespace CC.Web.Controllers
 		}
 
 		[HttpPost]
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin, FixedRoles.AgencyUser, FixedRoles.Ser, FixedRoles.AgencyUserAndReviewer, FixedRoles.SerAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin, FixedRoles.AgencyUser, FixedRoles.Ser, FixedRoles.AgencyUserAndReviewer, FixedRoles.SerAndReviewer, FixedRoles.SuperUser)]
 		public ActionResult Create(CfsRow model)
 		{
 			bool isPrivatePay = false;
@@ -293,7 +362,7 @@ namespace CC.Web.Controllers
 			return View(model);
 		}
 
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin, FixedRoles.AgencyUser, FixedRoles.Ser, FixedRoles.AgencyUserAndReviewer, FixedRoles.SerAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin, FixedRoles.AgencyUser, FixedRoles.Ser, FixedRoles.AgencyUserAndReviewer, FixedRoles.SerAndReviewer, FixedRoles.SuperUser)]
 		public ActionResult Details(int id)
 		{
 			var model = db.CfsRows.Include(f => f.AgencyOverRideReasons).SingleOrDefault(f => f.Id == id);
@@ -304,7 +373,7 @@ namespace CC.Web.Controllers
 			return View(model);
 		}
 
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin, FixedRoles.AgencyUser, FixedRoles.Ser, FixedRoles.AgencyUserAndReviewer, FixedRoles.SerAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin, FixedRoles.AgencyUser, FixedRoles.Ser, FixedRoles.AgencyUserAndReviewer, FixedRoles.SerAndReviewer, FixedRoles.SuperUser)]
 		public ActionResult Edit(int id)
 		{
 			var cfs = db.CfsRows.SingleOrDefault(f => f.Id == id);
@@ -319,7 +388,7 @@ namespace CC.Web.Controllers
 			return View(cfs);
 		}
 
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin, FixedRoles.AgencyUser, FixedRoles.Ser, FixedRoles.AgencyUserAndReviewer, FixedRoles.SerAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin, FixedRoles.AgencyUser, FixedRoles.Ser, FixedRoles.AgencyUserAndReviewer, FixedRoles.SerAndReviewer, FixedRoles.SuperUser)]
 		[HttpPost]
 		public ActionResult Edit(CfsRow model)
 		{
@@ -454,8 +523,8 @@ namespace CC.Web.Controllers
 		{
 			var now = DateTime.Now;
 			var q = from cfs in db.CfsRows
-					where (cfs.Client.LeaveDate == null || cfs.Client.LeaveDate > now) && cfs.CfsApproved == null
-					where !cfs.CfsAdminRejected
+					where (cfs.Client.LeaveDate == null || cfs.Client.LeaveDate > now) && cfs.CfsApproved == null  && cfs.Client.ApprovalStatusId != 2
+                    where !cfs.CfsAdminRejected
 					select new
 					{
 						ClientId = cfs.ClientId,
@@ -494,14 +563,14 @@ namespace CC.Web.Controllers
 		}
 
 		#region import
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin, FixedRoles.SuperUser)]
 		public ActionResult Upload()
 		{
 			var csvColumnNames = CsvHelper.CsvHelperExtenstions.ColumnHeaderNames<ImportCfsCsvMap>();
 			return View(csvColumnNames);
 		}
 		[HttpPost]
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin, FixedRoles.SuperUser)]
 		public ActionResult Upload(HttpPostedFileWrapper file)
 		{
 			if (file == null)
@@ -578,7 +647,7 @@ namespace CC.Web.Controllers
 			return this.RedirectToAction(f => f.Preview(ImportId));
 		}
 
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin, FixedRoles.SuperUser)]
 		public ActionResult Preview(Guid id)
 		{
 			CheckImportIdPermissions(id);
@@ -718,7 +787,7 @@ namespace CC.Web.Controllers
 
 		#region exports
 
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin, FixedRoles.SuperUser)]
 		public ActionResult Exports()
 		{
 			var model = new CfsExportsModel();
@@ -726,7 +795,7 @@ namespace CC.Web.Controllers
 		}
 
 		#region New CFS Clients export
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin, FixedRoles.SuperUser)]
 		public ActionResult NewCfsClientsExport()
 		{
 			var now = DateTime.Now;
@@ -788,7 +857,7 @@ namespace CC.Web.Controllers
 		#endregion
 
 		#region Approved CFS Clients
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin, FixedRoles.SuperUser)]
 		public ActionResult ApprovedCfsClients()
 		{
 			var now = DateTime.Now;
@@ -797,7 +866,7 @@ namespace CC.Web.Controllers
 						  where !cfs.Client.Agency.AgencyGroup.ExcludeFromReports
 						  let has = cfs.Client.ClientHcStatuses.OrderByDescending(f => f.StartDate).FirstOrDefault()
 						  let daf = cfs.Client.FunctionalityScores.OrderByDescending(f => f.StartDate).FirstOrDefault()
-						  let hc = (from h in db.HcCapsTableRaws
+						  let hc = (from h in db.HcCapsTableRaw_2024//.HcCapsTableRaws
 									where h.ClientId == cfs.ClientId && h.StartDate <= now
 										  && (h.EndDate == null || h.EndDate > now)
 									select h).OrderByDescending(f => f.StartDate).FirstOrDefault()
@@ -852,12 +921,14 @@ namespace CC.Web.Controllers
 		#endregion
 
 		#region ACFS Upload
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin, FixedRoles.SuperUser)]
 		public ActionResult ACFSUpload()
 		{
-			var now = DateTime.Now;
+            db.CommandTimeout = 20000;
+            var now = DateTime.Now;
 			var result = (from cfs in db.CfsRows
-						  where cfs.CfsApproved != null && cfs.StartDate != null
+                          join client in db.Clients.Where(Permissions.CfsClientsFilter) on cfs.ClientId equals client.Id
+                          where cfs.CfsApproved != null && cfs.StartDate != null
 						  let cfsLevel = ccEntitiesExtensions.CfsLevelForGivenDate(cfs.ClientId, now)
 						  select new ACFSUploadRow
 						  {
@@ -865,10 +936,11 @@ namespace CC.Web.Controllers
 							  AgencyName = cfs.Client.Agency.Name,
 							  ClientId = cfs.ClientId,
 							  CfsLevel = cfsLevel,
-							  CfsEndDate = cfs.EndDate,
-							  CfsEndDateReason = cfs.CfsEndDateReason.Name,
-							  ClientLeaveReason = cfs.Client.LeaveReasonId.HasValue ? cfs.Client.LeaveReason.Name : ""
-						  }).ToList();
+							  //CfsEndDate = cfs.EndDate,
+                              CfsEndDate = client.LeaveReasonId != 1 || client.LeaveReasonId == null ? (cfs.EndDate != null ? cfs.EndDate : client.LeaveDate) : null,//if LeaveReason not "moved away", then if it was cfs end date - then cfs end date or leave date
+                              CfsEndDateReason = cfs.CfsEndDateReason.Name,
+                              ClientLeaveReason = cfs.Client.LeaveReasonId.HasValue ? cfs.Client.LeaveReason.Name : ""
+                          }).ToList();
 
 			return this.Excel("ACFS Upload", "Sheet1", result);
 		}
@@ -893,7 +965,7 @@ namespace CC.Web.Controllers
 		#endregion
 
 		#region New CFS Eligible Clients export
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin, FixedRoles.SuperUser)]
 		public ActionResult NewCfsEligibleClientsExport(CfsExportsModel model)
 		{
 			var now = DateTime.Now;
@@ -937,7 +1009,7 @@ namespace CC.Web.Controllers
 		#endregion
 
 		#region CFS Eligible With Level Change export
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin, FixedRoles.SuperUser)]
 		public ActionResult CfsEligibleWithLevelChangeExport(CfsExportsModel model)
 		{
 			var now = DateTime.Now;
@@ -946,7 +1018,8 @@ namespace CC.Web.Controllers
 			var startOfMonth = new DateTime(year, month, 1);
 			var nextMonth = startOfMonth.AddMonths(1);
 			var data = db.CfsLevelChangesInGivenMonth(startOfMonth, nextMonth).ToList();
-			var result = (from c in data
+           
+            var result = (from c in data
 						  let prev = data.Where(f => f.StartDate < c.StartDate).OrderByDescending(f => f.StartDate).FirstOrDefault()
 						  where prev != null
 						  select new CfsEligibleWithLevelChangeRow
@@ -984,7 +1057,7 @@ namespace CC.Web.Controllers
 		#endregion
 
 		#region CFS Eligible End Date export
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.CfsAdmin, FixedRoles.SuperUser)]
 		public ActionResult CfsEligibleEndDateExport(CfsExportsModel model)
 		{
 			var now = DateTime.Now;

@@ -4,6 +4,8 @@ using System.Linq;
 using System.Text;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
+using System.Text.RegularExpressions;
+using System.Security.Cryptography;
 
 namespace CC.Data
 {
@@ -77,6 +79,30 @@ namespace CC.Data
 					yield return new ValidationResult("Duplicate username.");
 				}
 			}
+
+			//Regex nameRgx = new Regex(@"\A(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\Z");
+			Regex nameRgx = new Regex(@"[A-Z0-9a-z._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,64}");
+			//  var email = db
+			//if (!nameRgx.IsMatch(this.Email))
+			if (this.Email == null)
+			{
+				using (var db = new ccEntities())
+				{
+					var Email = db.Users.Where(f => f.UserName == this.UserName).Select(f => f.Email).SingleOrDefault();
+					if (!nameRgx.IsMatch(Email))
+					{
+						yield return new ValidationResult("Please provide a valid email.");
+					}
+				}
+			}
+			else
+			{
+                if (!nameRgx.IsMatch(Email))
+                {
+                    yield return new ValidationResult("Please provide a valid email.");
+                }
+            }
+			//bool isEmail = Regex.IsMatch(emailString, @"\A(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\Z", RegexOptions.IgnoreCase);
 
 			if (!Enum.IsDefined(typeof(FixedRoles), this.RoleId))
 			{

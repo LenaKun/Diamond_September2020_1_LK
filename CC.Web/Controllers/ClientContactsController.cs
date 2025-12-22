@@ -9,7 +9,7 @@ using CC.Data;
 
 namespace CC.Web.Controllers
 {
-	[CcAuthorize(FixedRoles.Admin, FixedRoles.RegionOfficer, FixedRoles.GlobalOfficer, FixedRoles.GlobalReadOnly, FixedRoles.AuditorReadOnly)]
+	[CcAuthorize(FixedRoles.Admin, FixedRoles.RegionOfficer, FixedRoles.GlobalOfficer, FixedRoles.GlobalReadOnly, FixedRoles.AuditorReadOnly, FixedRoles.SuperUser)]
 	public class ClientContactsController : CcControllerBase
 	{
 		log4net.ILog log = log4net.LogManager.GetLogger(typeof(ClientContactsController));
@@ -19,7 +19,7 @@ namespace CC.Web.Controllers
 		public ActionResult Index(int clientId)
 		{
 			CheckPermissions(clientId);
-			ViewBag.CanDelete = Permissions.User.RoleId == (int)FixedRoles.Admin;
+			ViewBag.CanDelete = Permissions.User.RoleId == (int)FixedRoles.Admin || Permissions.User.RoleId == (int)FixedRoles.SuperUser;
 			return View(clientId);
 		}
 
@@ -65,14 +65,14 @@ namespace CC.Web.Controllers
 			return this.MyJsonResult(result);
 		}
 
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.RegionOfficer, FixedRoles.GlobalOfficer)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.RegionOfficer, FixedRoles.GlobalOfficer, FixedRoles.SuperUser)]
 		public ActionResult Create(int clientId)
 		{
 			CheckPermissions(clientId);
 			return View(new ClientContact() { ClientId = clientId });
 		}
 
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.RegionOfficer, FixedRoles.GlobalOfficer)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.RegionOfficer, FixedRoles.GlobalOfficer, FixedRoles.SuperUser)]
 		[HttpPost]
 		public ActionResult Create(CC.Data.ClientContact model, HttpPostedFileWrapper file)
 		{
@@ -152,7 +152,7 @@ namespace CC.Web.Controllers
 			}
 		}
 
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.RegionOfficer, FixedRoles.GlobalOfficer)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.RegionOfficer, FixedRoles.GlobalOfficer, FixedRoles.SuperUser)]
 		public ActionResult Edit(int id)
 		{
 			var model = db.ClientContacts.SingleOrDefault(f => f.Id == id);
@@ -166,14 +166,14 @@ namespace CC.Web.Controllers
 				throw new InvalidOperationException("CCID not found");
 			}
 		}
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.RegionOfficer, FixedRoles.GlobalOfficer)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.RegionOfficer, FixedRoles.GlobalOfficer, FixedRoles.SuperUser)]
 		[HttpPost]
 		public ActionResult Edit(ClientContact input, HttpPostedFileWrapper file)
 		{
 			var model = db.ClientContacts.SingleOrDefault(f => f.Id == input.Id);
 			if (ModelState.IsValid)
 			{
-				if (CcUser.RoleId == (int)FixedRoles.Admin)
+				if (CcUser.RoleId == (int)FixedRoles.Admin || CcUser.RoleId == (int)FixedRoles.SuperUser)
 				{
 					model.ReasonForContact = input.ReasonForContact;
 					model.CcStaffContact = input.CcStaffContact;
@@ -226,10 +226,10 @@ namespace CC.Web.Controllers
 			}
 		}
 
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.RegionOfficer, FixedRoles.GlobalOfficer)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.RegionOfficer, FixedRoles.GlobalOfficer, FixedRoles.SuperUser)]
 		ActionResult EditView(ClientContact model)
 		{
-			if (CcUser.RoleId == (int)FixedRoles.Admin)
+			if (CcUser.RoleId == (int)FixedRoles.Admin || CcUser.RoleId == (int)FixedRoles.SuperUser)
 			{
 				return View("EditAdmin", model);
 			}
@@ -253,7 +253,7 @@ namespace CC.Web.Controllers
 			}
 		}
 
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.RegionOfficer, FixedRoles.GlobalOfficer)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.RegionOfficer, FixedRoles.GlobalOfficer, FixedRoles.SuperUser)]
 		public ActionResult Delete(int id)
 		{
 			var model = db.ClientContacts.SingleOrDefault(f => f.Id == id);
@@ -261,7 +261,7 @@ namespace CC.Web.Controllers
 			return View(model);
 		}
 
-		[CcAuthorize(FixedRoles.Admin)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.SuperUser)]
 		[HttpPost, ActionName("Delete")]
 		public ActionResult DeleteConfirmed(int id)
 		{
@@ -305,7 +305,7 @@ namespace CC.Web.Controllers
 			}
 		}
 
-		[CcAuthorize(FixedRoles.Admin)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.SuperUser)]
 		[HttpPost]
 		public ActionResult DeleteFile(int id)
 		{

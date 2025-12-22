@@ -1,7 +1,8 @@
 ﻿CREATE PROCEDURE [dbo].[Over105HcHours]
 	@regionId int
 	,@agencyGroupId int
-	,@year int
+	,@start date
+	,@end date 
 	,@term nvarchar(255)
 	,@top int
 	,@skip int
@@ -20,7 +21,9 @@ AS
         @RegionReadOnly int =512,
         @AuditorReadOnly int =1024,
 		@AgencyUserAndReviewer int =16384,
-		@SerAndReviewer int =32768
+		@SerAndReviewer int =32768,
+		@local_start date = @start,
+		@local_end date = @end 
 
 	declare @role int,
 		@userAgencyId int,
@@ -50,7 +53,7 @@ AS
 					case when c.RegionId = @userRegionId then 1 end
 				else 1 end = 1
 	), tmainreports as (
-		select Id
+		select Id, Start, [End]
 		from mainreports
 		where dbo.fnMainReportSubmitted(statusid) = 1
 	), ghc as(
@@ -80,8 +83,10 @@ AS
 			outer apply (select top 1 * from ghc where ClientId = cr.ClientId and (EndDate is null or EndDate > cra.ReportDate) and StartDate < DATEADD(day, 7, cra.ReportDate) order by StartDate desc) as gh
 		where s.ReportingMethodId = 14 /*homecare weekly*/ and
 			(@regionId is null or @regionId = 0 or co.RegionId = @regionId) and
-			(@agencyGroupId is null or ag.Id = @agencyGroupId) and
-			(@year is null or DATEPART(YEAR, cra.ReportDate) = @year) and
+			(@agencyGroupId is null or ag.Id = @agencyGroupId) 
+			--(@local_start is null or mr.start >= @local_start) 
+			--and (@local_end is null or mr.start < @local_end ) and 
+			and (cra.ReportDate >= @local_start and cra.ReportDate <= @local_end) or (cra.ReportDate >= @local_start and @local_end is null) or (cra.ReportDate <= @local_end and @local_start is null) and
 			(@term is null or ag.Name like @term + '%')
 	), q as (select MIN(cr.AgencyGroupId) as AgencyGroupId, MIN(cr.AgencyGroupName) as AgencyGroupName, cr.Year, MIN(cr.Month) as [Month], cr.ClientId, (SUM(cr.Amount) + coalesce(MIN(cr.GovHours), 0)) as TotalHours,
 			SUM(cr.Amount) as ReportedHours, coalesce(MIN(cr.GovHours), 0) as GovHours, MIN(cr.RegionId) as RegionId, MIN(cr.ReportDate) as ReportDate, cr.WeekNumber as [Week] 

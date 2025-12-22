@@ -6,6 +6,7 @@
     [JNVCount] INT NOT NULL, 
     [TotalCount] INT NULL, 
     [Remarks] NVARCHAR(255) NULL,
+    [CaregiverCount] INT NULL,
 )
 GO
 

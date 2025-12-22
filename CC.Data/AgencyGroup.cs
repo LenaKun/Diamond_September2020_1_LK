@@ -260,6 +260,24 @@ namespace CC.Data
             get;
             set;
         }
+    
+        public virtual Nullable<int> FluxxId
+        {
+            get;
+            set;
+        }
+    
+        public virtual bool IsraelCaseManagement
+        {
+            get;
+            set;
+        }
+    
+        public virtual bool BNFFunded
+        {
+            get;
+            set;
+        }
 
         #endregion
 

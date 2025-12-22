@@ -9,6 +9,14 @@ using System.Data.Entity;
 using System.Globalization;
 using System.Data.Objects.SqlClient;
 using CC.Web.Helpers;
+using OpenXmlPowerTools;
+using log4net.Util;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using System.Security.Cryptography;
+using DocumentFormat.OpenXml.Drawing.Charts;
+using DocumentFormat.OpenXml.Office.CustomUI;
+using DocumentFormat.OpenXml.Bibliography;
+using System.Web.Mvc;
 
 namespace CC.Web.Models
 {
@@ -155,7 +163,9 @@ namespace CC.Web.Models
 			{ yield return r; }
 			foreach (var r in this.GetAdministrativeOverheadWarnings(mainReportId))
 			{ yield return r; }
-		}
+            foreach (var r in this.GetTransitionalTemporaryWarnings(mainReportId))
+            { yield return r; }
+        }
 
 		public IEnumerable<Row> GetLumpMatchingSummWarning(int mainReportId)
 		{
@@ -324,7 +334,8 @@ namespace CC.Web.Models
 		{
 			using (var db = new ccEntities())
 			{
-				var q = from sr in db.SubReports
+				var q = 
+                        from sr in db.SubReports
 						where sr.MainReportId == mainReportId
 						where sr.AppBudgetService.Service.TypeId == (int)Service.ServiceTypes.Socialization && sr.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.TotalCostNoNames
 							|| sr.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.ClientEventsCount
@@ -346,8 +357,49 @@ namespace CC.Web.Models
 				}
 			}
 		}
+        public IEnumerable<Row> GetTransitionalTemporaryWarnings(int mainReportId)
+        {
+            using (var db = new ccEntities())
+            {
+                var q = (from sr in db.SubReports
+                        where sr.MainReportId == mainReportId
+						join  vcr in db.ViewClientReports on sr.Id equals vcr.SubReportId
+                        where (sr.AppBudgetService.Service.Id == 1509 || sr.AppBudgetService.Service.Id == 1510)//&& (sr.AppBudgetService.Service.Id == 439 || sr.AppBudgetService.Service.Id == 440 || sr.AppBudgetService.Service.Id == 441)
+                        select new
+                        {
+                            ClientId = vcr.ClientId,
+							Week = vcr.ReportDate, 
+							ServiceId = sr.AppBudgetService.Service.Id
+                        }).Distinct().ToList(); 
 
-		public IEnumerable<Row> GetAdministrativeOverheadWarnings(int mainReportId)
+                var q1 = (from sr in db.SubReports
+                        where sr.MainReportId == mainReportId
+                        join vcr in db.ViewClientReports on sr.Id equals vcr.SubReportId
+                        where  (sr.AppBudgetService.Service.Id == 439 || sr.AppBudgetService.Service.Id == 440 || sr.AppBudgetService.Service.Id == 441)
+                        select new
+                        {
+                            ClientId = vcr.ClientId,
+                            Week = vcr.ReportDate
+                        }).Distinct().ToList(); 
+
+                // if (q.Any(f => f.ReportingMethodId == (int)Service.ReportingMethods.TotalCostNoNames && f.Amount > 0) && !q.Any(f => f.ReportingMethodId == (int)Service.ReportingMethods.ClientEventsCount && f.RowsCount > 0))
+                foreach (var c in q)
+                {
+					for (int i = 0; i < q1.Count; i++)
+					{
+						if ((c.ClientId == q1[i].ClientId) && (c.Week == q1[i].Week))
+						{
+							yield return new Row
+							{
+								MessageTypeName = string.Format("Client Transitional Temporary Service Warning"),
+								Message = "Client " + c.ClientId + " on week " + c.Week.Value.ToShortDateString() + " reported on both a regular weekly homecare service and Transitional/Temporary service. "
+							};
+						}
+					}
+                }
+            }
+        }
+        public IEnumerable<Row> GetAdministrativeOverheadWarnings(int mainReportId)
 		{
 			using (var db = new ccEntities())
 			{
@@ -431,30 +483,33 @@ namespace CC.Web.Models
 		/// <returns></returns>
 		public IEnumerable<Row> Validate()
 		{
+           
 			MainReport mainReport;
+            using (var db = new ccEntities(false, false))
+                //db.CommandTimeout = 10000;
+            {
+               db.CommandTimeout = 40000;
+                mainReport = db.MainReports.Include(f => f.AppBudget.App).Include(f => f.AppBudget.App.AgencyGroup).Single(f => f.Id == this.Id);
+                if (!AppBudget.IsApproved(mainReport.AppBudget))
+                {
+                    yield return new Row()
+                    {
+                        Message = "The budget is not approved"
+                    };
+                    yield break;
+                }
+                if (!mainReport.SubReports.Any())
+                {
+                    yield return new Row() { Message = "The main report is empty" };
+                    yield break;
+                }
+
+
+            }
+
 			using (var db = new ccEntities(false, false))
-			{
-                db.CommandTimeout = 10000;
-				mainReport = db.MainReports.Include(f => f.AppBudget.App).Include(f => f.AppBudget.App.AgencyGroup).Single(f => f.Id == this.Id);
-				if (!AppBudget.IsApproved(mainReport.AppBudget))
-				{
-					yield return new Row()
-					{
-						Message = "The budget is not approved"
-					};
-					yield break;
-				}
-				if (!mainReport.SubReports.Any())
-				{
-					yield return new Row() { Message = "The main report is empty" };
-					yield break;
-				}
-
-
-			}
-
-			using (var db = new ccEntities(false, false))
-			{
+                
+            {
 				var editableStatuses = MainReport.EditableStatuses.Select(f => (int)f).ToArray();
 				var q = db.MainReports.Where(f => f.AppBudget.App.AgencyGroupId == mainReport.AppBudget.App.AgencyGroupId)
 					.Where(f => f.AppBudget.AppId == mainReport.AppBudget.AppId)
@@ -477,6 +532,7 @@ namespace CC.Web.Models
 			}
             
             using (var db = new ccEntities(false, false))
+                
             {
                 
 
@@ -529,7 +585,7 @@ namespace CC.Web.Models
 			var IsraelKerenSerNumber = System.Web.Configuration.WebConfigurationManager.AppSettings["IsraelKerenSerNumber"].Parse<int>();
 			var IsraelCashSerNumber = System.Web.Configuration.WebConfigurationManager.AppSettings["IsraelCashSerNumber"].Parse<int>();
 
-			if (mainReport.AppBudget.App.AgencyGroupId == IsraelKerenSerNumber && mainReport.Start.Year >= CashForServicesStartYear) //Benefits of Holocaust Victims in Israel SER (“The Keren”
+			if (mainReport.AppBudget.App.AgencyGroupId == IsraelKerenSerNumber && mainReport.Start.Year >= CashForServicesStartYear ) //Benefits of Holocaust Victims in Israel SER (“The Keren”
 			{
 				using (var db = new ccEntities(false, false))
 				{
@@ -683,31 +739,31 @@ namespace CC.Web.Models
 
 
 
+            foreach (var r in ValidateHCEligibility(mainReport)) { yield return r; }
 
+            foreach (var r in ValidateApp(mainReport.Id)) { yield return r; }
 
-			foreach (var r in ValidateApp(mainReport.Id)) { yield return r; }
+			//foreach (var r in ValidateAppServices(mainReport)) { yield return r; }
 
-			foreach (var r in ValidateAppServices(mainReport)) { yield return r; }
+		//	foreach (var r in ValidateCcGrants(mainReport)) { yield return r; }
 
-			foreach (var r in ValidateCcGrants(mainReport)) { yield return r; }
-
-			foreach (var r in ValidateAgencyServices(mainReport)) { yield return r; }
+			//foreach (var r in ValidateAgencyServices(mainReport)) { yield return r; }
 
 			foreach (var r in ValidateSubReports(mainReport)) { yield return r; }
 
 			foreach (var r in ValidateEligibilityPeriods(mainReport)) { yield return r; }
 
-			foreach (var r in ValidateAustrianEligible(mainReport)) { yield return r; }
+            //foreach (var r in ValidateAustrianEligible(mainReport)) { yield return r; }
 
-			foreach (var r in ValidateRomanianEligible(mainReport)) { yield return r; }
+            //foreach (var r in ValidateRomanianEligible(mainReport)) { yield return r; }
 
-			foreach (var r in ValidateIncomeCriteriaComplied(mainReport)) { yield return r; }
+            //foreach (var r in ValidateIncomeCriteriaComplied(mainReport)) { yield return r; }
 
-			foreach (var r in ValidateJoinAndLeaveDates(mainReport.Id)) { yield return r; }
+            //foreach (var r in ValidateJoinAndLeaveDates(mainReport.Id)) { yield return r; }
 
-			//foreach (var r in ValidateClientApprovalStatus(mainReport)) { yield return r; }
-
-			foreach (var r in ValidateAnnualHcAssessment(mainReport)) { yield return r; }
+            //foreach (var r in ValidateClientApprovalStatus(mainReport)) { yield return r; }
+           // foreach (var r in ValidateHcLeaveDate(mainReport.Id)) { yield return r; }
+            foreach (var r in ValidateAnnualHcAssessment(mainReport)) { yield return r; }
 
 			foreach (var r in ValidateHcCaps(mainReport)) { yield return r; }
 
@@ -715,11 +771,11 @@ namespace CC.Web.Models
 
 			foreach (var r in ValidateAppBalance(mainReport)) { yield return r; }
 
-			foreach (var r in ValidateRequiredFileds(mainReport.Id)) { yield return r; }
+			//foreach (var r in ValidateRequiredFileds(mainReport.Id)) { yield return r; }
 
 			foreach (var r in ValidateAdministrativeOverhead(mainReport)) { yield return r; }
 
-			//foreach (var r in ValidateApprovedHomecareOnly(mainReport)) { yield return r; }
+			//////foreach (var r in ValidateApprovedHomecareOnly(mainReport)) { yield return r; }
 
 			foreach (var r in ValidateExceptionalHc(mainReport)) { yield return r; }
 
@@ -729,20 +785,27 @@ namespace CC.Web.Models
 
 			foreach (var r in ValidateSoupKitchens(mainReport)) { yield return r; }
 
-			foreach (var r in ValidateClientsReuiredFields(mainReport)) { yield return r; }
+			//foreach (var r in ValidateClientsReuiredFields(mainReport)) { yield return r; }
 
 			foreach (var r in ValidateMhmCaps(mainReport)) { yield return r; }
 
-			foreach (var r in ValidateHospiceCareReports1(mainReport)) { yield return r; }
-			foreach (var r in ValidateHospiceCare2(mainReport)) { yield return r; }
+			//foreach (var r in ValidateHospiceCareReports1(mainReport)) { yield return r; }
+			//foreach (var r in ValidateHospiceCare2(mainReport)) { yield return r; }
 			foreach (var r in ValidateHospiceCareCaps(mainReport)) { yield return r; }
-            foreach (var r in ValidateFuneralExpensesCaps(mainReport)) { yield return r; }
+            // foreach (var r in ValidateFuneralExpensesCaps(mainReport)) { yield return r; }
+            foreach (var r in ValidateHcCareVia(mainReport)) { yield return r; }
+            foreach (var r in ValidateBNFDates(mainReport.Id)) { yield return r; }
+            foreach (var r in ValidateLeaveDatesMovedAway(mainReport.Id)) { yield return r; }
+            foreach (var r in ValidateTransitionalCareServices(mainReport.Id)) { yield return r; }
+            foreach (var r in ValidateTemporaryCareServices(mainReport.Id)) { yield return r; }
+           // foreach (var r in ValidateTransitionalCarePeriod(mainReport.Id)) { yield return r; }
         }
 
 
 		private IEnumerable<Row> ValidateSC(MainReport mainReport)
 		{
 			using (var db = new ccEntities())
+
 			{
 				var SC_min_day = System.Web.Configuration.WebConfigurationManager.AppSettings["SC_min_day"].Parse<int>() - 1;  //Max join date
 				var SC_max_day = System.Web.Configuration.WebConfigurationManager.AppSettings["SC_max_day"].Parse<int>() - 1;  //Min leave date
@@ -762,110 +825,155 @@ namespace CC.Web.Models
 				DateTime secondMonthMaxJoin = secondMonthStart.AddDays((double)(SC_min_day - 1));
 				DateTime thirdMonthMaxJoin = thirdMonthStart.AddDays((double)(SC_min_day - 1));
 
-				var dod = from item in
-							  (from sr in db.SubReports.Where(Permissions.SubReportsFilter)
-                               where sr.MainReportId == mainReport.Id
-                               from cr in sr.SupportiveCommunitiesReports
-                               let c = cr.Client
-                               let vcr = (from v in db.viewScRepSources
-                                where v.clientid == cr.ClientId 
-                                where v.subreportid == cr.SubReportId
-                                select v.MonthsCount).FirstOrDefault()
-                               let hcepg = db.HomeCareEntitledPeriods.Where(f => f.ClientId == c.Id && f.StartDate <= thirdMonthMinLeave && (f.EndDate == null || f.EndDate >= firstMonthMaxJoin))
-                               select new
-                              {
-                                  AgencyId = sr.AppBudgetService.AgencyId,
-                                  AgencyName = sr.AppBudgetService.Agency.Name,
-                                  ClientId = cr.ClientId,
-                                  ClientName = c.FirstName + " " + c.LastName,
-                                  ServiceName = sr.AppBudgetService.Service.Name,
-                                  ServiceTypeId = sr.AppBudgetService.Service.TypeId,
-                                  ServiceTypeName = sr.AppBudgetService.Service.ServiceType.Name,
-                                  SubReportId = sr.Id,
-                                  DeceasedDate = c.DeceasedDate,
-                                  LeaveDate = c.LeaveDate,
-                                  JoinDate = c.JoinDate,
-                                  ReportingMethodId = sr.AppBudgetService.Service.ReportingMethodId,
-                                  ReportStart = sr.MainReport.Start,
-                                  ReportEnd = sr.MainReport.End,
-                                  HasHcep = hcepg.Any(),
-                                  HoursHoldCost = cr.HoursHoldCost,
-                                  MaxHoursHoldCost = db.ScSubsidyAmounts.OrderByDescending(f => f.StartDate).FirstOrDefault(f => f.LevelId == c.Agency.AgencyGroup.ScSubsidyLevelId).Amount,
-                                  MonthsReported = cr.MonthsCount,
-                                  MonthsAllowed = vcr ?? 0
-                              })
-						  select item;
+				//var subreportId = from sr in db.SubReports.Where(this.Permissions.SubReportsFilter)
+				//				  where sr.MainReportId == mainReport.Id
+				//				  from sc in sr.SupportiveCommunitiesReports
+				//				  select sr.Id;
+								  //select new Row
+								  //{
+
+									 // SubReportId = sr.Id
+
+								  //};
+				//var subreportId1 = subreportId.FirstOrDefault();
+				//if (subreportId1 != 0)
+				//{
+					var dod = from item in
+								  (from sr in db.SubReports.Where(Permissions.SubReportsFilter)
+								   where sr.MainReportId == mainReport.Id
+								   from cr in sr.SupportiveCommunitiesReports
+								   let c = cr.Client
+
+								   let vcr = (from v in db.viewScRepSources//db.spScRepSource(subreportId1)//db.viewScRepSources Lena stored procedure
+                                              where v.clientid == cr.ClientId
+											  where v.subreportid == cr.SubReportId
+											  //where c.LeaveDate != null
+											  // where c.DeceasedDate != null || c.LeaveDate != null
+											  select v.MonthsCount).FirstOrDefault()
+								   //let hcepg = db.HomeCareEntitledPeriods.Where(f => f.ClientId == c.Id && f.StartDate <= thirdMonthMinLeave && (f.EndDate == null || f.EndDate >= firstMonthMaxJoin))
+								   let hcepg = db.HomeCareEntitledPeriods.Where(f => f.ClientId == c.Id && f.StartDate <= thirdMonthMinLeave && (f.EndDate == null || f.EndDate >= firstMonthMaxJoin))
+								   //let hcepg = db.HomeCareEntitledPeriods.Where(f => f.ClientId == c.Id && f.StartDate >= thirdMonthMinLeave && (f.EndDate == null || f.EndDate <= firstMonthMaxJoin))
+								   select new
+								   {
+									   AgencyId = sr.AppBudgetService.AgencyId,
+									   AgencyName = sr.AppBudgetService.Agency.Name,
+									   ClientId = cr.ClientId,
+									   ClientName = c.FirstName + " " + c.LastName,
+									   NationalId = c.NationalId,
+									   ServiceName = sr.AppBudgetService.Service.Name,
+									   ServiceTypeId = sr.AppBudgetService.Service.TypeId,
+									   ServiceTypeName = sr.AppBudgetService.Service.ServiceType.Name,
+									   SubReportId = sr.Id,
+									   DeceasedDate = (DateTime?)c.DeceasedDate,
+									   LeaveDate = (DateTime?)c.LeaveDate,//.ToString() ?? null,
+									   JoinDate = c.JoinDate,
+									   ReportingMethodId = sr.AppBudgetService.Service.ReportingMethodId,
+									   ReportStart = sr.MainReport.Start,
+									   ReportEnd = sr.MainReport.End,
+									   HasHcep = hcepg.Any(), //(int?) hcepg.Count(), //hcepg.Any(),
+									   HoursHoldCost = cr.HoursHoldCost,
+									   MaxHoursHoldCost = db.ScSubsidyAmounts.OrderByDescending(f => f.StartDate).FirstOrDefault(f => f.LevelId == c.Agency.AgencyGroup.ScSubsidyLevelId).Amount,
+									   MonthsReported = (int?)cr.MonthsCount,
+									   MonthsAllowed = (int?)vcr, //?? 0, //vcr ?? 0
+									   UniqueCircumstances = cr.UniqueCircumstances
+								   })
+							  select item;
 
 
-                foreach (var c in dod.Where(c => c.LeaveDate < firstMonthMaxJoin))
-                    {
-                    
-                        yield return new Row
-                        {
-                            AgencyId = c.AgencyId,
-                            AgencyName = c.AgencyName,
-                            ClientName = c.ClientName,
-                            ServiceName = c.ServiceName,
-                            ServiceTypeId = c.ServiceTypeId,
-                            ServiceTypeName = c.ServiceTypeName,
-                            SubReportId = c.SubReportId,
-                            ReportingMethodId = c.ReportingMethodId,
-                            MessageTypeName = "Client is no longer eligible (Leave Date)",
-                            Message = string.Format("the client (CCID: {0}) can't appear in the report because his Leave Date is less than {1}.", c.ClientId, firstMonthMaxJoin)
-                        };
-                    }
-                
-				foreach (var c in dod.Where(c => c.JoinDate > thirdMonthMinLeave))
-				{
-					yield return new Row
+
+					foreach (var c in dod.Where(c => c.LeaveDate < firstMonthMaxJoin))
 					{
-						AgencyId = c.AgencyId,
-						AgencyName = c.AgencyName,
-						ClientName = c.ClientName,
-						ServiceName = c.ServiceName,
-						ServiceTypeId = c.ServiceTypeId,
-						ServiceTypeName = c.ServiceTypeName,
-						SubReportId = c.SubReportId,
-						ReportingMethodId = c.ReportingMethodId,
-						MessageTypeName = "Client is not eligible (Join Date)",
-						Message = string.Format("the client (CCID: {0}) can't appear in the report because his Join Date is more than {1}.", c.ClientId, thirdMonthMinLeave)
-					};
-				}
 
-				foreach (var c in dod.Where(f => !f.HasHcep))
-				{
-					yield return new Row
-					{
-						AgencyId = c.AgencyId,
-						AgencyName = c.AgencyName,
-						ClientName = c.ClientName,
-						ServiceName = c.ServiceName,
-						ServiceTypeId = c.ServiceTypeId,
-						ServiceTypeName = c.ServiceTypeName,
-						SubReportId = c.SubReportId,
-						ReportingMethodId = c.ReportingMethodId,
-						MessageTypeName = "Client is not eligible (Eligibility)",
-						Message = string.Format("the client (CCID: {0}) can't appear in the report because he doeasn't have eligibility in the period from {1} to {2}.", c.ClientId, firstMonthMaxJoin, thirdMonthMinLeave)
-					};
-				}
+						yield return new Row
+						{
+							AgencyId = c.AgencyId,
+							AgencyName = c.AgencyName,
+							ClientName = c.ClientName,
+							ServiceName = c.ServiceName,
+							ServiceTypeId = c.ServiceTypeId,
+							ServiceTypeName = c.ServiceTypeName,
+							SubReportId = c.SubReportId,
+							ReportingMethodId = c.ReportingMethodId,
+							MessageTypeName = "Client is no longer eligible (Leave Date)",
+							Message = string.Format("the client (CCID: {0}) can't appear in the report because his Leave Date is less than {1}.", c.ClientId, firstMonthMaxJoin)
+						};
+					}
 
-				//validate months reported
-				foreach (var c in dod.Where(f => f.MonthsReported > f.MonthsAllowed))
-				{
-					yield return new Row
+					foreach (var c in dod.Where(c => c.JoinDate > thirdMonthMinLeave))
 					{
-						AgencyId = c.AgencyId,
-						AgencyName = c.AgencyName,
-						ClientName = c.ClientName,
-						ServiceName = c.ServiceName,
-						ServiceTypeId = c.ServiceTypeId,
-						ServiceTypeName = c.ServiceTypeName,
-						SubReportId = c.SubReportId,
-						ReportingMethodId = c.ReportingMethodId,
-						MessageTypeName = "Invalid Months Reported",
-						Message = string.Format("Invalid number for months reported ({0}) for client {1}. The allowed months count is {2}", c.MonthsReported, c.ClientId, c.MonthsAllowed)
-					};
-				}
+						yield return new Row
+						{
+							AgencyId = c.AgencyId,
+							AgencyName = c.AgencyName,
+							ClientName = c.ClientName,
+							ServiceName = c.ServiceName,
+							ServiceTypeId = c.ServiceTypeId,
+							ServiceTypeName = c.ServiceTypeName,
+							SubReportId = c.SubReportId,
+							ReportingMethodId = c.ReportingMethodId,
+							MessageTypeName = "Client is not eligible (Join Date)",
+							Message = string.Format("the client (CCID: {0}) can't appear in the report because his Join Date is more than {1}.", c.ClientId, thirdMonthMinLeave)
+						};
+					}
+
+
+					foreach (var c in dod.Where(f => !f.HasHcep))
+					//foreach (var c in dod.Where(c => c.HasHcep != 0))
+					{
+						yield return new Row
+						{
+							AgencyId = c.AgencyId,
+							AgencyName = c.AgencyName,
+							ClientName = c.ClientName,
+							ServiceName = c.ServiceName,
+							ServiceTypeId = c.ServiceTypeId,
+							ServiceTypeName = c.ServiceTypeName,
+							SubReportId = c.SubReportId,
+							ReportingMethodId = c.ReportingMethodId,
+							MessageTypeName = "Client is not eligible (Eligibility)",
+							Message = string.Format("the client (CCID: {0}) can't appear in the report because he doeasn't have eligibility in the period from {1} to {2}.", c.ClientId, firstMonthMaxJoin, thirdMonthMinLeave)
+						};
+					}
+
+					//validate months reported
+					//foreach (var c in dod.Where(f => f.MonthsReported > f.MonthsAllowed))
+					foreach (var c in dod.Where(c => c.MonthsReported > c.MonthsAllowed))
+					{
+						yield return new Row
+						{
+							AgencyId = c.AgencyId,
+							AgencyName = c.AgencyName,
+							ClientName = c.ClientName,
+							ServiceName = c.ServiceName,
+							ServiceTypeId = c.ServiceTypeId,
+							ServiceTypeName = c.ServiceTypeName,
+							SubReportId = c.SubReportId,
+							ReportingMethodId = c.ReportingMethodId,
+							MessageTypeName = "Invalid Months Reported",
+							Message = string.Format("Invalid number for months reported ({0}) for client {1}. The allowed months count is {2}", c.MonthsReported, c.ClientId, c.MonthsAllowed)
+						};
+					}
+
+					foreach (var c in dod.Where(c => c.DeceasedDate != null && (c.DeceasedDate > myStartDate && c.DeceasedDate < myEndDate) && c.UniqueCircumstances == null))
+					{
+
+						yield return new Row
+						{
+							AgencyId = c.AgencyId,
+							AgencyName = c.AgencyName,
+							ClientName = c.ClientName,
+							ServiceName = c.ServiceName,
+							ServiceTypeId = c.ServiceTypeId,
+							ServiceTypeName = c.ServiceTypeName,
+							SubReportId = c.SubReportId,
+							ReportingMethodId = c.ReportingMethodId,
+							MessageTypeName = "Please enter Unique Circumstances for deceased client",
+							Message = string.Format("the client (CCID: {0}) can't appear in the report because unique circumstances were not entered.", c.ClientId, c.DeceasedDate)
+						};
+					}
+
+				//}
+
 			}
 
 
@@ -876,7 +984,8 @@ namespace CC.Web.Models
 		{
 			var dcc_visits_limit = System.Web.Configuration.WebConfigurationManager.AppSettings["DCC_visit_limit"].Parse<int>();
 			using (var db = new ccEntities())
-			{
+               
+            {
 
 				var q = from sr in db.SubReports.Where(this.Permissions.SubReportsFilter)
 						where sr.MainReportId == mainReport.Id
@@ -908,10 +1017,11 @@ namespace CC.Web.Models
 
 								 where mv.ReportDate.Year == mainReport.Start.Year
 								 where mv.ReportDate.Month == mainReport.Start.Month + i
-								 where mv.Client.NationalId == r.NationalId
-								 select mv;
+								 where mv.Client.NationalId ==  r.NationalId
+                                 select mv;
 
 						var count = q1.Count();
+                       
 						if (count > dcc_visits_limit)
 						{
 							string monthName = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(mainReport.Start.Month + i);
@@ -921,10 +1031,64 @@ namespace CC.Web.Models
 
 							yield return r;
 						}
+
+                        
 					}
 				}
 
-				var dccNotEligibleJoinDate = (from mv in db.DccMemberVisits
+                for (int i = 0; i < 3; i++)
+                {
+                    foreach (var r in q)
+                    {
+                        var SameDateNationalId = (from mv in db.DccMemberVisits
+                                                  from mv1 in db.DccMemberVisits
+                                                  where mv.ReportDate.Year == mainReport.Start.Year
+                                                  where mv.ReportDate.Month == mainReport.Start.Month + i
+                                                  where mv1.ReportDate.Year == mainReport.Start.Year
+                                                  where mv1.ReportDate.Month == mainReport.Start.Month + i
+                                                  // where mv.ClientId != mv.ClientId
+
+                                                  where mv.Client.NationalId == r.NationalId
+                                                  where mv1.Client.NationalId == r.NationalId
+                                                  where mv.ReportDate == mv1.ReportDate
+                                                  where mv.ClientId != mv1.ClientId
+                                                  select new Row
+                                                  {
+                                                      ClientId = mv.ClientId,
+                                                      Date = mv.ReportDate
+                                                  }).ToList();
+                        var SameDateNationalIdCount = SameDateNationalId.Count();
+                        if (SameDateNationalIdCount > 0)
+                        {
+                            string monthName = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(mainReport.Start.Month + i);
+                            r.MessageTypeName = "Another client under this National ID was already reported for the same dates";
+                             r.Message = "CC National ID " + r.NationalId + " has another Client Id already reported at the same dates in " + monthName + " " + mainReport.Start.Year + ". Please contact your Program Officer."  ; 
+                                yield return r;
+                            }
+
+
+
+                        }
+
+                    }
+               
+                
+
+                //                {
+                //            string monthName = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(mainReport.Start.Month + i);
+
+                //            r.MessageTypeName = string.Format("Client has more then {0} visits per months", dcc_visits_limit);
+                //            r.Message = "CC National ID " + r.NationalId + " reported more then " + dcc_visits_limit + " visits in " + monthName + " " + mainReport.Start.Year;
+
+                //            yield return r;
+                //        }
+
+
+                //    }
+                //}
+
+
+                var dccNotEligibleJoinDate = (from mv in db.DccMemberVisits
 											  join sr in db.SubReports on mv.SubReportId equals sr.Id
 											  where sr.MainReportId == mainReport.Id
 											  join c in db.Clients on mv.ClientId equals c.Id
@@ -985,8 +1149,67 @@ namespace CC.Web.Models
             }
 		}
 
+        private IEnumerable<Row> ValidateHCEligibility(MainReport mainReport)
+		{
+            var t = DateTime.Now;
+            using (var db = new ccEntities())
+            {
+				var q =
+						from sr in db.SubReports
+						where sr.MainReportId == mainReport.Id
+						// where sr.AppBudgetService.Service.ExceptionalHomeCareHours
+						where sr.AppBudgetService.Service.TypeId == (int)Service.ServiceTypes.Homecare && (sr.AppBudgetService.Service.Id == 439 || sr.AppBudgetService.Service.Id == 441 || sr.AppBudgetService.Service.Id == 440 || sr.AppBudgetService.Service.Id == 349 )  //per Teddy's request ITHD-64695 HC Entitled required only for Chore/Housekeeper W, Skilled Nursing W, Personal/Nursing W, Personal Nursing M
+                        from cr in sr.ClientReports.Distinct()
 
-		private IEnumerable<Row> ValidateAustrianEligible(MainReport mainReport)
+                            //let ClientHomeCareEntitledPeriod = cr.Client.HomeCareEntitledPeriods.Any(h => h.StartDate < DateTime.Now && (h.EndDate == null || DateTime.Now < h.EndDate))
+                        let ClientHomeCareEntitledPeriod = cr.Client.HomeCareEntitledPeriods.Any(h => h.StartDate < mainReport.End && (h.EndDate == null || mainReport.Start < h.EndDate))
+                      //  where e.StartDate < mainReport.End
+                        //where e.EndDate == null || e.EndDate > mainReport.Start
+                        let ClientGovHours = cr.Client.GovHcHours1.Where(f => f.ClientId == cr.ClientId).Where(f => f.StartDate <= DateTime.Now).OrderByDescending(f => f.StartDate).Select(f => (decimal?)f.Value).FirstOrDefault()
+                        let ClientCareRecievedVia = cr.Client.CareReceivedId
+						let ClientCreateDateYear = cr.Client.CreatedAt.Year
+                        let ClientCreateDateMonth = cr.Client.CreatedAt.Month
+						
+
+                        select new Row
+                        {
+                            ClientId = cr.ClientId,
+                            AgencyId = sr.AppBudgetService.AgencyId,
+                            AgencyName = sr.AppBudgetService.Agency.Name,
+                            ClientName = cr.Client.FirstName + " " + cr.Client.LastName,
+                           
+                            // ClientHomeCareEntitledPeriod = cr.Client.HomeCareEntitledPeriods.Any(h => h.StartDate < DateTime.Now && (h.EndDate == null || DateTime.Now < h.EndDate)),
+                            //ClientGovHours = cr.Client.GovHcHours1.Where(f => f.ClientId == cr.ClientId).Where(f => f.StartDate <= DateTime.Now)
+                            // .OrderByDescending(f => f.StartDate)
+                            // .Select(f => (decimal?)f.Value).FirstOrDefault(),
+                            //client.CurrentGovHcHours = db.GovHcHours.Where(f => f.ClientId == client.Id)
+                            //.Where(f => f.StartDate <= DateTime.Now)
+                            //.OrderByDescending(f => f.StartDate)
+                            //.Select(f => (decimal?)f.Value).FirstOrDefault();
+                            // ClientCareRecievedVia = cr.Client.CareReceivedId,
+                            // ClientHomeCareEligible = ClientHomeCareEntitledPeriod == true && ClientGovHours != 0 && ClientCareRecievedVia != null,
+                            ClientHomeCareEligible = (ClientCreateDateYear == 2024 && ClientCreateDateMonth >= 8) ? (ClientHomeCareEntitledPeriod == true && ClientGovHours != null && ClientCareRecievedVia != null) ? true : false  : (ClientHomeCareEntitledPeriod == true && ClientGovHours != null ) ? true : false,
+                            ServiceName = sr.AppBudgetService.Service.Name,
+                            ServiceTypeId = sr.AppBudgetService.Service.TypeId,
+                            ServiceTypeName = sr.AppBudgetService.Service.ServiceType.Name,
+                            SubReportId = sr.Id,
+                            ReportingMethodId = sr.AppBudgetService.Service.ReportingMethodId,
+                            Quantity = ccEntitiesExtensions.HcCap(cr.ClientId, mainReport.Start, mainReport.End)
+							
+                        };
+                foreach (var row in q.Where(f =>  f.ClientHomeCareEligible == false ))
+                {
+                    row.MessageTypeName = "No Homecare Entitled";
+                    row.Message = string.Format("No Homecare Entitled for client (CCID: {0}). Client report is not valid.", row.ClientId);
+                    yield return row;
+                }
+            }
+            _log.DebugFormat("Validation: finished {0} in {1}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - t).TotalMilliseconds);
+
+
+
+        }
+        private IEnumerable<Row> ValidateAustrianEligible(MainReport mainReport)
 		{
 			var t = DateTime.Now;
 			using (var db = new ccEntities())
@@ -996,30 +1219,46 @@ namespace CC.Web.Models
 											select m.App.Fund.AustrianEligibleOnly).FirstOrDefault();
 				if (austrianEligibleOnly)
 				{
-					var q = from sr in db.SubReports.Where(this.Permissions.SubReportsFilter)
-							where sr.MainReportId == mainReport.Id
-							from er in sr.EmergencyReports
-							where !er.Client.AustrianEligible
-							select new Row
-							{
-								AgencyId = er.Client.AgencyId,
-								AgencyName = er.Client.Agency.Name,
-								ClientId = er.ClientId,
-								ClientName = er.Client.FirstName + " " + er.Client.LastName,
-								Date = er.ReportDate,
-								ServiceName = sr.AppBudgetService.Service.Name,
-								ServiceTypeId = sr.AppBudgetService.Service.TypeId,
-								ServiceTypeName = sr.AppBudgetService.Service.ServiceType.Name,
-								SubReportId = sr.Id,
-								ReportingMethodId = sr.AppBudgetService.Service.ReportingMethodId
-							};
-					foreach (var r in q)
-					{
-						r.Message = string.Format("Client (CCID: {0}) can not appear in this report because he is not marked as Austrian Eligible", r.ClientId);
-						r.MessageTypeName = "Client is no longer eligible (Austrian Eligibility)";
-						yield return r;
-					}
-				}
+                    //var q = from sr in db.SubReports.Where(this.Permissions.SubReportsFilter)
+                    //		where sr.MainReportId == mainReport.Id
+                    //		from er in sr.EmergencyReports
+                    //		where !er.Client.AustrianEligible
+                    //		select new Row
+                    //		{
+                    //			AgencyId = er.Client.AgencyId,
+                    //			AgencyName = er.Client.Agency.Name,
+                    //			ClientId = er.ClientId,
+                    //			ClientName = er.Client.FirstName + " " + er.Client.LastName,
+                    //			Date = er.ReportDate,
+                    //			ServiceName = sr.AppBudgetService.Service.Name,
+                    //			ServiceTypeId = sr.AppBudgetService.Service.TypeId,
+                    //			ServiceTypeName = sr.AppBudgetService.Service.ServiceType.Name,
+                    //			SubReportId = sr.Id,
+                    //			ReportingMethodId = sr.AppBudgetService.Service.ReportingMethodId
+                    //		};
+
+                    var q = db.spValidateReport(mainReport.Id).Select(f => new Row()
+                    {
+
+                        MessageTypeName = f.MessageTypeName,
+                        MessageText = f.MessageText
+
+                    }).ToList();
+                    if (q.Any())
+                    {
+                        foreach (var r in q)
+                        {
+
+                            yield return r;
+                        }
+                    }
+                    //               foreach (var r in q)
+                    //{
+                    //	r.Message = string.Format("Client (CCID: {0}) can not appear in this report because he is not marked as Austrian Eligible", r.ClientId);
+                    //	r.MessageTypeName = "Client is no longer eligible (Austrian Eligibility)";
+                    //	yield return r;
+                    //}
+                }
 			}
 			_log.DebugFormat("Validation: finished {0} in {1}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - t).TotalMilliseconds);
 		}
@@ -1036,30 +1275,46 @@ namespace CC.Web.Models
 											select m.App.Fund.RomanianEligibleOnly).FirstOrDefault();
 				if (RomanianEligibleOnly)
 				{
-					var q = from sr in db.SubReports.Where(this.Permissions.SubReportsFilter)
-							where sr.MainReportId == mainReport.Id
-							from er in sr.EmergencyReports
-							where !er.Client.RomanianEligible
-							select new Row
-							{
-								AgencyId = er.Client.AgencyId,
-								AgencyName = er.Client.Agency.Name,
-								ClientId = er.ClientId,
-								ClientName = er.Client.FirstName + " " + er.Client.LastName,
-								Date = er.ReportDate,
-								ServiceName = sr.AppBudgetService.Service.Name,
-								ServiceTypeId = sr.AppBudgetService.Service.TypeId,
-								ServiceTypeName = sr.AppBudgetService.Service.ServiceType.Name,
-								SubReportId = sr.Id,
-								ReportingMethodId = sr.AppBudgetService.Service.ReportingMethodId
-							};
-					foreach (var r in q)
-					{
-						r.Message = string.Format("Client (CCID: {0} can not appear in this report because he is not marked as Romanian Eligible", r.ClientId);
-						r.MessageTypeName = "Client is no longer eligible (Romanian Eligibility)";
-						yield return r;
-					}
-				}
+                    //var q = from sr in db.SubReports.Where(this.Permissions.SubReportsFilter)
+                    //		where sr.MainReportId == mainReport.Id
+                    //		from er in sr.EmergencyReports
+                    //		where !er.Client.RomanianEligible
+                    //		select new Row
+                    //		{
+                    //			AgencyId = er.Client.AgencyId,
+                    //			AgencyName = er.Client.Agency.Name,
+                    //			ClientId = er.ClientId,
+                    //			ClientName = er.Client.FirstName + " " + er.Client.LastName,
+                    //			Date = er.ReportDate,
+                    //			ServiceName = sr.AppBudgetService.Service.Name,
+                    //			ServiceTypeId = sr.AppBudgetService.Service.TypeId,
+                    //			ServiceTypeName = sr.AppBudgetService.Service.ServiceType.Name,
+                    //			SubReportId = sr.Id,
+                    //			ReportingMethodId = sr.AppBudgetService.Service.ReportingMethodId
+                    //		};
+                    //foreach (var r in q)
+                    //{
+                    //	r.Message = string.Format("Client (CCID: {0} can not appear in this report because he is not marked as Romanian Eligible", r.ClientId);
+                    //	r.MessageTypeName = "Client is no longer eligible (Romanian Eligibility)";
+                    //	yield return r;
+                    //}
+
+                    var q = db.spValidateReport(mainReport.Id).Select(f => new Row()
+                    {
+
+                        MessageTypeName = f.MessageTypeName,
+                        MessageText = f.MessageText
+
+                    }).ToList();
+                    if (q.Any())
+                    {
+                        foreach (var r in q)
+                        {
+
+                            yield return r;
+                        }
+                    }
+                }
 			}
 
 			_log.DebugFormat("Validation: finished {0} in {1}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - t).TotalMilliseconds);
@@ -1106,48 +1361,63 @@ namespace CC.Web.Models
 			var t = DateTime.Now;
 			using (var db = new ccEntities())
 			{
-				//orphan services
-				var q = db.SubReports
-				.Where(f => f.MainReportId == mainreport.Id)
-				.Where(f => !f.AppBudgetService.AppBudget.App.Services.Any(s => s.Id == f.AppBudgetService.ServiceId))
-				.Select(f => new Row()
-				{
-					SubReportId = f.Id,
-					ServiceName = f.AppBudgetService.Service.Name,
-					AgencyId = f.AppBudgetService.Agency.Id,
-					AgencyName = f.AppBudgetService.Agency.Name,
-					ReportingMethodId = f.AppBudgetService.Service.ReportingMethodId
-				}
-				);
+                //orphan services
+                //var q = db.SubReports
+                //.Where(f => f.MainReportId == mainreport.Id)
+                //.Where(f => !f.AppBudgetService.AppBudget.App.Services.Any(s => s.Id == f.AppBudgetService.ServiceId))
+                //.Select(f => new Row()
+                //{
+                //	SubReportId = f.Id,
+                //	ServiceName = f.AppBudgetService.Service.Name,
+                //	AgencyId = f.AppBudgetService.Agency.Id,
+                //	AgencyName = f.AppBudgetService.Agency.Name,
+                //	ReportingMethodId = f.AppBudgetService.Service.ReportingMethodId
+                //}
+                //);
+
+                var q = db.spValidateReport(mainreport.Id).Select(f => new Row()
+                {
+
+                    MessageTypeName = f.MessageTypeName,
+                    MessageText = f.MessageText
+
+                }).ToList();
+
+                //            foreach (var r in q)
+                //{
+                //	r.MessageTypeName = "Service is no longer available";
+                //	r.Message = string.Format("The Service ({0}) is no longer available for the Agency ({1})",
+                //		r.ServiceName, r.AgencyName);
+                //	yield return r;
+                //}
 
 
+                ////find orphan agencies
+                //var missingAgencies = db.SubReports.Where(f => f.MainReportId == mainreport.Id)
+                //.Where(f => f.AppBudgetService.Agency.GroupId != f.AppBudgetService.AppBudget.App.AgencyGroupId)
+                //.Select(f => new Row()
+                //{
+                //	SubReportId = f.Id,
+                //	AgencyId = f.AppBudgetService.Agency.Id,
+                //	AgencyName = f.AppBudgetService.Agency.Name,
+                //	ReportingMethodId = f.AppBudgetService.Service.ReportingMethodId
+                //});
+                //foreach (var r in missingAgencies)
+                //{
+                //	r.MessageTypeName = "Agency is no longer available for this Ser";
+                //	r.Message = string.Format("Agency: {0}", r.AgencyName);
+                //	yield return r;
+                //}
 
-				foreach (var r in q)
-				{
-					r.MessageTypeName = "Service is no longer available";
-					r.Message = string.Format("The Service ({0}) is no longer available for the Agency ({1})",
-						r.ServiceName, r.AgencyName);
-					yield return r;
-				}
+                if (q.Any())
+                {
+                    foreach (var r in q)
+                    {
 
-
-				//find orphan agencies
-				var missingAgencies = db.SubReports.Where(f => f.MainReportId == mainreport.Id)
-				.Where(f => f.AppBudgetService.Agency.GroupId != f.AppBudgetService.AppBudget.App.AgencyGroupId)
-				.Select(f => new Row()
-				{
-					SubReportId = f.Id,
-					AgencyId = f.AppBudgetService.Agency.Id,
-					AgencyName = f.AppBudgetService.Agency.Name,
-					ReportingMethodId = f.AppBudgetService.Service.ReportingMethodId
-				});
-				foreach (var r in missingAgencies)
-				{
-					r.MessageTypeName = "Agency is no longer available for this Ser";
-					r.Message = string.Format("Agency: {0}", r.AgencyName);
-					yield return r;
-				}
-			}
+                        yield return r;
+                    }
+                }
+            }
 			_log.DebugFormat("Validation: finished {0} in {1}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - t).TotalMilliseconds);
 		}
 
@@ -1156,36 +1426,54 @@ namespace CC.Web.Models
 			var t = DateTime.Now;
 			using (var db = new ccEntities())
 			{
-				var q = db.SubReports
-				.Where(f => f.MainReportId == mainreport.Id)
-				.Where(f => !f.AppBudgetService.AppBudget.App.Services.Any(s => s.Id == f.AppBudgetService.ServiceId))
-				.Select(f => new
-				{
-					SubReportId = f.Id,
-					ServiceName = f.AppBudgetService.Service.Name,
-					AgencyId = f.AppBudgetService.Agency.Id,
-					AgencyName = f.AppBudgetService.Agency.Name,
-					AppName = f.AppBudgetService.AppBudget.App.Name,
-					ReportingMethodId = f.AppBudgetService.Service.ReportingMethodId
-				}
-				);
+                //var q = db.SubReports
+                //.Where(f => f.MainReportId == mainreport.Id)
+                //.Where(f => !f.AppBudgetService.AppBudget.App.Services.Any(s => s.Id == f.AppBudgetService.ServiceId))
+                //.Select(f => new
+                //{
+                //	SubReportId = f.Id,
+                //	ServiceName = f.AppBudgetService.Service.Name,
+                //	AgencyId = f.AppBudgetService.Agency.Id,
+                //	AgencyName = f.AppBudgetService.Agency.Name,
+                //	AppName = f.AppBudgetService.AppBudget.App.Name,
+                //	ReportingMethodId = f.AppBudgetService.Service.ReportingMethodId
+                //}
+                //);
 
+                var q = db.spValidateReport(mainreport.Id).Select(f => new Row()
+               {
+                   
+                    MessageTypeName = f.MessageTypeName,
+                    MessageText = f.MessageText
 
+                }).ToList();
 
-				foreach (var r in q)
-				{
-					yield return new Row()
-					{
-						MessageTypeName = "Service is no longer available",
-						SubReportId = r.SubReportId,
-						AgencyName = r.AgencyName,
-						ReportingMethodId = r.ReportingMethodId,
-						Message = string.Format("The Service ({0}) is no longer available for the App ({1})",
-							r.ServiceName, r.AppName)
-					};
+                // foreach (var r in q)
+                //{
+                //	yield return new Row()
+                //{
+                //MessageTypeName = "Service is no longer available",
+                //SubReportId = r.SubReportId,
+                //AgencyName = r.AgencyName,
+                //ReportingMethodId = r.ReportingMethodId,
+                //Message = string.Format("The Service ({0}) is no longer available for the App ({1})",
+                //	r.ServiceName, r.AppName)
 
-				}
-			}
+                //};
+
+                //}
+                if (q.Any())
+                {
+                    foreach (var r in q)
+                    {
+                        
+                        yield return r;
+                    }
+                }
+
+           // }
+
+        }
 			_log.DebugFormat("Validation: finished {0} in {1}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - t).TotalMilliseconds);
 		}
 
@@ -1193,12 +1481,22 @@ namespace CC.Web.Models
 		public IEnumerable<Row> ValidateApprovedHomecareOnly(MainReport mainreport)
 		{
 			var t = DateTime.Now;
-			using (var db = new ccEntities())
-			{
-				var q = from cr in db.ViewClientReports
-						join s in db.SubReports on cr.SubReportId equals s.Id
-						join c in db.Clients.Where(Permissions.ClientsFilter) on cr.ClientId equals c.Id
-						where s.MainReportId == mainreport.Id
+            
+
+            using (var db = new ccEntities())
+
+
+            {
+                var subreportId = from subr in db.SubReports
+                .Where(f => f.MainReportId == mainreport.Id)
+				select subr.Id;
+                var q = from cr in db.ViewClientReports //cr in db.spClientReports(s.Id) //db.ViewClientReports //Lena
+                                                  join
+                        s in db.SubReports on cr.SubReportId equals s.Id
+						//join c in db.Clients.Where(Permissions.ClientsFilter) on cr.ClientId equals c.Id
+						//join cr in db.spClientReports (subreportId.First()) on s.Id equals cr.SubReportId //equals s.Id //db.ViewClientReports //Lena
+                        join c in db.Clients.Where(Permissions.ClientsFilter) on cr.ClientId equals c.Id
+                        where s.MainReportId == mainreport.Id
 						where c.ApprovalStatusId == (int)ApprovalStatusEnum.ApprovedHomecareOnly
 						where s.AppBudgetService.Service.TypeId != (int)Service.ServiceTypes.Homecare
 						select new
@@ -1454,34 +1752,57 @@ namespace CC.Web.Models
 			var t = DateTime.Now;
 			using (var db = new ccEntities())
 			{
-				var appsConfuse = db.SubReports.Where(sr => sr.MainReportId == mainReportId && sr.AppBudgetService.AppBudgetId != sr.MainReport.AppBudgetId).Select(f => new Row()
-				{
-					AgencyId = f.AppBudgetService.AgencyId,
-					AgencyName = f.AppBudgetService.Agency.Name,
+				var appsConfuse = db.spValidateReport(mainReportId).Select(f => new Row()
+               
+               //            var appsConfuse = db.SubReports.Where(sr => sr.MainReportId == mainReportId && sr.AppBudgetService.AppBudgetId != sr.MainReport.AppBudgetId).Select(f => new Row()
+               {
+               //     	AgencyId = f.AppBudgetService.AgencyId,
+               //     	AgencyName = f.AppBudgetService.Agency.Name
+			   MessageTypeName = f.MessageTypeName,
+			   MessageText = f.MessageText
+                    
+                     }).ToList();
 
-				});
+                    //            if (appsConfuse.Any())
+                    //{
+                    //	foreach (var c in appsConfuse)
+                    //	{
+                    //		//c.Message = "mismatch of main budget's app and approved agency service's app...";
+                    //		yield return c;
+                    //	}
 
-				if (appsConfuse.Any())
-				{
-					foreach (var c in appsConfuse)
-					{
-						c.Message = "mismatch of main budget's app and approved agency service's app...";
-						yield return c;
-					}
+                   // return appsConfuse.Select(f => new Row()
+				//{
+                    // MessageTypeName = f.MessageTypeName
+                        //MessageText = f.MessageText
 
-				}
+                   // });
+                    if (appsConfuse.Any())
+                    {
+                    	foreach (var c in appsConfuse)
+                    	{
+						//c.Message = c.MessageText;//"mismatch of main budget's app and approved agency service's app...";
+                    		yield return c;
+                    	}
+                }
 
-			}
+            }
 			_log.DebugFormat("Validation: finished {0} in {1}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - t).TotalMilliseconds);
 
 		}
-		public IEnumerable<Row> ValidateIncomeCriteriaComplied(MainReport mainReport)
+
+       
+
+        public IEnumerable<Row> ValidateIncomeCriteriaComplied(MainReport mainReport)
 		{
 			var t = DateTime.Now;
 			using (var db = new ccEntities())
 			{
-				var q = (from cr in db.ViewClientReports
-						group cr by new { ClientId = cr.ClientId, SubReportId = cr.SubReportId } into crg
+                //var subreportId = from subr in db.SubReports
+                //.Where(f => f.MainReportId == mainReport.Id)
+                //                  select subr.Id;
+                var q = (from cr in db.ViewClientReports  //cr in db.spClientReports(subreportId.First())  //cr in db.ViewClientReports
+                         group cr by new { ClientId = cr.ClientId, SubReportId = cr.SubReportId } into crg
 						join sr in db.SubReports.Where(Permissions.SubReportsFilter) on crg.Key.SubReportId equals sr.Id
 						where sr.MainReportId == mainReport.Id
 						join c in db.Clients.Where(Client.IncomeVerificationRuiredExpression) on crg.Key.ClientId equals c.Id
@@ -1559,20 +1880,231 @@ namespace CC.Web.Models
 
 			_log.DebugFormat("Validation: finished {0} in {1}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - t).TotalMilliseconds);
 		}
-
-		/// <summary>
-		/// Validates Join, Leave and Deceased dates against report period
-		/// </summary>
-		/// <param name="mainReportId"></param>
-		/// <returns></returns>
-		public IEnumerable<Row> ValidateJoinAndLeaveDates(int mainReportId)
+		public IEnumerable<Row> ValidateLeaveDatesMovedAway(int mainreportid)
 		{
+			//per Adam Diamond-268
 			var t = DateTime.Now;
 			using (var db = new ccEntities())
 			{
 				var dod = from item in
-							  (from cr in db.ViewClientReports
+							  (from cr in db.ViewClientReports //cr in db.spClientReports(subreportId.First()) //cr in db.ViewClientReports
 							   join sr in db.SubReports.Where(Permissions.SubReportsFilter) on cr.SubReportId equals sr.Id
+							   join c in db.Clients.Where(Permissions.ClientsFilter) on cr.ClientId equals c.Id
+							   where sr.MainReportId == mainreportid
+							   select new
+							   {
+								   AgencyId = sr.AppBudgetService.AgencyId,
+								   AgencyName = sr.AppBudgetService.Agency.Name,
+								   ClientId = cr.ClientId,
+								   ClientName = c.FirstName + " " + c.LastName,
+								   ServiceName = sr.AppBudgetService.Service.Name,
+								   ServiceTypeId = sr.AppBudgetService.Service.TypeId,
+								   ServiceId = sr.AppBudgetService.Service.Id,
+								   ServiceTypeName = sr.AppBudgetService.Service.ServiceType.Name,
+								   SubReportId = sr.Id,
+								   DeceasedDate = c.DeceasedDate,
+								   LeaveDate = c.LeaveDate,
+								   LeaveReasonId = c.LeaveReasonId,
+								   JoinDate = c.JoinDate,
+								   Remarks = cr.PurposeOfGrant,
+								   // UniqueCircumstances = eap != null ? eap.UniqueCircumstances : "",
+								   // SkipDodCheck = (c.AustrianEligible || c.RomanianEligible) && sr.AppBudgetService.Service.TypeId == (int)Service.ServiceTypes.EmergencyAssistance
+								   //  || sr.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.DayCenters && !db.DccMemberVisits.Any(f => f.ClientId == cr.ClientId && f.SubReportId == sr.Id),
+								   ReportingMethodId = sr.AppBudgetService.Service.ReportingMethodId,
+								   ReportStart = cr.ReportDate ?? sr.MainReport.Start,
+								   ReportEnd = (sr.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.Homecare ? ccEntitiesExtensions.AddMonths(cr.ReportDate, 1) :
+												sr.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.HomecareWeekly ? ccEntitiesExtensions.AddDays(c.DeceasedDate ?? cr.ReportDate, 28) :
+											   //  sr.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.Emergency ? ccEntitiesExtensions.AddDays(cr.ReportDate, 1) :
+											   sr.MainReport.End
+											   ) ?? sr.MainReport.End,
+								   ReportEndHomecareDeceased = ccEntitiesExtensions.AddDays(c.DeceasedDate ?? cr.ReportDate, 28),
+								   ReportLeaveDateMovedAwayCheck =   ccEntitiesExtensions.AddDays(c.LeaveDate ?? cr.ReportDate, 7),
+                                 //  ReportDateWeekStart = ccEntitiesExtensions.AddDays(cr.ReportDate, -(int)(DayOfWeek)cr.ReportDate.Value.DayOfWeek), //(DateTime)cr.ReportDate.Value.AddDays(-(int)cr.ReportDate.Value.DayOfWeek),
+                                  // ReportDateWeekEnd = ccEntitiesExtensions.AddDays((DateTime)cr.ReportDate.Value.AddDays(-(int)cr.ReportDate.Value.DayOfWeek), 7).Value,
+                                   ReportDate = (DateTime?) cr.ReportDate, //cr.ReportDate ?? null,
+								   ReportEndDateNonHomeCare = sr.MainReport.End
+								 //  BNFEligibleStartDate = c.BNFEligibleStartDate,
+								//   BNFEligibleEndDate = c.BNFEligibleEndDate
+
+							   })
+						  select item;
+
+				//     DateTime baseDate = DateTime.Today;
+
+				//    var today = baseDate;
+				//var yesterday = baseDate.AddDays(-1);
+				//  var thisWeekStart = baseDate.AddDays(-(int)baseDate.DayOfWeek);
+
+				//DateTime baseDate = DateTime.Today;
+				//var thisWeekStart = baseDate.AddDays(-(int)baseDate.DayOfWeek);
+
+				// var ReportDateWeekStart = Item...AddDays(-(int)baseDate.DayOfWeek);
+				// var cal = System.Globalization.DateTimeFormatInfo.CurrentInfo.Calendar;
+				//var d1 = item.c.ReportDate.Date.AddDays(-1 * (int)cal.GetDayOfWeek(c.ReportDate));
+				// var d2 = date2.Date.AddDays(-1 * (int)cal.GetDayOfWeek(date2));
+
+				// var startingWeek = mainReport.Start;
+				//DayOfWeek selectedDOW = startingWeek.DayOfWeek;
+				// DateTime Ldate = (DateTime)dod.;
+				// var WeekDay = (int)Ldate.DayOfWeek;
+				// if (WeekDay == 1)
+
+				foreach (var c in dod.Where(c => c.DeceasedDate == null &&  //c.ReportDate > c.ReportLeaveDateMovedAwayCheck &&
+					c.LeaveReasonId == 1 && c.ServiceTypeId == 8 && (c.ServiceId == 438 || c.ServiceId == 440 || c.ServiceId == 441))) //Moved Away leave reason allow client to be reported for regular homecare services(Co-Pay M, Personal/Nursing Care W, Skilled Nursing W  up to a week of Leave Date )
+
+
+
+
+
+				{
+					DateTime ReportDate = (DateTime)c.ReportDate;
+                    DateTime LeaveDate = (DateTime)c.LeaveDate;
+                    var ReportDateWeekStart = ReportDate.AddDays(-(int)ReportDate.DayOfWeek);
+					var ReportDateWeekEnd = ReportDateWeekStart.AddDays(7).AddSeconds(-1);
+                    var LeaveDateWeekStart = LeaveDate.AddDays(-(int)LeaveDate.DayOfWeek);
+                    var LeaveDateWeekEnd = LeaveDateWeekStart.AddDays(7).AddSeconds(-1);
+                    if ((LeaveDate < ReportDateWeekEnd) && (LeaveDateWeekStart != ReportDateWeekStart))
+					{
+						yield return new Row
+						{
+							AgencyId = c.AgencyId,
+							AgencyName = c.AgencyName,
+							ClientName = c.ClientName,
+							ServiceName = c.ServiceName,
+							ServiceTypeId = c.ServiceTypeId,
+							ServiceTypeName = c.ServiceTypeName,
+							SubReportId = c.SubReportId,
+							ReportingMethodId = c.ReportingMethodId,
+							MessageTypeName = "Client is no longer eligible (Leave Date)",
+							Message = string.Format("The client (CCID: {0}) can't appear in the report because client with a moved away leave reason are eligible to recieve homecare up to and including the week the leave date falls within.", c.ClientId)
+						};
+					}
+				}
+
+				foreach (var c in dod.Where(c => c.DeceasedDate == null &&  //c.ReportDate > c.ReportLeaveDateMovedAwayCheck &&
+				c.LeaveReasonId == 1 && c.ServiceTypeId == 8 && c.ServiceId == 439 && (c.Remarks == null || c.Remarks == ""))) //Moved Away leave reason(and other Leave Reasons allow client to be reported for Chore/Housekeeper W with Unique Circumstances after Leave Date/Per Adam Diamond 268 )
+
+
+
+
+				{
+                    //DateTime ReportDate = (DateTime) c.ReportDate;
+                    //ReportDate = (DateTime)c.ReportDate.HasValue ? c.ReportDate.Value : (DateTime?)c.ReportDate ;
+                    //var ReportDate = c.ReportDate.Value; 
+                    //ReportDate = (DateTime)c.ReportDate ; //c.ReportDate.HasValue ? (DateTime)c.ReportDate :  null; //(DateTime?)c.ReportDate; //c.ReportDate.HasValue ? (DateTime?)c.ReportDate.Value : (DateTime?)c.ReportDate == null;
+                    DateTime? ReportDate = null;
+					ReportDate = c.ReportDate.HasValue ? c.ReportDate : null;
+                    DateTime LeaveDate = (DateTime)c.LeaveDate;
+					if (ReportDate != null)
+					{
+						var ReportDateWeekStart = ReportDate.Value.AddDays(-(int)ReportDate.Value.DayOfWeek);
+						var ReportDateWeekEnd = ReportDateWeekStart.AddDays(7).AddSeconds(-1);
+					}
+					var LeaveDateWeekStart = LeaveDate.AddDays(-(int)LeaveDate.DayOfWeek);
+					var LeaveDateWeekEnd = LeaveDateWeekStart.AddDays(7).AddSeconds(-1);
+					if ((ReportDate > LeaveDate && ReportDate <= LeaveDate.AddDays(30)))
+					{
+						yield return new Row
+						{
+							AgencyId = c.AgencyId,
+							AgencyName = c.AgencyName,
+							ClientName = c.ClientName,
+							ServiceName = c.ServiceName,
+							ServiceTypeId = c.ServiceTypeId,
+							ServiceTypeName = c.ServiceTypeName,
+							SubReportId = c.SubReportId,
+							ReportingMethodId = c.ReportingMethodId,
+							MessageTypeName = "Client is no longer eligible (Leave Date)",
+							Message = string.Format("The client (CCID: {0}) can't appear in the report because client with a moved away leave reason is eligible to recieve Chore/Housekeeper W service after Leave Date + 30 days, only when Unique Circumstances entered.", c.ClientId)
+						};
+					}
+				}
+					foreach (var c in dod.Where(c => c.DeceasedDate == null &&  //c.ReportDate > c.ReportLeaveDateMovedAwayCheck &&
+										c.LeaveReasonId == 1 && c.ServiceTypeId == 8 && c.ServiceId == 439))
+						{
+                    //  DateTime ReportDate = (DateTime)c.ReportDate;
+                    DateTime? ReportDate = null;
+                    ReportDate = c.ReportDate.HasValue ? c.ReportDate : null;
+                    DateTime LeaveDate = (DateTime)c.LeaveDate;
+					if (ReportDate != null)
+					{
+						var ReportDateWeekStart = ReportDate.Value.AddDays(-(int)ReportDate.Value.DayOfWeek);
+						var ReportDateWeekEnd = ReportDateWeekStart.AddDays(7).AddSeconds(-1);
+					}
+                    var LeaveDateWeekStart = LeaveDate.AddDays(-(int)LeaveDate.DayOfWeek);
+                    var LeaveDateWeekEnd = LeaveDateWeekStart.AddDays(7).AddSeconds(-1);
+                    if ((ReportDate > LeaveDate.AddDays(30)))
+						{
+							yield return new Row
+							{
+								AgencyId = c.AgencyId,
+								AgencyName = c.AgencyName,
+								ClientName = c.ClientName,
+								ServiceName = c.ServiceName,
+								ServiceTypeId = c.ServiceTypeId,
+								ServiceTypeName = c.ServiceTypeName,
+								SubReportId = c.SubReportId,
+								ReportingMethodId = c.ReportingMethodId,
+								MessageTypeName = "Client is no longer eligible (Leave Date)",
+								Message = string.Format("The client (CCID: {0}) can't appear in the report after Leave Date + 30 days.", c.ClientId)
+							};
+						}
+					}
+               // }
+
+				_log.DebugFormat("Validation: finished {0} in {1}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - t).TotalMilliseconds);
+			}
+		}
+        public IEnumerable<Row> ValidateHcCareVia(MainReport mainReport)
+        {
+            var t = DateTime.Now;
+            using (var db = new ccEntities())
+            {
+                var careviaUndecided = db.ClientAmountReports.Where(cr => cr.ClientReport.SubReport.MainReportId == mainReport.Id)
+                .Where(cr => cr.ClientReport.Client.CareReceivedId == 9).Select(f => new Row()
+                {
+                    AgencyId = f.ClientReport.SubReport.AppBudgetService.AgencyId,
+                    AgencyName = f.ClientReport.SubReport.AppBudgetService.Agency.Name,
+                    ClientId = f.ClientReport.ClientId,
+                    ClientName = f.ClientReport.Client.FirstName + " " + f.ClientReport.Client.LastName,
+                    ClientReportId = f.Id,
+                    ServiceName = f.ClientReport.SubReport.AppBudgetService.Service.Name,
+                    ServiceTypeId = f.ClientReport.SubReport.AppBudgetService.Service.TypeId,
+                    ServiceTypeName = f.ClientReport.SubReport.AppBudgetService.Service.ServiceType.Name
+                });
+                if (careviaUndecided.Any())
+                {
+                    foreach (var c in careviaUndecided)
+                    {
+                        c.MessageTypeName = "Client is no longer eligible (Care Via)";
+                        c.Message = string.Format("the client (CCID: {0}) can't appear in the report because the Care Received Via field needs to be updated to accurately reflect the method of homecare.", c.ClientId);
+                        yield return c;
+                    }
+
+                }
+
+            }
+
+
+            _log.DebugFormat("Validation: finished {0} in {1}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - t).TotalMilliseconds);
+        }
+
+        /// <summary>
+        /// Validates Join, Leave and Deceased dates against report period
+        /// </summary>
+        /// <param name="mainReportId"></param>
+        /// <returns></returns>
+        public IEnumerable<Row> ValidateJoinAndLeaveDates(int mainReportId)
+		{
+			var t = DateTime.Now;
+			using (var db = new ccEntities())
+			{
+                //var subreportId = from subr in db.SubReports
+                //.Where(f => f.MainReportId == mainReportId)
+                //                  select subr.Id;
+                var dod = from item in
+							  (from cr in db.ViewClientReports //cr in db.spClientReports(subreportId.First()) //cr in db.ViewClientReports
+                               join sr in db.SubReports.Where(Permissions.SubReportsFilter) on cr.SubReportId equals sr.Id
 							   join c in db.Clients.Where(Permissions.ClientsFilter) on cr.ClientId equals c.Id
 							   join eap in db.EmergencyReports on new { cr.SubReportId, cr.ClientId } equals new { eap.SubReportId, eap.ClientId } into eapg
 							   from eap in eapg.DefaultIfEmpty()
@@ -1586,11 +2118,13 @@ namespace CC.Web.Models
 								   ClientName = c.FirstName + " " + c.LastName,
 								   ServiceName = sr.AppBudgetService.Service.Name,
 								   ServiceTypeId = sr.AppBudgetService.Service.TypeId,
-								   ServiceTypeName = sr.AppBudgetService.Service.ServiceType.Name,
+                                   ServiceId = sr.AppBudgetService.Service.Id,
+                                   ServiceTypeName = sr.AppBudgetService.Service.ServiceType.Name,
 								   SubReportId = sr.Id,
 								   DeceasedDate = c.DeceasedDate,
 								   LeaveDate = c.LeaveDate,
-								   JoinDate = c.JoinDate,
+                                   LeaveReasonId = c.LeaveReasonId,
+                                   JoinDate = c.JoinDate,
 								   Remarks = cr.PurposeOfGrant,
 								   UniqueCircumstances = eap != null ? eap.UniqueCircumstances : "",
 								   SkipDodCheck = (c.AustrianEligible || c.RomanianEligible) && sr.AppBudgetService.Service.TypeId == (int)Service.ServiceTypes.EmergencyAssistance
@@ -1601,8 +2135,13 @@ namespace CC.Web.Models
 												sr.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.HomecareWeekly ? ccEntitiesExtensions.AddDays(c.DeceasedDate ?? cr.ReportDate, 28) :
 											   sr.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.Emergency ? ccEntitiesExtensions.AddDays(cr.ReportDate, 1) :
 											   sr.MainReport.End
-											   ) ?? sr.MainReport.End
-							   })
+											   ) ?? sr.MainReport.End,
+                                   ReportEndHomecareDeceased = ccEntitiesExtensions.AddDays(c.DeceasedDate ?? cr.ReportDate, 28),
+                                   ReportEndDateNonHomeCare = sr.MainReport.End,
+                                   BNFEligibleStartDate = c.BNFEligibleStartDate,
+                                   BNFEligibleEndDate = c.BNFEligibleEndDate
+
+                               })
 						  select item;
 
 
@@ -1633,8 +2172,10 @@ namespace CC.Web.Models
 					};
 				}
 				//left before report date/mr start
-				foreach (var c in dod.Where(c => c.DeceasedDate == null && c.LeaveDate < c.ReportStart && c.ServiceTypeId !=6))
-				{
+				foreach (var c in dod.Where(c => c.DeceasedDate == null && c.LeaveDate < c.ReportStart && c.ServiceTypeId !=6 && 
+                                         c.LeaveReasonId == 8 && c.ServiceTypeId == 8  && c.ServiceId != 442)) //nursing home dates elimiminates only Homecare Service(except Case Management), all others available)
+
+                {
 					yield return new Row
 					{
 						AgencyId = c.AgencyId,
@@ -1686,7 +2227,7 @@ namespace CC.Web.Models
 				}
 				//is ok by the dod but invalid on ragular dod + no remarks on the client report
 				foreach (var c in dod.Where(f => f.DeceasedDate != null && f.DeceasedDate < f.ReportStart && ((f.Remarks == null || f.Remarks == "")
-						|| f.ServiceTypeId == (int)Service.ServiceTypes.EmergencyAssistance && (f.UniqueCircumstances == null || f.UniqueCircumstances == ""))))
+						&& f.ServiceTypeId == (int)Service.ServiceTypes.EmergencyAssistance && (f.UniqueCircumstances == null || f.UniqueCircumstances == ""))))
 				{
 					yield return new Row
 					{
@@ -1703,16 +2244,613 @@ namespace CC.Web.Models
 					};
 				}
 
+                //foreach (var c in dod.Where(f => f.DeceasedDate != null && (f.DeceasedDate > f.ReportStart && f.DeceasedDate < f.ReportEnd) && f.ServiceTypeId != (int)Service.ServiceTypes.Homecare && ((f.Remarks == null || f.Remarks == "")
+                //        || f.ServiceTypeId == (int)Service.ServiceTypes.EmergencyAssistance && (f.UniqueCircumstances == null || f.UniqueCircumstances == ""))))
+                //{
+                //    yield return new Row
+                //    {
+                //        AgencyId = c.AgencyId,
+                //        AgencyName = c.AgencyName,
+                //        ClientName = c.ClientName,
+                //        ServiceName = c.ServiceName,
+                //        ServiceTypeId = c.ServiceTypeId,
+                //        ServiceTypeName = c.ServiceTypeName,
+                //        SubReportId = c.SubReportId,
+                //        ReportingMethodId = c.ReportingMethodId,
+                //        MessageTypeName = "Client is no longer eligible (DOD)",
+                //        Message = string.Format("Deceased Client CCID {0} needs to be specified with Unique Circumstances.", c.ClientId)
+                //    };
+                //}
+                //all non home care clients except Emergency Assistance and SC and SK and MW and Day Centers require to have Unique Circumstances if deceased inside quarter
+                foreach (var c in dod.Where(f => f.DeceasedDate != null && (f.DeceasedDate > f.ReportStart && f.DeceasedDate < f.ReportEndDateNonHomeCare) && f.ServiceTypeId != (int)Service.ServiceTypes.Homecare && f.ServiceTypeId != (int)Service.ServiceTypes.EmergencyAssistance && f.ServiceTypeId != (int)Service.ServiceTypes.SupportiveCommunities && f.ServiceTypeId != (int)Service.ServiceTypes.DayCenters && f.ServiceTypeId != (int)Service.ServiceTypes.SoupKitchens && 
+                ((f.Remarks == null || f.Remarks == "") )))
+                {
+                    yield return new Row
+                    {
+                        AgencyId = c.AgencyId,
+                        AgencyName = c.AgencyName,
+                        ClientName = c.ClientName,
+                        ServiceName = c.ServiceName,
+                        ServiceTypeId = c.ServiceTypeId,
+                        ServiceTypeName = c.ServiceTypeName,
+                        SubReportId = c.SubReportId,
+                        ReportingMethodId = c.ReportingMethodId,
+                        MessageTypeName = "Client is no longer eligible (DOD)",
+                        Message = string.Format("Deceased Client CCID {0} needs to be specified with Unique Circumstances.", c.ClientId)
+                    };
+                }
 
-			}
+                //home care Case Management Personnel clients require to have Unique Circumstances if deceased inside quarter per Teddy's request Diamond-204
+                foreach (var c in dod.Where(f => f.DeceasedDate != null && (f.DeceasedDate > f.ReportStart && f.DeceasedDate < f.ReportEndDateNonHomeCare) && f.ServiceTypeId == (int)Service.ServiceTypes.Homecare && f.ServiceId == 442 &&
+                ((f.Remarks == null || f.Remarks == ""))))
+                {
+                    yield return new Row
+                    {
+                        AgencyId = c.AgencyId,
+                        AgencyName = c.AgencyName,
+                        ClientName = c.ClientName,
+                        ServiceName = c.ServiceName,
+                        ServiceTypeId = c.ServiceTypeId,
+                        ServiceTypeName = c.ServiceTypeName,
+                        SubReportId = c.SubReportId,
+                        ReportingMethodId = c.ReportingMethodId,
+                        MessageTypeName = "Client is no longer eligible (DOD)",
+                        Message = string.Format("Deceased Client CCID {0} needs to be specified with Unique Circumstances.", c.ClientId)
+                    };
+                }
+
+                ////BNF End date or BNF End date  before report date/mr start
+                //foreach (var c in dod.Where(c => c.BNFEligibleEndDate != null && c.BNFEligibleStartDate != null && c.BNFEligibleEndDate <= c.ReportEnd && (c.Remarks == null || c.Remarks == ""))) //BNF End Date
+
+                //{
+                //    yield return new Row
+                //    {
+                //        AgencyId = c.AgencyId,
+                //        AgencyName = c.AgencyName,
+                //        ClientName = c.ClientName,
+                //        ServiceName = c.ServiceName,
+                //        ServiceTypeId = c.ServiceTypeId,
+                //        ServiceTypeName = c.ServiceTypeName,
+                //        SubReportId = c.SubReportId,
+                //        ReportingMethodId = c.ReportingMethodId,
+                //        MessageTypeName = "Client is no longer eligible (BNF Eligible End Date)",
+                //        Message = string.Format("the client (CCID: {0}) can't appear in the report because of his BNF Eligible End Date inside the Quater and no Unique Circumstances.", c.ClientId, c.ReportStart)
+                //    };
+                //}
+
+            }
 			_log.DebugFormat("Validation: finished {0} in {1}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - t).TotalMilliseconds);
 		}
-		/// <summary>
-		/// For service reporting types - total, yes/no - clients can be modified to Yes/No without any amounts being entered at the top	Either create a warning message that clients have been modified but no amount entered or disable the Modify unless an amount is entered	3.12		tabFB21	should have a warning message in the sub report "Warning: Please specify an amount". Should be a new validation on the submission screen with message saying "Service <Service Name> was reported for clients, but with an amount, please specify an amount"
-		/// </summary>
-		/// <param name="mainreport"></param>
-		/// <returns></returns>
-		public IEnumerable<Row> ValidateSubReports(MainReport mainreport)
+
+        public IEnumerable<Row> ValidateBNFDates(int mainReportId)
+        {
+            var t = DateTime.Now;
+            using (var db = new ccEntities())
+            {
+                //var subreportId = from subr in db.SubReports
+                //.Where(f => f.MainReportId == mainReportId)
+                //                  select subr.Id;
+                var dod = from item in
+                              (from cr in db.ViewClientReports //cr in db.spClientReports(subreportId.First()) //cr in db.ViewClientReports
+                               join sr in db.SubReports.Where(Permissions.SubReportsFilter) on cr.SubReportId equals sr.Id
+                               join c in db.Clients.Where(Permissions.ClientsFilter) on cr.ClientId equals c.Id
+							   join ag in db.Agencies on c.AgencyId equals ag.Id
+							   join agr in db.AgencyGroups on ag.GroupId equals agr.Id
+                              // join eap in db.EmergencyReports on new { cr.SubReportId, cr.ClientId } equals new { eap.SubReportId, eap.ClientId } into eapg
+                              // from eap in eapg.DefaultIfEmpty()
+                               where sr.MainReportId == mainReportId
+							   where agr.BNFFunded == true
+                               where sr.AppBudgetService.Service.Id == 1511 || sr.AppBudgetService.Service.Id == 1513 || sr.AppBudgetService.Service.Id == 1514 || sr.AppBudgetService.Service.Id == 1515
+                               //  where eap == null || eap.ReportDate == cr.ReportDate
+                               select new
+                               {
+                                   AgencyId = sr.AppBudgetService.AgencyId,
+                                   AgencyName = sr.AppBudgetService.Agency.Name,
+                                   ClientId = cr.ClientId,
+                                   ClientName = c.FirstName + " " + c.LastName,
+                                   ServiceName = sr.AppBudgetService.Service.Name,
+                                   ServiceTypeId = sr.AppBudgetService.Service.TypeId,
+                                   ServiceId = sr.AppBudgetService.Service.Id,
+                                   ServiceTypeName = sr.AppBudgetService.Service.ServiceType.Name,
+                                   SubReportId = sr.Id,
+                                   DeceasedDate = c.DeceasedDate,
+                                   LeaveDate = c.LeaveDate,
+                                   LeaveReasonId = c.LeaveReasonId,
+                                   JoinDate = c.JoinDate,
+                                   Remarks = cr.PurposeOfGrant,
+                                  // UniqueCircumstances = eap != null ? eap.UniqueCircumstances : "",
+                                   SkipDodCheck = (c.AustrianEligible || c.RomanianEligible) && sr.AppBudgetService.Service.TypeId == (int)Service.ServiceTypes.EmergencyAssistance
+                                                    || sr.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.DayCenters && !db.DccMemberVisits.Any(f => f.ClientId == cr.ClientId && f.SubReportId == sr.Id),
+                                   ReportingMethodId = sr.AppBudgetService.Service.ReportingMethodId,
+                                   ReportStart = cr.ReportDate ?? sr.MainReport.Start,
+                                   ReportEnd = (sr.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.Homecare ? ccEntitiesExtensions.AddMonths(cr.ReportDate, 1) :
+                                                sr.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.HomecareWeekly ? ccEntitiesExtensions.AddDays(c.DeceasedDate ?? cr.ReportDate, 28) :
+                                               sr.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.Emergency ? ccEntitiesExtensions.AddDays(cr.ReportDate, 1) :
+                                               sr.MainReport.End
+                                               ) ?? sr.MainReport.End,
+                                   ReportEndHomecareDeceased = ccEntitiesExtensions.AddDays(c.DeceasedDate ?? cr.ReportDate, 28),
+                                   ReportEndDateNonHomeCare = sr.MainReport.End,
+                                   BNFEligibleStartDate = c.BNFEligibleStartDate,
+                                   BNFEligibleEndDate = c.BNFEligibleEndDate,
+                                   BNFApplicationSentDate = c.BNFApplicationSentDate
+
+                               })
+                          select item;
+
+
+
+
+                //BNF End date or BNF End date  before report date/mr start
+                //foreach (var c in dod.Where(c => c.BNFEligibleEndDate != null && c.BNFEligibleStartDate != null)) //BNF End Date
+
+                //{
+                //    yield return new Row
+                //    {
+                //        AgencyId = c.AgencyId,
+                //        AgencyName = c.AgencyName,
+                //        ClientName = c.ClientName,
+                //        ServiceName = c.ServiceName,
+                //        ServiceTypeId = c.ServiceTypeId,
+                //        ServiceTypeName = c.ServiceTypeName,
+                //        SubReportId = c.SubReportId,
+                //        ReportingMethodId = c.ReportingMethodId,
+                //        MessageTypeName = "Client is no longer eligible (BNF Eligible End Date)",
+                //        Message = string.Format("the client (CCID: {0}) can't appear in the report because of his BNF Eligible End Date.", c.ClientId, c.ReportStart)
+                //    };
+                //}
+
+                //BNF End date or BNF End date  before report date/mr start
+                foreach (var c in dod.Where(c => c.BNFEligibleEndDate != null && c.BNFEligibleStartDate != null && c.BNFEligibleEndDate <= c.ReportStart )) //BNF End Date can report in quater of BNF end date but not later
+
+                {
+                    yield return new Row
+                    {
+                        AgencyId = c.AgencyId,
+                        AgencyName = c.AgencyName,
+                        ClientName = c.ClientName,
+                        ServiceName = c.ServiceName,
+                        ServiceTypeId = c.ServiceTypeId,
+                        ServiceTypeName = c.ServiceTypeName,
+                        SubReportId = c.SubReportId,
+                        ReportingMethodId = c.ReportingMethodId,
+                        MessageTypeName = "Client is no longer eligible (BNF Eligible End Date)",
+                        Message = string.Format("the client (CCID: {0}) because of BNF Eligible End Date.", c.ClientId, c.ReportStart)
+                    };
+                }
+
+                foreach (var c in dod.Where(c => c.BNFApplicationSentDate == null && c.BNFEligibleStartDate == null)) //No BNF Dates
+
+                {
+                    yield return new Row
+                    {
+                        AgencyId = c.AgencyId,
+                        AgencyName = c.AgencyName,
+                        ClientName = c.ClientName,
+                        ServiceName = c.ServiceName,
+                        ServiceTypeId = c.ServiceTypeId,
+                        ServiceTypeName = c.ServiceTypeName,
+                        SubReportId = c.SubReportId,
+                        ReportingMethodId = c.ReportingMethodId,
+                        MessageTypeName = "Client is not eligible, please enter BNFApplicationSentDate and/or BNFEligibleStartDate ",
+                        Message = string.Format("the client (CCID: {0}) can't appear in the report because of his BNF Letter Sent Date/BNF Eligible Start Date.", c.ClientId, c.ReportStart)
+                    };
+                }
+
+                foreach (var c in dod.Where(c => c.BNFApplicationSentDate == null && c.BNFEligibleStartDate == null && c.BNFEligibleEndDate != null)) //BNFEligibleEndDate
+
+                {
+                    yield return new Row
+                    {
+                        AgencyId = c.AgencyId,
+                        AgencyName = c.AgencyName,
+                        ClientName = c.ClientName,
+                        ServiceName = c.ServiceName,
+                        ServiceTypeId = c.ServiceTypeId,
+                        ServiceTypeName = c.ServiceTypeName,
+                        SubReportId = c.SubReportId,
+                        ReportingMethodId = c.ReportingMethodId,
+                        MessageTypeName = "Client is not eligible, please enter BNFApplicationSentDate and/or BNFEligibleStartDate ",
+                        Message = string.Format("the client (CCID: {0}) can't appear in the report because of his BNF Letter Sent Date/BNF Eligible Start Date.", c.ClientId, c.ReportStart)
+                    };
+                }
+
+                foreach (var c in dod.Where(c =>  c.BNFEligibleStartDate == null )) //BNFEligibleEndDate
+
+                {
+                    yield return new Row
+                    {
+                        AgencyId = c.AgencyId,
+                        AgencyName = c.AgencyName,
+                        ClientName = c.ClientName,
+                        ServiceName = c.ServiceName,
+                        ServiceTypeId = c.ServiceTypeId,
+                        ServiceTypeName = c.ServiceTypeName,
+                        SubReportId = c.SubReportId,
+                        ReportingMethodId = c.ReportingMethodId,
+                        MessageTypeName = "Client is not eligible, please enter BNFEligibleStartDate ",
+                        Message = string.Format("the client (CCID: {0}) can't appear in the report because of BNF Eligible Start Date.", c.ClientId, c.ReportStart)
+                    };
+                }
+
+				foreach (var c in dod.Where(c => c.BNFEligibleStartDate  > c.ReportEnd)) //BNFEligibleEndDate
+					
+				{
+					yield return new Row
+					{
+						AgencyId = c.AgencyId,
+						AgencyName = c.AgencyName,
+						ClientName = c.ClientName,
+						ServiceName = c.ServiceName,
+						ServiceTypeId = c.ServiceTypeId,
+						ServiceTypeName = c.ServiceTypeName,
+						SubReportId = c.SubReportId,
+						ReportingMethodId = c.ReportingMethodId,
+						MessageTypeName = "Client is not eligible,  BNFEligibleEndDate ",
+						Message = string.Format("the client (CCID: {0}) can't appear in the report before BNF Eligible Start Date.", c.ClientId, c.ReportStart)
+					};
+				}
+
+			}
+            _log.DebugFormat("Validation: finished {0} in {1}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - t).TotalMilliseconds);
+        }
+
+        public IEnumerable<Row> ValidateTransitionalCareServices(int mainReportId)
+		{ 
+         var t = DateTime.Now;
+            using (var db = new ccEntities())
+            {
+				var q =
+                        from sr in db.SubReports
+                        where sr.MainReportId == mainReportId
+                        // where sr.AppBudgetService.Service.ExceptionalHomeCareHours
+                        where sr.AppBudgetService.Service.TypeId == (int)Service.ServiceTypes.Homecare && sr.AppBudgetService.Service.Id == 1509   //per Teddy's request Diamond-269 - transitional care only Nursing home clients
+                        from cr in sr.ClientReports.Distinct()
+                        join ar in db.ClientAmountReports on cr.Id equals ar.ClientReportId
+                        // let ClientHomeCareEntitledPeriod = cr.Client.HomeCareEntitledPeriods.Any(h => h.StartDate < DateTime.Now && (h.EndDate == null || DateTime.Now < h.EndDate))
+                        //  let ClientGovHours = cr.Client.GovHcHours1.Where(f => f.ClientId == cr.ClientId).Where(f => f.StartDate <= DateTime.Now).OrderByDescending(f => f.StartDate).Select(f => (decimal?)f.Value).FirstOrDefault()
+                        //  let ClientCareRecievedVia = cr.Client.CareReceivedId
+                        //   let ClientCreateDateYear = cr.Client.CreatedAt.YearClients not in Nursing Home/Old Age Home are not eligible for transitional care services.
+                        // let ClientCreateDateMonth = cr.Client.CreatedAt.Month
+
+                        let ClientNursingHomeStart = cr.Client.NursingStartDate
+                        let ClientNursingHomeEnd = cr.Client.NursingEndDate
+						let NursingLeaveReason = cr.Client.LeaveReasonId
+						let DeceasedDate = cr.Client.DeceasedDate
+						let ReportDate = ar.ReportDate
+                        
+                        let ReportDateDeceased = ccEntitiesExtensions.AddDays(cr.Client.DeceasedDate ?? ar.ReportDate, 6) //ReportDate.AddDays(6)
+						let clientId = cr.ClientId
+                        let clientNursingStartDate = cr.Client.NursingStartDate
+                        let clientNursingLeaveDate = cr.Client.LeaveReasonId == 8 ? cr.Client.LeaveDate : null
+                        //let clientNursingLeaveDate = cr.Client.LeaveReasonId == 8 ? ar.ReportDate >= cr.Client.LeaveDate ? cr.Client.LeaveDate : ar.ReportDate < cr.Client.LeaveDate ?  : null
+                        let finalNursingDate = clientNursingStartDate != null ? clientNursingStartDate : clientNursingLeaveDate
+                        //let clientnursingdateFinal = cr.Client.LeaveReasonId == 8 ? ar.ReportDate >= cr.Client.LeaveDate : ar.ReportDate >= cr.Client.NursingStartDate) || (c.LeaveReasonId == 8 ? c.LeaveDate <= ccEntitiesExtensions.AddDays(ar.ReportDate, 6) && c.LeaveDate >= ar.ReportDate : c.NursingStartDate <= ccEntitiesExtensions.AddDays(ar.ReportDate, 6) && c.NursingStartDate >= ar.ReportDate)
+                        //let AddDays = 182 //(26 * 7); 26 weeks transitional period
+                       // let maxtransitionalperiod = (DateTime) finalNursingDate.Value.AddDays(182)
+                        // var maxtransitionalperiod = finalNursingDate.Value.AddDays(26 * 7)
+                        let ReportDateCompare = ar.ReportDate >= finalNursingDate ? ar.ReportDate : ccEntitiesExtensions.AddDays(ar.ReportDate, 6) 
+                        let weeksreported = (from cr in db.ClientReports//from vcr in db.ViewClientReports
+											where cr.ClientId == clientId
+                                             //  where cr.ClientId == clientreport.ClientId//where vcr.ClientId == clientreport.ClientId
+                                             from car in db.ClientAmountReports //cl in db.Clients
+											 where cr.Id == car.ClientReportId
+											 from sr in db.SubReports
+											 where cr.SubReportId == sr.Id
+											 from abs in db.AppBudgetServices
+											 where sr.AppBudgetServiceId == abs.Id
+											 where //car.ReportDate >= ReportDateCompare //finalNursingDate || (car.ReportDate < finalNursingDate ? ccEntitiesExtensions.AddDays(car.ReportDate, 6) >=  finalNursingDate) //(cr.Client.LeaveReasonId == 8 ? ar.ReportDate >= cr.Client.LeaveDate : ar.ReportDate >= cr.Client.NursingStartDate) || (cr.Client.LeaveReasonId == 8 ? cr.Client.LeaveDate <= ccEntitiesExtensions.AddDays(ar.ReportDate, 6) && cr.Client.LeaveDate >= ar.ReportDate : cr.Client.NursingStartDate <= ccEntitiesExtensions.AddDays(ar.ReportDate, 6) && cr.Client.NursingStartDate >= ar.ReportDate)
+                                             //car.ReportDate >= finalNursingDate 
+                                            // && 
+											 abs.ServiceId == 1509 //&& cr.ClientId == clientId//cl.NursingStartDate
+																											  //where !vcr.SubReport.AppBudgetService.Service.ExceptionalHomeCareHours
+																											  // where cr.SubReport.AppBudgetService.Service.TypeId != (int)Service.ServiceTypes.HospiseCare
+																											  //from sr in db.SubReports
+																											  //  where vcr.SubReportId == sr.Id
+																											  //  where sr.MainReportId == subReport.MainReportId
+											 select cr.ClientId).Count()
+						//let weeksreported = ar.ReportDate >= finalNursingDate ? ar.ReportDate : DateTime.MinValue
+						//int weeksreportedcount = weeksreported.Count()
+						select new Row
+                        {
+                            ClientId = cr.ClientId,
+                            AgencyId = sr.AppBudgetService.AgencyId,
+                            AgencyName = sr.AppBudgetService.Agency.Name,
+                            ClientName = cr.Client.FirstName + " " + cr.Client.LastName,
+                            WeeksReported = weeksreported,
+							//MaxTransitionalPeriod = maxtransitionalperiod,
+							ReportDateTr = ReportDate,
+							FinalNursingDateTr = (DateTime)System.Data.Objects.EntityFunctions.AddDays(finalNursingDate, 182), //(DateTime)finalNursingDate,
+                            // ClientHomeCareEntitledPeriod = cr.Client.HomeCareEntitledPeriods.Any(h => h.StartDate < DateTime.Now && (h.EndDate == null || DateTime.Now < h.EndDate)),
+                            //ClientGovHours = cr.Client.GovHcHours1.Where(f => f.ClientId == cr.ClientId).Where(f => f.StartDate <= DateTime.Now),
+                            // .OrderByDescending(f => f.StartDate)
+                            // .Select(f => (decimal?)f.Value).FirstOrDefault(),
+                            //client.CurrentGovHcHours = db.GovHcHours.Where(f => f.ClientId == client.Id)
+                            //.Where(f => f.StartDate <= DateTime.Now)
+                            //.OrderByDescending(f => f.StartDate)
+                            //.Select(f => (decimal?)f.Value).FirstOrDefault();
+                            // ClientCareRecievedVia = cr.Client.CareReceivedId,
+                            // ClientHomeCareEligible = ClientHomeCareEntitledPeriod == true && ClientGovHours != 0 && ClientCareRecievedVia != null,
+                            // ClientHomeCareEligible = (ClientCreateDateYear == 2024 && ClientCreateDateMonth >= 8) ? (ClientHomeCareEntitledPeriod == true && ClientGovHours != null && ClientCareRecievedVia != null) : (ClientHomeCareEntitledPeriod == true && ClientGovHours != null),
+                            // ServiceName = sr.AppBudgetService.Service.Name,
+                            //  ServiceTypeId = sr.AppBudgetService.Service.TypeId,
+                            //  ServiceTypeName = sr.AppBudgetService.Service.ServiceType.Name,
+                            // SubReportId = sr.Id,
+                            // ReportingMethodId = sr.AppBudgetService.Service.ReportingMethodId,
+                            NursingHome = ((cr.Client.NursingStartDate != null && cr.Client.NursingEndDate == null) || cr.Client.LeaveReasonId == 8  ) ? true : (DeceasedDate != null && DeceasedDate >= ReportDate && DeceasedDate <= ReportDateDeceased && (cr.Remarks != null || cr.Remarks != "")) ? true :  false, //if Deceased inside week of nursing home end date allow to be reported with remarks
+                            //NursingStartDate = cr.Client.NursingStartDate,
+                            //NursingEndDate =	cr.Client.NursingEndDate,
+                            // Quantity = ccEntitiesExtensions.HcCap(cr.ClientId, mainReport.Start, mainReport.End)
+
+                        };
+                foreach (var row in q.Where(c => c.NursingHome == false ))
+                {
+                    row.MessageTypeName = "No Transitional Care Entitled";
+                    row.Message = string.Format("No Transitional Care Homecare Services Entitled for client not in nursing home (CCID: {0}). Client report is not valid.", row.ClientId);
+                  yield            return row;
+                }
+
+                foreach (var row in q.Where(c => c.WeeksReported > 12))
+                {
+                    row.MessageTypeName = "No Transitional Care Entitled";
+                    row.Message = string.Format("Clients can only be reported for Transitional Care for  12 weeks per 26 weeks period starts from client's Nursing Start Date (CCID: {0}).", row.ClientId);
+                    yield return row;
+                }
+
+
+                foreach (var row in q.Where(c => c.ReportDateTr > c.FinalNursingDateTr))//System.Data.Objects.EntityFunctions.AddDays(c.FinalNursingDateTr, 182)))
+                {
+                    row.MessageTypeName = "No Transitional Care Entitled";
+                    row.Message = string.Format("Clients can only be reported for Transitional Care for  12 weeks per 26 weeks period starts from client's Nursing Start Date (CCID: {0}).", row.ClientId);
+                    yield return row;
+                }
+
+            }
+            _log.DebugFormat("Validation: finished {0} in {1}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - t).TotalMilliseconds);
+
+
+
+        }
+
+
+   //     public IEnumerable<Row> ValidateTransitionalCarePeriod(int mainReportId)
+   //     {
+   //         var t = DateTime.Now;
+   //         using (var db = new ccEntities())
+   //        {
+			//	var subreportId = from subr in db.SubReports
+			//	.Where(f => f.MainReportId == mainReportId)
+			//					  select subr.Id;
+			//	var q = from sr in db.SubReports
+   //                             where sr.MainReportId == mainReportId
+   //                     //        // where sr.AppBudgetService.Service.ExceptionalHomeCareHours
+   //                             where sr.AppBudgetService.Service.TypeId == (int)Service.ServiceTypes.Homecare && sr.AppBudgetService.Service.Id == 1509   //per Teddy's request Diamond-269 - transitional care only Nursing home clients
+   //                             from cr in sr.ClientReports.Distinct()
+   //                             join ar in db.ClientAmountReports on cr.Id equals ar.ClientReportId 
+			//					join c in db.Clients on cr.ClientId equals c.Id
+   //                     //from cr in db.ViewClientReports //cr in db.spClientReports(subreportId.First()) //cr in db.ViewClientReports
+   //                     //join sr in db.SubReports.Where(Permissions.SubReportsFilter) on cr.SubReportId equals sr.Id
+   //                     //join c in db.Clients on cr.ClientId equals c.Id
+   //                     //join abs in db.AppBudgetServices on sr.AppBudgetServiceId equals abs.Id
+   //                     //join c in db.Clients.Where(Permissions.ClientsFilter) on cr.ClientId equals c.Id
+   //                     //  join ag in db.Agencies on c.AgencyId equals ag.Id
+   //                     //   join agr in db.AgencyGroups on ag.GroupId equals agr.Id
+   //                     // join eap in db.EmergencyReports on new { cr.SubReportId, cr.ClientId } equals new { eap.SubReportId, eap.ClientId } into eapg
+   //                     // from eap in eapg.DefaultIfEmpty()
+   //                     where  (cr.Client.LeaveReasonId == 8 ? ar.ReportDate >= c.LeaveDate : ar.ReportDate >= c.NursingStartDate) || (c.LeaveReasonId == 8 ? c.LeaveDate <= ccEntitiesExtensions.AddDays(ar.ReportDate, 6) && c.LeaveDate >= ar.ReportDate : c.NursingStartDate <= ccEntitiesExtensions.AddDays(ar.ReportDate, 6) && c.NursingStartDate >= ar.ReportDate)//transitional
+
+   //                     group ar by new { cr.ClientId, ar.ReportDate } into arg
+   //                     select new { ClientId = arg.Key.ClientId, ReportDate = arg.Key.ReportDate } into argt
+
+
+   //                     let clientNursingStartDate = db.Clients.FirstOrDefault(f => f.Id == a.ClientId).NursingStartDate
+   //                     let clientNursingLeaveDate = db.Clients.FirstOrDefault(f => f.Id == a.ClientId && f.LeaveReasonId == 8).LeaveDate
+   //                     let finalNursingDate = clientNursingStartDate != null ? clientNursingStartDate : clientNursingLeaveDate
+
+   //                     let weeksreported = (from cr in db.ClientReports//from vcr in db.ViewClientReports
+   //                                             //where cr.ClientId == clientreport.ClientId//where vcr.ClientId == clientreport.ClientId
+   //                                             from car in db.ClientAmountReports //cl in db.Clients
+   //                                             where cr.Id == car.ClientReportId
+   //                                             where car.ReportDate >= finalNursingDate//cl.NursingStartDate
+   //             //                                                                        //where !vcr.SubReport.AppBudgetService.Service.ExceptionalHomeCareHours
+   //             //                                                                        // where cr.SubReport.AppBudgetService.Service.TypeId != (int)Service.ServiceTypes.HospiseCare
+   //             //                                                                        //from sr in db.SubReports
+   //             //                                                                        //  where vcr.SubReportId == sr.Id
+   //             //                                                                        //  where sr.MainReportId == subReport.MainReportId
+   //                                             select cr.ClientId).Count()
+   //                     select new Row
+			//			{
+   //                         ClientId = cr.ClientId,
+   //                         AgencyId = sr.AppBudgetService.AgencyId,
+   //                         AgencyName = sr.AppBudgetService.Agency.Name,
+   //                         ClientName = cr.Client.FirstName + " " + cr.Client.LastName,
+   //                         // ClientHomeCareEntitledPeriod = cr.Client.HomeCareEntitledPeriods.Any(h => h.StartDate < DateTime.Now && (h.EndDate == null || DateTime.Now < h.EndDate)),
+   //                         //ClientGovHours = cr.Client.GovHcHours1.Where(f => f.ClientId == cr.ClientId).Where(f => f.StartDate <= DateTime.Now),
+   //                         // .OrderByDescending(f => f.StartDate)
+   //                         // .Select(f => (decimal?)f.Value).FirstOrDefault(),
+   //                         //client.CurrentGovHcHours = db.GovHcHours.Where(f => f.ClientId == client.Id)
+   //                         //.Where(f => f.StartDate <= DateTime.Now)
+   //                         //.OrderByDescending(f => f.StartDate)
+   //                         //.Select(f => (decimal?)f.Value).FirstOrDefault();
+   //                         // ClientCareRecievedVia = cr.Client.CareReceivedId,
+   //                         // ClientHomeCareEligible = ClientHomeCareEntitledPeriod == true && ClientGovHours != 0 && ClientCareRecievedVia != null,
+   //                         // ClientHomeCareEligible = (ClientCreateDateYear == 2024 && ClientCreateDateMonth >= 8) ? (ClientHomeCareEntitledPeriod == true && ClientGovHours != null && ClientCareRecievedVia != null) : (ClientHomeCareEntitledPeriod == true && ClientGovHours != null),
+   //                         ServiceName = sr.AppBudgetService.Service.Name,
+   //                         ServiceTypeId = sr.AppBudgetService.Service.TypeId,
+   //                         ServiceTypeName = sr.AppBudgetService.Service.ServiceType.Name,
+   //                         SubReportId = sr.Id,
+   //                         ReportingMethodId = sr.AppBudgetService.Service.ReportingMethodId,
+   //                         NursingHome = ((cr.Client.NursingStartDate != null && cr.Client.NursingEndDate == null) || cr.Client.LeaveReasonId == 8) ? true : (DeceasedDate != null && DeceasedDate >= ReportDate && DeceasedDate <= ReportDateDeceased && (cr.Remarks != null || cr.Remarks != "")) ? true : false, //if Deceased inside week of nursing home end date allow to be reported with remarks
+   //                     }
+
+
+   //             //                  group cr by cr.ClientId into crg
+
+   //                         //select new
+   //                         //{
+   //                         //	// AgencyId = sr.AppBudgetService.AgencyId,
+   //                         //	//   AgencyName = sr.AppBudgetService.Agency.Name,
+   //                         //	ClientId = crg.Key,
+   //                         //	// ClientName = c.FirstName + " " + c.LastName,
+   //                         //	ReportDateCount = crg.Count()
+   //                         //} into crgt
+   //                         ////where crg.Count() > 5
+   //                         //select new
+   //                         //{
+   //                         //	//  AgencyId = crg.Key.AgencyId,
+   //                         //	//   AgencyName = crg.Key.AgencyName,
+   //                         //	ClientId = crgt.ClientId,
+   //                         //	ReportDateCount = crgt.ReportDateCount,
+
+   //                         //};
+
+
+   //             foreach (var c in q.Where(c => c.weeksreported > 12))//!= null && c.BNFEligibleStartDate != null && c.BNFEligibleEndDate <= c.ReportEnd && (c.Remarks == null || c.Remarks == ""))) //BNF End Date
+
+			//	{
+			//		yield return new Row
+			//		{
+			//			// AgencyId = c.AgencyId,
+			//			// AgencyName = c.AgencyName,
+			//			ClientId = c.ClientId,
+
+			//			// ServiceName = c.ServiceName,
+			//			// ServiceTypeId = c.ServiceTypeId,
+			//			//ServiceTypeName = c.ServiceTypeName,
+			//			//SubReportId = c.SubReportId,
+			//			// ReportingMethodId = c.ReportingMethodId,
+			//			MessageTypeName = "Client exceeds eligible period of reporting",
+			//			Message = string.Format("The client (CCID: {0}) Clients can only be reported for Transitional Care for  12 weeks per 26 weeks period starts from client's Nursing Start Date.", c.ClientId)
+			//		};
+			//	}
+
+			//	////////////////////////////////////////////////////////////////////
+			//	//var q =
+			//	//        (from sr in db.SubReports
+			//	//        where sr.MainReportId == mainReportId
+			//	//        // where sr.AppBudgetService.Service.ExceptionalHomeCareHours
+			//	//        where sr.AppBudgetService.Service.TypeId == (int)Service.ServiceTypes.Homecare && sr.AppBudgetService.Service.Id == 1509   //per Teddy's request Diamond-269 - transitional care only Nursing home clients
+			//	//        from cr in sr.ClientReports.Distinct()
+			//	//        join ar in db.ClientAmountReports on cr.Id equals ar.ClientReportId //where vcr.ClientId == cl.Id
+			//	//                                                                            // where cl.NursingStartDate != null ?  vcr.ReportDate >=cl.NursingStartDate : cl.LeaveReasonId == 8 ? vcr.ReportDate >= cl.LeaveDate : vcr.ReportDate == vcr.ReportDate
+			//	//                                                                            //where !vcr.SubReport.AppBudgetService.Service.ExceptionalHomeCareHours
+			//	//                                                                            // where cr.SubReport.AppBudgetService.Service.TypeId != (int)Service.ServiceTypes.HospiseCare
+			//	//                                                                            // from sr in db.SubReports
+			//	//                                                                            //  where vcr.SubReportId == sr.Id
+			//	//                                                                            //  where sr.MainReportId == subReport.MainReportId
+			//	//                                                                            // group cr by new { cr.ClientId, car.ReportDate } into arg
+			//	//                                                                            //select new { ClientId = arg.Key.ClientId, ReportDate = arg.Key.ReportDate, Quantity = arg.Sum(f => f.Quantity) })
+			//	//        group ar by new { cr.ClientId, ar.ReportDate } into arg
+			//	//                                          select new { ClientId = arg.Key.ClientId, ReportDate = arg.Key.ReportDate }
+			//	//           let clientNursingStartDate = db.Clients.FirstOrDefault(f => f.Id == a.ClientId).NursingStartDate
+			//	//           let clientNursingLeaveDate = db.Clients.FirstOrDefault(f => f.Id == a.ClientId && f.LeaveReasonId == 8).LeaveDate
+			//	//           let finalNursingDate = clientNursingStartDate != null ? clientNursingStartDate : clientNursingLeaveDate
+			//	//           //let maxtransitionalperiod = (DateTime) finalNursingDate.Value.AddDays(26 * 7)
+			//	//           // var maxtransitionalperiod = finalNursingDate.Value.AddDays(26 * 7) 
+			//	//           let weeksreported = (from cr in db.ClientReports//from vcr in db.ViewClientReports
+			//	//                                where cr.ClientId == clientreport.ClientId//where vcr.ClientId == clientreport.ClientId
+			//	//                                from car in db.ClientAmountReports //cl in db.Clients
+			//	//                                where cr.Id == car.ClientReportId
+			//	//                                where car.ReportDate >= finalNursingDate//cl.NursingStartDate
+			//	//                                                                        //where !vcr.SubReport.AppBudgetService.Service.ExceptionalHomeCareHours
+			//	//                                                                        // where cr.SubReport.AppBudgetService.Service.TypeId != (int)Service.ServiceTypes.HospiseCare
+			//	//                                                                        //from sr in db.SubReports
+			//	//                                                                        //  where vcr.SubReportId == sr.Id
+			//	//                                                                        //  where sr.MainReportId == subReport.MainReportId
+			//	//                                select cr.ClientId).Count()
+			//	//           //let ClientReportDate 
+			//	//           where weeksreported > 12 && a.ReportDate >= finalNursingDate //&& a.ReportDate < maxtransitionalperiod
+			//	//           select new
+			//	//           { a.ClientId, a.ReportDate, clientNursingStartDate, clientNursingLeaveDate, finalNursingDate, weeksreported };
+
+			//	//if (hvv1.Any())
+
+			//	//{
+
+			//	//    foreach (var item in hvv1.ToList())
+			//	//    {
+
+
+			//	//        ModelState.AddModelError(string.Empty, "Clients can only be reported on for Transitional Care for 12 weeks over one 26-week period.");
+			//	//        return this.MyJsonResult(new
+			//	//        {
+			//	//            success = false,
+			//	//            errors = ModelState.ValidationErrorMessages()
+			//	//        }, JsonRequestBehavior.DenyGet);
+			//	//    }
+			//	//}
+
+			//}
+   //         _log.DebugFormat("Validation: finished {0} in {1}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - t).TotalMilliseconds);
+   //     }
+
+        public IEnumerable<Row> ValidateTemporaryCareServices(int mainReportId)
+        {
+            var t = DateTime.Now;
+            using (var db = new ccEntities())
+            {
+				//var subreportId = from subr in db.SubReports
+				//.Where(f => f.MainReportId == mainReportId)
+				//                  select subr.Id;
+				var q = from cr in db.ViewClientReports //cr in db.spClientReports(subreportId.First()) //cr in db.ViewClientReports
+							   join sr in db.SubReports.Where(Permissions.SubReportsFilter) on cr.SubReportId equals sr.Id
+							   //join c in db.Clients.Where(Permissions.ClientsFilter) on cr.ClientId equals c.Id
+							 //  join ag in db.Agencies on c.AgencyId equals ag.Id
+							//   join agr in db.AgencyGroups on ag.GroupId equals agr.Id
+							   // join eap in db.EmergencyReports on new { cr.SubReportId, cr.ClientId } equals new { eap.SubReportId, eap.ClientId } into eapg
+							   // from eap in eapg.DefaultIfEmpty()
+							   where sr.MainReportId == mainReportId && sr.AppBudgetService.Service.Id == 1510 //temporary
+
+							   group cr by cr.ClientId into crg 
+                                select new
+                               {
+								  // AgencyId = sr.AppBudgetService.AgencyId,
+								//   AgencyName = sr.AppBudgetService.Agency.Name,
+								  ClientId = crg.Key,
+								  // ClientName = c.FirstName + " " + c.LastName,
+								   ReportDateCount = crg.Count()
+							   } into crgt
+							   //where crg.Count() > 5
+							   select new
+							   {
+								 //  AgencyId = crg.Key.AgencyId,
+								//   AgencyName = crg.Key.AgencyName,
+								   ClientId = crgt.ClientId,
+								   ReportDateCount = crgt.ReportDateCount,
+
+							   };
+
+
+                foreach (var c in q.Where(c =>c.ReportDateCount > 12) )//!= null && c.BNFEligibleStartDate != null && c.BNFEligibleEndDate <= c.ReportEnd && (c.Remarks == null || c.Remarks == ""))) //BNF End Date
+
+                {
+                    yield return new Row
+                    {
+                       // AgencyId = c.AgencyId,
+                       // AgencyName = c.AgencyName,
+                        ClientId = c.ClientId,
+						
+                       // ServiceName = c.ServiceName,
+                       // ServiceTypeId = c.ServiceTypeId,
+                        //ServiceTypeName = c.ServiceTypeName,
+                        //SubReportId = c.SubReportId,
+                       // ReportingMethodId = c.ReportingMethodId,
+                        MessageTypeName = "Client exceeds eligible period of reporting",
+                        Message = string.Format("The client (CCID: {0}) Clients can only be reported for Temporary Care for  12 weeks per calendar year.", c.ClientId)
+                    };
+                }
+
+               
+
+            }
+            _log.DebugFormat("Validation: finished {0} in {1}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - t).TotalMilliseconds);
+        }
+
+        /// <summary>
+        /// For service reporting types - total, yes/no - clients can be modified to Yes/No without any amounts being entered at the top	Either create a warning message that clients have been modified but no amount entered or disable the Modify unless an amount is entered	3.12		tabFB21	should have a warning message in the sub report "Warning: Please specify an amount". Should be a new validation on the submission screen with message saying "Service <Service Name> was reported for clients, but with an amount, please specify an amount"
+        /// </summary>
+        /// <param name="mainreport"></param>
+        /// <returns></returns>
+        public IEnumerable<Row> ValidateSubReports(MainReport mainreport)
 		{
 			var t = DateTime.Now;
 			using (var db = new ccEntities())
@@ -1724,7 +2862,8 @@ namespace CC.Web.Models
 							f.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.TotalCostNoNames ||
 							f.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.TotalCostWithListOfClientNames ||
 							f.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.SoupKitchens
-                        join cr in db.ClientReports on f.Id equals cr.SubReportId
+                            join cr in db.ClientReports on f.Id equals cr.SubReportId into clr
+                        from clre in clr.DefaultIfEmpty()
                         select new
 						{
 							ReportingMethodId = f.AppBudgetService.Service.ReportingMethodId,
@@ -1735,9 +2874,9 @@ namespace CC.Web.Models
 							ServiceTypeName = f.AppBudgetService.Service.ServiceType.Name,
 							SubReportId = f.Id,
 							Amount = f.Amount,
-                            FEAmount= cr.Amount,
+                            FEAmount= clre.Amount,
                            	AnyClients = f.ClientReports.Any() || f.SoupKitchensReports.Any(),
-							AnyAmount = (f.Amount ?? 0) + (f.MatchingSum ?? 0) + (f.AgencyContribution ?? 0) + (cr.Amount?? 0)
+							AnyAmount = (f.Amount ?? 0) + (f.MatchingSum ?? 0) + (f.AgencyContribution ?? 0) + (clre.Amount?? 0)
                         };
 
 				var reportsWithClients = q.Where(f => f.ReportingMethodId == (int)Service.ReportingMethods.ClientUnit
@@ -1845,29 +2984,36 @@ namespace CC.Web.Models
 			//#warning unittests
 			using (var db = new ccEntities())
 			{
-				db.CommandTimeout = 180;
+				db.CommandTimeout = 10000;
 
 				//validate monthly Homecare caps
-				var spresult = db.spValidateMrHc(mainReport.Id);
-
-				foreach (var item in spresult)
-				{
-					yield return new Row()
+				var spresult = db.spValidateMrHc(mainReport.Id).ToList();
+				//int? spresultcheck =  spresult.FirstOrDefault();
+                //spresultcheck = spresult
+    //.Where(x => x.Name == student.Name)
+    //.Select(x => x.clientid)
+    //.DefaultIfEmpty(Guid.Empty)
+   // .First();
+                 if (spresult.Any())
+                {
+                foreach (var item  in spresult)
 					{
-						ClientId = (item.clientid ?? 0),
-						MessageTypeName = "Homecare Cap exceeded",
-						Date = item.reportdate,
-						Message = string.Format("CCID: {5}, Month: {0}, Amount Reported:{1} hours, Total Cap: {2} hours (Month's cap: {3} hours, balancing cap: {4} hours)"
-										, item.reportdate.Value.ToMonthString()
-										, item.q.Format()
-										, (item.q + item.co).Format()
-										, item.c.Format()
-										, (item.q + item.co - item.c).Format()
-										, item.clientid
-										)
-					};
+						yield return new Row()
+						{
+							ClientId = (item.clientid ?? 0),
+							MessageTypeName = "Homecare Cap exceeded",
+							Date = item.reportdate,
+							Message = string.Format("CCID: {5}, Month: {0}, Amount Reported:{1} hours, Total Cap: {2} hours (Month's cap: {3} hours, balancing cap: {4} hours)"
+											, item.reportdate.Value.ToMonthString()
+											, item.q.Format()
+											, (item.q + item.co).Format()
+											, item.c.Format()
+											, (item.q + item.co - item.c).Format()
+											, item.clientid
+											)
+						};
+					}
 				}
-
 				var selectedDOW = GlobalHelper.GetWeekStartDay(mainReport, db);
 				DateTimeFormatInfo dfi = DateTimeFormatInfo.CurrentInfo;
 				var dayToSubstruct = (int)selectedDOW + 1;
@@ -1880,7 +3026,8 @@ namespace CC.Web.Models
 										  from sr in mr.SubReports
 										  where sr.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.HomecareWeekly
 										  where sr.AppBudgetService.Service.TypeId != (int)Service.ServiceTypes.HospiseCare
-										  let w = dayToSubstruct
+                                          where sr.AppBudgetService.ServiceId != 1509 // not transitional
+                                          let w = dayToSubstruct
 										  select new
 										  {
 											  SubReportId = sr.Id,
@@ -1908,8 +3055,9 @@ namespace CC.Web.Models
 									   };
 				var quantities = from sr in weeklySubReports
 								 join cr in db.ClientReports on sr.SubReportId equals cr.SubReportId
-								 from ar in cr.ClientAmountReports
-								 let wd = SqlFunctions.DatePart("weekday", ar.ReportDate)
+                                 join ar in db.ClientAmountReports on cr.Id  equals ar.ClientReportId
+                                 //from ar in cr.ClientAmountReports //where ar.ClientReportId == cr.Id
+                                 let wd = SqlFunctions.DatePart("weekday", ar.ReportDate)
 								 let ws = sr.WeekStartDay
 								 select new
 								 {
@@ -1952,57 +3100,138 @@ namespace CC.Web.Models
 										  where a.ReportDate < current.WeekEnd
 										  where a.ClientId == current.ClientId
 										  select (decimal?)a.Quantity).Sum()
-
-						 let x = (from a in db.HcCapsTableRaws
+                 
+                    let x =   (from a in db.HcCapsTableRaws
 								  where a.ClientId == current.ClientId
 								  let endDate = a.DeceasedDate == null ? a.EndDate : SqlFunctions.DateAdd("day", 28, a.EndDate)
 								  where a.StartDate < current.WeekEnd
 								  where a.EndDate == null || endDate > current.WeekStart
 								  select a.HcCap).Max()
-						 let cfsrow = (from cfs in db.CfsRows
-									   where cfs.Client.MasterIdClcd == current.MasterIdClcd
-									   where cfs.StartDate != null && cfs.StartDate <= current.WeekStart && cfs.EndDate == null
-									   select cfs).Any()
-						 let totalQuantity = current.Quantity + (submitted ?? 0)
+                  let x2022 = (from a in db.HcCapsTableRaw_2022
+                               where a.ClientId == current.ClientId
+                               let endDate = a.DeceasedDate == null ? a.EndDate : SqlFunctions.DateAdd("day", 28, a.EndDate)
+                               where a.StartDate < current.WeekEnd
+                               where a.EndDate == null || endDate > current.WeekStart
+                               select a.HcCap).Max()
+
+                  let x2024 = (from a in db.HcCapsTableRaw_2024
+                                      where a.ClientId == current.ClientId
+                                      let endDate = a.DeceasedDate == null ? a.EndDate : SqlFunctions.DateAdd("day", 28, a.EndDate)
+                                      where a.StartDate < current.WeekEnd
+                                      where a.EndDate == null || endDate > current.WeekStart
+                                      select a.HcCap).Max()
+
+                         let cfsrow = (from cfs in db.CfsRows
+                                       where cfs.ClientId == current.ClientId && (cfs.EndDate == null && cfs.StartDate != null && cfs.StartDate <= current.WeekStart)
+                                       //where cfs.Client.MasterIdClcd == current.MasterIdClcd && (cfs.StartDate != null && cfs.StartDate <= current.WeekStart && cfs.EndDate != null)
+                                       //where (cfs.StartDate != null && cfs.StartDate <= current.WeekStart && cfs.EndDate == null)
+                                       select cfs).Any()
+                                       //select cfs).Any()
+                         let totalQuantity = current.Quantity + (submitted ?? 0)
 						 let roundedQuantity = (decimal)CCDecimals.Truncate(totalQuantity, digits)
 						 let roundedCap = CCDecimals.Truncate(x ?? 0, digits)
-						 select new
+                         let roundedCap2022 = CCDecimals.Truncate(x2022 ?? 0, digits)
+                         let roundedCap2024 = CCDecimals.Truncate(x2024 ?? 0, digits)
+                         select new
 						 {
 							 current.ClientId,
 							 Quantity = roundedQuantity,
 							 HcCap = cfsrow ? 0 : roundedCap,
-							 ReportDate = current.WeekStart,
-							 HasCfs = cfsrow
+                             HcCap2022 = cfsrow ? 0 : roundedCap2022,
+                             HcCap2024 = cfsrow ? 0 : roundedCap2024,
+                             ReportDate = current.WeekStart,
+							 HasCfs = cfsrow,
+                             Q1 = current.Quantity,
+                             Q2 = submitted,
+                             current.WeekEnd
 						 };
 
-				var hvv = q1.Where(f => f.Quantity > f.HcCap).Take(100).ToList();
 
-				if (hvv.Any())
-				{
-					foreach (var item in hvv.ToList())
-					{
-						var date = item.ReportDate < mainReport.Start ? mainReport.Start : item.ReportDate;
-						yield return new Row()
-						{
-							ClientId = (item.ClientId),
-							MessageTypeName = "Homecare Weekly Cap exceeded",
-							Date = date,
-							Message = string.Format(
-									"CCID: {3}, Reporting week: W{0}, Amount Reported: {1} hours (Weekly cap: {2} hours{4})"
-									, cal.GetWeekOfYear(date.Value, dfi.CalendarWeekRule, dfi.FirstDayOfWeek)
-									, item.Quantity.Format()
-									, item.HcCap.Format()
-									, item.ClientId
-									,item.HasCfs ? ". The client has an open cfs record for this period" : ""
-									)
-						};
-					}
-				}
+                var hvv = q1.Where(f => f.Quantity > f.HcCap).Take(100).ToList();
+                var hvv2022 = q1.Where(f => f.Quantity > f.HcCap2022).Take(100).ToList();
+                var hvv2024= q1.Where(f => f.Quantity > f.HcCap2024 ).Take(100).ToList();
 
-				/**** End of weekly validation without exceptional hours ****/
+                if (mainReport.Start.Year == 2021)
+                {
+                    if (hvv.Any())
+                    {
+                        foreach (var item in hvv.ToList())
+                        {
+                            var date = item.ReportDate < mainReport.Start ? mainReport.Start : item.ReportDate;
+                            yield return new Row()
+                            {
+                                ClientId = (item.ClientId),
+                                MessageTypeName = "Homecare Weekly Cap exceeded",
+                                Date = date,
+                                Message = string.Format(
+                                        "CCID: {3}, Reporting week: W{0}, Amount Reported: {1} hours (Weekly cap: {2} hours{4})"
+                                        , cal.GetWeekOfYear(date.Value, dfi.CalendarWeekRule, dfi.FirstDayOfWeek)
+                                        , item.Quantity.Format()
+                                        , item.HcCap.Format()
+                                        , item.ClientId
+                                        , item.HasCfs ? ". The client has an open cfs record for this period" : ""
+                                        )
+                            };
+                        }
+                    }
+                }
+                else if (mainReport.Start.Year >= 2022 && mainReport.Start.Year <=2023 )
+                {
+                    if (hvv2022.Any())
+                    {
+                        foreach (var item in hvv2022.ToList())
+                        {
+                            var date = item.ReportDate < mainReport.Start ? mainReport.Start : item.ReportDate;
+                            yield return new Row()
+                            {
+                                ClientId = (item.ClientId),
+                                MessageTypeName = "Homecare Weekly Cap exceeded",
+                                Date = date,
+                                Message = string.Format(
+                                        "CCID: {3}, Reporting week: W{0}, Amount Reported: {1} hours (Weekly cap: {2} hours{4})"
+                                        , cal.GetWeekOfYear(date.Value, dfi.CalendarWeekRule, dfi.FirstDayOfWeek)
+                                        , item.Quantity.Format()
+                                        , item.HcCap2022.Format()
+                                        , item.ClientId
+                                        , item.HasCfs ? ". The client has an open cfs record for this period" : ""
+                                        )
+                            };
+                        }
+                    }
+                }
+				else
+                {
+                    if (hvv2024.Any())
+                    {
+                        foreach (var item in hvv2024.ToList())
+                        {
+                            var date = item.ReportDate < mainReport.Start ? mainReport.Start : item.ReportDate;
+                            yield return new Row()
+                            {
+                                ClientId = (item.ClientId),
+                                MessageTypeName = "Homecare Weekly Cap exceeded",
+                                Date = date,
+                                Message = string.Format(
+                                        "CCID: {3}, Reporting week: W{0}, Amount Reported: {1} hours (Weekly cap: {2} hours{4})"
+                                        , cal.GetWeekOfYear(date.Value, dfi.CalendarWeekRule, dfi.FirstDayOfWeek)
+                                        , item.Quantity.Format()
+                                        , item.HcCap2024.Format()
+                                        , item.ClientId
+                                        , item.HasCfs ? ". The client has an open cfs record for this period" : ""
+                                        )
+                            };
+                        }
+                    }
+                }
 
-				/**** Weekly validation with exceptional hours ****/
-				var q1Weh = from current in
+
+
+                // }
+
+                /**** End of weekly validation without exceptional hours ****/
+
+                /**** Weekly validation with exceptional hours ****/
+                var q1Weh = from current in
 								(from a in quantities
 								 where a.MrId == mainReport.Id && a.ExceptionalHomeCareHours && a.CoPGovHoursValidation
 								 group a by new { a.ClientId, a.WeekStart } into g
@@ -2070,20 +3299,21 @@ namespace CC.Web.Models
 									 where sr.MainReportId == mainReport.Id
 									 join cr in db.ClientReports on sr.Id equals cr.SubReportId
 									 join ar in db.ClientAmountReports on cr.Id equals ar.ClientReportId
-									 where cr.Rate < 0 || ar.Quantity < 0
+									 where cr.Rate <= 0 || ar.Quantity < 0
 									 select new
 									 {
 										 ClientId = cr.ClientId,
 										 Rate = cr.Rate,
-										 Quantity = ar.Quantity
+										 Quantity = ar.Quantity,
+										 ServiceName = sr.AppBudgetService.Service.Name
 									 }).ToList();
-				foreach (var item in negativeRates.Where(f => f.Rate < 0))
+				foreach (var item in negativeRates.Where(f => f.Rate <= 0))
 				{
 					yield return new Row()
 					{
 						ClientId = item.ClientId,
 						MessageTypeName = "Negative Rate",
-						Message = "Rate cannot be negative (Rate: " + item.Rate.Format() + ")"
+						Message = "Service: " + item.ServiceName + " " + "-"  + "Rate cannot be negative (Rate: " + item.Rate.Format() + ")"
 					};
 				}
 				foreach (var item in negativeRates.Where(f => f.Quantity < 0))
@@ -2229,8 +3459,11 @@ namespace CC.Web.Models
 			//Approval status validation was turned off
 			using (var db = new ccEntities())
 			{
-				var q = from cr in db.ViewClientReports
-						join sr in db.SubReports.Where(Permissions.SubReportsFilter) on cr.SubReportId equals sr.Id
+                var subreportId = from subr in db.SubReports
+               .Where(f => f.MainReportId == mainReport.Id)
+                                  select subr.Id;
+                var q = from cr in db.ViewClientReports//db.spClientReports(subreportId.First()) //from cr in db.ViewClientReports
+                        join sr in db.SubReports.Where(Permissions.SubReportsFilter) on cr.SubReportId equals sr.Id
 						where sr.MainReportId == mainReport.Id
 						join c in db.Clients.Where(Client.IneligibleByApprovalStatus) on cr.ClientId equals c.Id
 						select new Row()
@@ -2326,28 +3559,36 @@ namespace CC.Web.Models
 							 ReportingMethodId = sr.AppBudgetService.Service.ReportingMethodId
 						 };
 
-				var q4 = from sr in db.SubReports
-						 where sr.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.SupportiveCommunities
-						 where sr.MainReportId == mainReport.Id
-						 from cr in sr.SupportiveCommunitiesReports
-						 let e = (from e in db.HomeCareEntitledPeriods
-								  where e.ClientId == cr.ClientId
-								  where e.StartDate < mainReport.End
-								  where e.EndDate == null || e.EndDate > mainReport.Start
-								  select e)
-						 where !e.Any()
-						 select new Row
-						 {
-							 AgencyId = cr.Client.AgencyId,
-							 AgencyName = cr.Client.Agency.Name,
-							 ClientId = cr.ClientId,
-							 ClientName = cr.Client.FirstName + " " + cr.Client.LastName,
-							 ServiceName = sr.AppBudgetService.Service.Name,
-							 ServiceTypeId = sr.AppBudgetService.Service.TypeId,
-							 ServiceTypeName = sr.AppBudgetService.Service.ServiceType.Name,
-							 SubReportId = sr.Id,
-							 ReportingMethodId = sr.AppBudgetService.Service.ReportingMethodId
-						 };
+                var q4 = from sr in db.SubReports
+                         where sr.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.SupportiveCommunities
+                         where sr.MainReportId == mainReport.Id
+                         from cr in sr.SupportiveCommunitiesReports
+                         let e = (from e in db.HomeCareEntitledPeriods
+                                  where e.ClientId == cr.ClientId
+                                  where e.StartDate < mainReport.End
+                                  where e.EndDate == null || e.EndDate > mainReport.Start
+                                  select e)
+                         where !e.Any()
+                         //let e = (from e in db.HomeCareEntitledPeriods
+                         //         where e.ClientId == cr.ClientId
+                         //         where e.StartDate > mainReport.End
+                         //         where e.EndDate != null || e.EndDate < mainReport.Start
+                         //         select e)
+                         //where e.Any() //!e.Any() == true //e != null //!e.Any()
+
+                         select new Row
+                {
+                    AgencyId = (int?) cr.Client.AgencyId ?? 0,
+                    AgencyName = cr.Client.Agency.Name,
+                    ClientId = cr.ClientId,
+                    ClientName = cr.Client.FirstName + " " + cr.Client.LastName,
+                    ServiceName = sr.AppBudgetService.Service.Name,
+                    ServiceTypeId = sr.AppBudgetService.Service.TypeId,
+                    ServiceTypeName = sr.AppBudgetService.Service.ServiceType.Name,
+                    SubReportId = sr.Id,
+                   ReportingMethodId = sr.AppBudgetService.Service.ReportingMethodId
+                }; 
+               // if
                 
             //    if (q0 is null)
             //    {
@@ -2394,136 +3635,203 @@ namespace CC.Web.Models
 		/// <param name="mainreport"></param>
 		/// <returns></returns>
 		public IEnumerable<Row> ValidateAppBalance(MainReport mainreport)
-		{
-			var t = DateTime.Now;
+        {
+            var t = DateTime.Now;
 
+            using (var db = new ccEntities())
+            {
+
+                //the  permission filters should not be used here, or used with caution
+                //worst case: a ser will be able to calculate the total exp on other ser's mainreports
+                var MainReports = db.MainReports;
+                var Apps = db.Apps;
+                var appId = mainreport.AppBudget.AppId;
+                var Cur = mainreport.AppBudget.App.CurrencyId;
+
+                var q =
+                        from mr in
+                            (
+                            from mr in
+                                (
+                                    from mr in MainReports.Where(MainReport.CurrentOrSubmitted(mainreport.Id))
+                                    join sra in db.viewSubreportAmounts on mr.Id equals sra.MainReportId
+                                    select new
+                                    {
+                                        MainReportId = mr.Id,
+                                        AppId = mr.AppBudget.AppId,
+                                        ReportAmount = sra.Amount
+                                    }
+                                )
+                            group mr by new { AppId = mr.AppId } into mrg
+                            select new { AppId = mrg.Key.AppId, GlobalAmount = mrg.Sum(f => f.ReportAmount) }
+                            )
+                        join app in Apps on mr.AppId equals app.Id
+                        where app.Id == appId
+                        select new { AppId = mr.AppId, AppName = app.Name, AppAmount = app.CcGrant, GlobalAmount = mr.GlobalAmount, Cur = app.CurrencyId };
+
+
+
+
+                foreach (var row in q.Where(f => EntityFunctions.Truncate(f.GlobalAmount - f.AppAmount, CCDecimals.CompareDigits) > 0))
+                {
+                    yield return new Row()
+                    {
+                        MessageTypeName = "App Balance Exceeded",
+                        Message = "Amount Reported " + row.GlobalAmount.Format() + " " + row.Cur +
+                                " App’s amount: " + row.AppAmount.Format() + " " + row.Cur + ", where currencies are agency/ app currency"
+                    };
+                }
+
+            }
+            _log.DebugFormat("Validation: finished {0} in {1}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - t).TotalMilliseconds);
+        }
+
+        /// <summary>
+        /// Returns subreports that exceed the ccgrant
+        /// </summary>
+        /// <param name="mainreport"></param>
+        /// <returns></returns>
+      //  public IEnumerable<Row> ValidateCcGrants(MainReport mainreport)
+		//{
+            //var t = DateTime.Now;
+            //         using (var db = new ccEntities())
+            //{
+            //var clients = db.ImportClientFundStatusProc(id).ToList();
+            ////var q =   db.spValidateCCGrants(mainreport.Id).ToList();
+            //from mr in db.MainReports
+            //		.Where(MainReport.CurrentOrSubmitted(mainreport.Id))
+            //where mr.AppBudgetId == mainreport.AppBudgetId
+            //join a in db.viewSubreportAmounts on mr.Id equals a.MainReportId
+            //group a by a.AppBudgetServiceId into ag
+            //join csr in db.SubReports.Where(f => f.MainReportId == mainreport.Id) on ag.Key equals csr.AppBudgetServiceId
+            //join abs in db.AppBudgetServices on ag.Key equals abs.Id
+            //where EntityFunctions.Truncate(ag.Sum(f => f.Amount) - abs.CcGrant, CCDecimals.CompareDigits) > 0
+            //select new
+            //{
+            //	SubReportId = csr.Id,
+            //	ServiceName = abs.Service.Name,
+            //	ServiceId = abs.Service.Id,
+            //	ServiceTypeName = abs.Service.ServiceType.Name,
+            //	ServiceTypeId = abs.Service.ServiceType.Id,
+            //	AgencyName = abs.Agency.Name,
+            //	AgencyId = abs.Agency.Id,
+            //	TotalAmount = ag.Sum(f => f.Amount),
+            //	CCGrant = abs.CcGrant,
+            //	ReportingMethodId = abs.Service.ReportingMethodId
+            //};
+
+            //	foreach (var item in q)
+            //	{
+            //		yield return new Row()
+            //		{
+            //			MessageTypeName = "CC Grant exceeded",
+            //			Message = "Amount reported (Agency: " + item.AgencyName + ", Service: " + item.ServiceTypeName + " - " + item.ServiceName + ", Amount: " + item.TotalAmount.Format() + ")  exceeded CC Grant as specified on the budget (" + item.CCGrant.Format() + ").",
+            //			SubReportId = item.SubReportId,
+            //			ReportingMethodId = item.ReportingMethodId,
+            //			AgencyId = item.AgencyId,
+            //			AgencyName = item.AgencyName,
+            //			ServiceTypeId = item.ServiceTypeId,
+            //			ServiceTypeName = item.ServiceTypeName
+            //		};
+            //	}
+
+
+
+            //}
+            //_log.DebugFormat("Validation: finished {0} in {1}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - t).TotalMilliseconds);
+
+            //var t = DateTime.Now;
+            //using (var db = new ccEntities())
+            //{
+            //    var q =
+            //            from mr in db.MainReports
+            //                    .Where(MainReport.CurrentOrSubmitted(mainreport.Id))
+            //            where mr.AppBudgetId == mainreport.AppBudgetId
+            //            join a in db.viewSubreportAmounts on mr.Id equals a.MainReportId
+            //            group a by a.AppBudgetServiceId into ag
+            //            join csr in db.SubReports.Where(f => f.MainReportId == mainreport.Id) on ag.Key equals csr.AppBudgetServiceId
+            //            join abs in db.AppBudgetServices on ag.Key equals abs.Id
+            //            where EntityFunctions.Truncate(ag.Sum(f => f.Amount) - abs.CcGrant, 3) > 0
+            //           // where EntityFunctions.Truncate(17823.39 - 17823.40, CCDecimals.CompareDigits) > 0
+            //            select new
+            //            {
+            //                SubReportId = csr.Id,
+            //                ServiceName = abs.Service.Name,
+            //                ServiceId = abs.Service.Id,
+            //                ServiceTypeName = abs.Service.ServiceType.Name,
+            //                ServiceTypeId = abs.Service.ServiceType.Id,
+            //                AgencyName = abs.Agency.Name,
+            //                AgencyId = abs.Agency.Id,
+            //                TotalAmount = ag.Sum(f => f.Amount),
+            //                CCGrant = abs.CcGrant,
+            //                ReportingMethodId = abs.Service.ReportingMethodId
+            //            };
+
+            //    foreach (var item in q)
+            //    {
+            //        yield return new Row()
+            //        {
+            //            MessageTypeName = "CC Grant exceeded",
+            //            Message = "Amount reported (Agency: " + item.AgencyName + ", Service: " + item.ServiceTypeName + " - " + item.ServiceName + ", Amount: " + item.TotalAmount.Format() + ")  exceeded CC Grant as specified on the budget (" + item.CCGrant.Format() + ").",
+            //            SubReportId = item.SubReportId,
+            //            ReportingMethodId = item.ReportingMethodId,
+            //            AgencyId = item.AgencyId,
+            //            AgencyName = item.AgencyName,
+            //            ServiceTypeId = item.ServiceTypeId,
+            //            ServiceTypeName = item.ServiceTypeName
+            //        };
+            //    }
+
+
+
+            //}
+            //_log.DebugFormat("Validation: finished {0} in {1}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - t).TotalMilliseconds);
+       // }
+
+
+   // }
+
+    public IEnumerable<Row> ValidateRequiredFileds(int mainReportId)
+		{
+
+			var t = DateTime.Now;
 			using (var db = new ccEntities())
 			{
+                //var q = db.SubReports
+                //	.Where(f => f.MainReportId == mainReportId)
+                //	.Where(f => f.MatchingSum == null)
+                //	.Where(f => f.AppBudgetService.Agency.AgencyGroup.RequiredMatch)
+                //.Select(sr => new Row()
+                //{
+                //	SubReportId = sr.Id,
+                //	AgencyId = sr.AppBudgetService.Agency.Id,
+                //	AgencyName = sr.AppBudgetService.Agency.Name,
+                //	MessageTypeName = "Field is mandatory",
+                //	ServiceTypeId = sr.AppBudgetService.Service.TypeId,
+                //	ReportingMethodId = sr.AppBudgetService.Service.ReportingMethodId
+                //});
+                //foreach (var r in q)
+                //{
+                //	r.Message = string.Format("{0} - Mandatory field not filled- The field {1}  is mandatory. Please fill in the missing data.", r.ServiceName, "Matching Sum");
+                //	yield return r;
+                //}
 
-				//the  permission filters should not be used here, or used with caution
-				//worst case: a ser will be able to calculate the total exp on other ser's mainreports
-				var MainReports = db.MainReports;
-				var Apps = db.Apps;
-				var appId = mainreport.AppBudget.AppId;
-				var Cur = mainreport.AppBudget.App.CurrencyId;
+                var q = db.spValidateReport(mainReportId).Select(f => new Row()
+                {
 
-				var q =
-						from mr in
-							(
-							from mr in
-								(
-									from mr in MainReports.Where(MainReport.CurrentOrSubmitted(mainreport.Id))
-									join sra in db.viewSubreportAmounts on mr.Id equals sra.MainReportId
-									select new
-									{
-										MainReportId = mr.Id,
-										AppId = mr.AppBudget.AppId,
-										ReportAmount = sra.Amount
-									}
-								)
-							group mr by new { AppId = mr.AppId } into mrg
-							select new { AppId = mrg.Key.AppId, GlobalAmount = mrg.Sum(f => f.ReportAmount) }
-							)
-						join app in Apps on mr.AppId equals app.Id
-						where app.Id == appId
-						select new { AppId = mr.AppId, AppName = app.Name, AppAmount = app.CcGrant, GlobalAmount = mr.GlobalAmount, Cur = app.CurrencyId };
+                    MessageTypeName = f.MessageTypeName,
+                    MessageText = f.MessageText
 
+                }).ToList();
+                if (q.Any())
+                {
+                    foreach (var r in q)
+                    {
 
-
-
-				foreach (var row in q.Where(f => EntityFunctions.Truncate(f.GlobalAmount - f.AppAmount, CCDecimals.CompareDigits) > 0))
-				{
-					yield return new Row()
-					{
-						MessageTypeName = "App Balance Exceeded",
-						Message = "Amount Reported " + row.GlobalAmount.Format() + " " + row.Cur +
-								" App’s amount: " + row.AppAmount.Format() + " " + row.Cur + ", where currencies are agency/ app currency"
-					};
-				}
-
-			}
-			_log.DebugFormat("Validation: finished {0} in {1}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - t).TotalMilliseconds);
-		}
-
-		/// <summary>
-		/// Returns subreports that exceed the ccgrant
-		/// </summary>
-		/// <param name="mainreport"></param>
-		/// <returns></returns>
-		public IEnumerable<Row> ValidateCcGrants(MainReport mainreport)
-		{
-			var t = DateTime.Now;
-			using (var db = new ccEntities())
-			{
-				var q =
-						from mr in db.MainReports
-								.Where(MainReport.CurrentOrSubmitted(mainreport.Id))
-						where mr.AppBudgetId == mainreport.AppBudgetId
-						join a in db.viewSubreportAmounts on mr.Id equals a.MainReportId
-						group a by a.AppBudgetServiceId into ag
-						join csr in db.SubReports.Where(f => f.MainReportId == mainreport.Id) on ag.Key equals csr.AppBudgetServiceId
-						join abs in db.AppBudgetServices on ag.Key equals abs.Id
-						where EntityFunctions.Truncate(ag.Sum(f => f.Amount) - abs.CcGrant, CCDecimals.CompareDigits) > 0
-						select new
-						{
-							SubReportId = csr.Id,
-							ServiceName = abs.Service.Name,
-							ServiceId = abs.Service.Id,
-							ServiceTypeName = abs.Service.ServiceType.Name,
-							ServiceTypeId = abs.Service.ServiceType.Id,
-							AgencyName = abs.Agency.Name,
-							AgencyId = abs.Agency.Id,
-							TotalAmount = ag.Sum(f => f.Amount),
-							CCGrant = abs.CcGrant,
-							ReportingMethodId = abs.Service.ReportingMethodId
-						};
-
-				foreach (var item in q)
-				{
-					yield return new Row()
-					{
-						MessageTypeName = "CC Grant exceeded",
-						Message = "Amount reported (Agency: " + item.AgencyName + ", Service: " + item.ServiceTypeName + " - " + item.ServiceName + ", Amount: " + item.TotalAmount.Format() + ")  exceeded CC Grant as specified on the budget (" + item.CCGrant.Format() + ").",
-						SubReportId = item.SubReportId,
-						ReportingMethodId = item.ReportingMethodId,
-						AgencyId = item.AgencyId,
-						AgencyName = item.AgencyName,
-						ServiceTypeId = item.ServiceTypeId,
-						ServiceTypeName = item.ServiceTypeName
-					};
-				}
-
-
-
-			}
-			_log.DebugFormat("Validation: finished {0} in {1}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - t).TotalMilliseconds);
-		}
-
-		public IEnumerable<Row> ValidateRequiredFileds(int mainReportId)
-		{
-
-			var t = DateTime.Now;
-			using (var db = new ccEntities())
-			{
-				var q = db.SubReports
-					.Where(f => f.MainReportId == mainReportId)
-					.Where(f => f.MatchingSum == null)
-					.Where(f => f.AppBudgetService.Agency.AgencyGroup.RequiredMatch)
-				.Select(sr => new Row()
-				{
-					SubReportId = sr.Id,
-					AgencyId = sr.AppBudgetService.Agency.Id,
-					AgencyName = sr.AppBudgetService.Agency.Name,
-					MessageTypeName = "Field is mandatory",
-					ServiceTypeId = sr.AppBudgetService.Service.TypeId,
-					ReportingMethodId = sr.AppBudgetService.Service.ReportingMethodId
-				});
-				foreach (var r in q)
-				{
-					r.Message = string.Format("{0} - Mandatory field not filled- The field {1}  is mandatory. Please fill in the missing data.", r.ServiceName, "Matching Sum");
-					yield return r;
-				}
-			}
+                        yield return r;
+                    }
+                }
+            }
 			_log.DebugFormat("Validation: finished {0} in {1}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - t).TotalMilliseconds);
 		}
 
@@ -2706,7 +4014,8 @@ namespace CC.Web.Models
 									  join c in reportedClients on skr.ClientId equals c.ClientId
 									  join sr in db.SubReports on skr.SubReportId equals sr.Id
 									  where sr.Id != c.SubReportId && sr.AppBudgetService.Service.TypeId == (int)Service.ServiceTypes.SoupKitchens
-									  where sk.ReportDate == c.ReportDate
+                                       where sk.ReportDate == c.ReportDate
+                                     
 									  select new
 									  {
 										  ClientId = c.ClientId,
@@ -2738,7 +4047,32 @@ namespace CC.Web.Models
 					};
 				}
 
-				var nationalReported = from skr in db.SoupKitchensReports
+
+             
+                //var Reported2FoodServices = from skr in db.SoupKitchensReports
+                //                             join sr in db.SubReports on skr.SubReportId equals sr.Id
+                //                             where sr.MainReportId == mainReport.Id && sr.AppBudgetService.Service.TypeId == (int)Service.ServiceTypes.SoupKitchens
+                                             
+                //                             select new
+                //                             {
+                //                                 ClientId = skr.ClientId
+
+                //                             };
+                //foreach (var c in Reported2FoodServices.GroupBy(f => f.ClientId))
+                //{
+                //    if (c.ToList().Count > 1)
+                //    { 
+                //        yield return new Row
+                //    {
+                //            MessageTypeName = "Soup Kitchens - Client Already Reported",
+                //            Message = string.Format("Client (CCID: {0}) can't be reported for both services - Soup Kitchens and Meals on Wheels at the same period of time.",  c.FirstOrDefault())
+                //        };
+                //    }
+
+                //}
+               
+
+                var nationalReported = from skr in db.SoupKitchensReports
 									   join sk in db.SKMembersVisits on skr.Id equals sk.SKReportId
 									   join c in db.Clients on skr.ClientId equals c.Id
 									   join rc in reportedClients on c.NationalId equals rc.NationalId
@@ -2922,7 +4256,7 @@ namespace CC.Web.Models
 						   from cap in capG.DefaultIfEmpty()
 						   join c in db.Clients on clientId equals c.Id //the MasterId could be retrieved from the 
 						   join reportedValue in skReports on c.MasterIdClcd equals reportedValue.MasterId
-						   where reportedValue.DaysReported == null || reportedValue.DaysReported > cap.DaysCount
+						   where reportedValue.DaysReported == null || reportedValue.DaysReported > cap.DaysCount + 1
 						   select new
 						   {
 							   ClientId = (int)clientId,
@@ -3014,41 +4348,49 @@ namespace CC.Web.Models
 		{
 			using (var db = new ccEntities())
 			{
-                var q = from sr in db.SubReports
-                                      where sr.MainReportId == mainReport.Id
-                                      select new
-                                      {
-                                          SubReportId = sr.Id,
-                                          ServiceTypeId = sr.AppBudgetService.Service.TypeId,
-                                          sr.AppBudgetService.Service.ReportingMethodId,
-                                          AgencyId = sr.AppBudgetService.AgencyId,
-                                      } into a
-                                      group a by a.AgencyId into g
-                                      select new
-                                      {
-                                          g.Key,
-                                          hospiceCareReportsCount = g.Count(item => item.ServiceTypeId == (int)Service.ServiceTypes.HospiseCare),
-                                          hcReportsCount = g.Count(b => b.ServiceTypeId == (int)Service.ServiceTypes.Homecare
-                                                       && b.ReportingMethodId == (int)Service.ReportingMethods.HomecareWeekly)
-                                      };
-                var y = q.ToList();
-				var z = y.Any(item => item.hospiceCareReportsCount > 0 && item.hcReportsCount == 0);
-				if (z)
-				{
-					yield return new Row
-					{
-						Message = "Hospice Care must be reported alongside other types of weekly home care. Please add a homecare service to this report with clients meeting their caps and re-submit."
-					};
-				}
-				var zz = y.Any(item => item.hospiceCareReportsCount > 1);
-				if (zz)
-				{
-					yield return new Row
-					{
-						Message = "A report may only contain a maximum of one hospice care service"
-					};
+                //var q = from sr in db.SubReports
+                //                      where sr.MainReportId == mainReport.Id
+                //                      select new
+                //                      {
+                //                          SubReportId = sr.Id,
+                //                          ServiceTypeId = sr.AppBudgetService.Service.TypeId,
+                //                          sr.AppBudgetService.Service.ReportingMethodId,
+                //                          AgencyId = sr.AppBudgetService.AgencyId,
+                //                      } into a
+                //                      group a by a.AgencyId into g
+                //                      select new
+                //                      {
+                //                          g.Key,
+                //                          hospiceCareReportsCount = g.Count(item => item.ServiceTypeId == (int)Service.ServiceTypes.HospiseCare),
+                //                          hcReportsCount = g.Count(b => b.ServiceTypeId == (int)Service.ServiceTypes.Homecare
+                //                                       && b.ReportingMethodId == (int)Service.ReportingMethods.HomecareWeekly)
+                //                      };
+                var q = db.spValidateReport(mainReport.Id).Select(f => new Row()
+                {
 
-				}
+                    MessageTypeName = f.MessageTypeName,
+                    MessageText = f.MessageText
+
+                }).ToList();
+
+    //            var y = q.ToList();
+				//var z = y.Any(item => item.hospiceCareReportsCount > 0 && item.hcReportsCount == 0);
+				//if (z)
+				//{
+				//	yield return new Row
+				//	{
+				//		Message = "Hospice Care must be reported alongside other types of weekly home care. Please add a homecare service to this report with clients meeting their caps and re-submit."
+				//	};
+				//}
+				//var zz = y.Any(item => item.hospiceCareReportsCount > 1);
+				//if (zz)
+				//{
+				//	yield return new Row
+				//	{
+				//		Message = "A report may only contain a maximum of one hospice care service"
+				//	};
+
+				//}
 				yield break;
 			}
 		}
@@ -3187,15 +4529,29 @@ namespace CC.Web.Models
                                        where br.Id == ar.AppId && br.FuneralExpenses != null
                                        select br.FuneralExpenses;
 
-                foreach (var item in FuneralExpensesCap)
+				var FECountPerReport = from vsa in db.viewSubreportAmounts
+									   where vsa.MainReportId == mainReport.Id && vsa.ServiceId == 484
+									   select vsa.ClientReportsCount; 
+
+     //           if (FuneralExpensesCap == null && FECountPerReport != null)
+     //           {
+					//yield return new Row
+					//{
+					//	Message = "Please set up Cap for Funeral Expenses for this App."
+					//};
+     //       }
+
+            foreach (var item in FuneralExpensesCap)
                 {
-                    if (FuneralExpensesCap.FirstOrDefault().Value > 10)
+					var FECountPerReport1 = FECountPerReport.FirstOrDefault().HasValue ? FECountPerReport.FirstOrDefault().Value : 0;
+
+                  if (1 > FuneralExpensesCap.FirstOrDefault().Value)
                     {
                         yield return new Row
                         {
                             MessageTypeName = "Funeral Expenses Cap Exceeded",
 
-                            Message = "Cap for Funeral Expenses is 10. Please adjust the report and re-submit. "
+                            Message = "Cap for Funeral Expenses is" + " " + FuneralExpensesCap.FirstOrDefault().Value + ". Please adjust the report and re-submit. "
                         };
                     }
                 }
@@ -3254,11 +4610,14 @@ namespace CC.Web.Models
 			[ScaffoldColumn(false)]
 			public DateTime? Date { get; set; }
 
-			#endregion
+            [ScaffoldColumn(false)]
+            
 
-			#region Display Names
-			//display data
-			[Display(Name = "Agency")]
+            #endregion
+
+            #region Display Names
+            //display data
+            [Display(Name = "Agency")]
 			public string AgencyName { get; set; }
 			[ScaffoldColumn(false)]
 			[Display(Name = "Service Type")]
@@ -3274,7 +4633,10 @@ namespace CC.Web.Models
 			public string ClientName { get; set; }
 			[Display(Name = "Message Type")]
 			public string MessageTypeName { get; set; }
-			[Display(Name = "Error Details")]
+
+            [Display(Name = "Message Text")]
+            public string MessageText { get; set; }
+            [Display(Name = "Error Details")]
 			public string Message { get; set; }
 
 
@@ -3283,8 +4645,24 @@ namespace CC.Web.Models
 
 			[ScaffoldColumn(false)]
 			public int? ReportingMethodId { get; set; }
-			#endregion
-		}
+
+          //  public decimal? ClientGovHours { get; set; }
+           // public int? ClientCareRecievedVia { get; set; }
+
+          //  public bool ClientHomeCareEntitledPeriod { get; set; }
+
+            public bool ClientHomeCareEligible { get; set; }
+            public bool NursingHome { get; set; }
+            [Display(Name = "Number of Reported Weeks")]
+            public int WeeksReported { get; set; }
+
+            //public DateTime MaxTransitionalPeriod { get; set; }
+            [Display(Name = "Report Date")]
+            public DateTime ReportDateTr { get; set; }
+            [Display(Name = "End of Transitional Period")]
+            public DateTime FinalNursingDateTr { get; set; }
+            #endregion
+        }
 
 
 		#endregion

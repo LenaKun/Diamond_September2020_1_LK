@@ -7,10 +7,11 @@ using System.Web;
 using System.Web.Mvc;
 using CC.Data;
 using CC.Web.Helpers;
+using System.Text.RegularExpressions;
 
 namespace CC.Web.Areas.Admin.Controllers
 {
-    [CcAuthorize(CC.Data.FixedRoles.Admin)]
+    [CcAuthorize(CC.Data.FixedRoles.Admin, CC.Data.FixedRoles.SuperUser)]
     public class AgenciesController : AdminControllerBase
     {
         //
@@ -80,6 +81,30 @@ namespace CC.Web.Areas.Admin.Controllers
         [HttpPost]
         public ActionResult Create(Agency agency)
         {
+            String regex = "/^[a-zA-Z0-9._-]+$/"; //"[^a-zA-Z0-9]+"; 
+            String regex1 = "^[0-9]+$";
+
+            // Compile the ReGex
+            Regex rgex = new Regex(regex);
+            Regex rgex1 = new Regex(regex1);
+            MatchCollection matchedAuthors =
+                  rgex.Matches(agency.Name);
+            MatchCollection matchedAuthors1 =
+                 rgex1.Matches(agency.Name);
+
+            if (agency.Name == null)
+                {
+                    ModelState.AddModelError(string.Empty, "Please enter Agency name");
+                }
+           
+            if (matchedAuthors.Count != 0)
+            {
+                ModelState.AddModelError(string.Empty, "Please check Agency name");
+            }
+            if (matchedAuthors1.Count != 0)
+            {
+                ModelState.AddModelError(string.Empty, "Please check Agency name");
+            }
             if (ModelState.IsValid)
             {
                 db.Agencies.AddObject(agency);
@@ -90,8 +115,8 @@ namespace CC.Web.Areas.Admin.Controllers
 				}
                 return RedirectToAction("Index");  
             }
-
-			ViewBag.GroupId = new SelectList(db.AgencyGroups.OrderBy(f => f.Name), "Id", "Name", agency.GroupId);
+           // return RedirectToAction("Index");
+            ViewBag.GroupId = new SelectList(db.AgencyGroups.OrderBy(f => f.Name), "Id", "Name", agency.GroupId);
             return View(agency);
         }
         
@@ -111,6 +136,14 @@ namespace CC.Web.Areas.Admin.Controllers
         [HttpPost]
         public ActionResult Edit(Agency agency)
         {
+            if (agency.Name == null)
+            {
+                ModelState.AddModelError(string.Empty, "Please enter Agency name");
+            }
+            if (agency.Name == "@#$&%!~")
+            {
+                ModelState.AddModelError(string.Empty, "Please check Agency name");
+            }
             if (ModelState.IsValid)
             {
                 db.Agencies.Attach(agency);

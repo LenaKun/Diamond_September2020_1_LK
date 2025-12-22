@@ -10,7 +10,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CC.Web.Areas.Admin.Controllers
 {
-    [CcAuthorize(CC.Data.FixedRoles.Admin)]
+    [CcAuthorize(CC.Data.FixedRoles.Admin, CC.Data.FixedRoles.SuperUser)]
 	public class EmergencyCapsController: AdminControllerBase
 	{
 

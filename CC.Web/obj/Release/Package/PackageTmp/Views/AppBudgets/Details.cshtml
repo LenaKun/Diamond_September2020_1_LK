@@ -14,7 +14,13 @@
             margin-right: 2em;
         }
     </style>
-
+    <style type="text/css">
+        .tooltip-grid-notes {
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+    </style>
     <script>
 		window.updateTotals = function () {
 			$('div#totals').load('@Url.Action("Totals", new { id = Model.Data.Id })' + '?IE=' + Math.random());
@@ -92,7 +98,7 @@
 
 <p>
     <a href="@Url.Action("ExportAppBudgetServices", new { id = Model.Data.Id })" class="button">Export to Excel</a>
-    @if (User.IsInRole(CC.Data.FixedRoles.Admin.ToString()) || User.IsInRole(CC.Data.FixedRoles.RegionAssistant.ToString()) || User.IsInRole(CC.Data.FixedRoles.RegionOfficer.ToString()) || User.IsInRole(CC.Data.FixedRoles.GlobalOfficer.ToString()) || User.IsInRole(CC.Data.FixedRoles.GlobalReadOnly.ToString()) || User.IsInRole(CC.Data.FixedRoles.RegionReadOnly.ToString()) || User.IsInRole(CC.Data.FixedRoles.AuditorReadOnly.ToString()))
+    @if (User.IsInRole(CC.Data.FixedRoles.Admin.ToString()) || User.IsInRole(CC.Data.FixedRoles.RegionAssistant.ToString()) || User.IsInRole(CC.Data.FixedRoles.RegionOfficer.ToString()) || User.IsInRole(CC.Data.FixedRoles.GlobalOfficer.ToString()) || User.IsInRole(CC.Data.FixedRoles.GlobalReadOnly.ToString()) || User.IsInRole(CC.Data.FixedRoles.RegionReadOnly.ToString()) || User.IsInRole(CC.Data.FixedRoles.AuditorReadOnly.ToString()) || User.IsInRole(CC.Data.FixedRoles.SuperUser.ToString()))
     {
         <a href="@Url.Action("ExportToPdf", new { id = Model.Data.Id })" class="button">Fluxx Export</a>
     }
@@ -112,12 +118,14 @@
     column.For(f => f.ServiceName).Named("Service");
     column.For(f => f.CCGrant).Named("CC Grant");
     column.For(f => f.RequiredMatch).Named("Required Match");
-    column.For(f => f.AgencyContribution).Named("Agency Contribution");
-    column.For(f => f.RemarksShort).Encode(false).Named("Remarks");
+    column.For(f => f.AgencyContribution).Header("<td>" + "<label>" + "<span title = '" + "Contribution Towards JNV Program Only" + "'>" + "Agency Contribution" + "</ span >" + "</label>" +"</td>" );
+    column.For(f=> f.RemarksShort).Encode(false).Named("Remarks");
     column.For(f => f.OriginalCcGrant).Named("Original CC Grant");
     column.For(f => string.Empty).Named(string.Empty);
     column.For(f => f.ServicePersonnel);
 })
+
+
 @if (Model.AppBudgetServices.Any())
 {
     <script>
@@ -141,11 +149,12 @@
 				// 'sort', 'type' and undefined all just use the integer
 				return source[name];
 			};
-			var oTable = $('table.#@Html.FieldIdFor(f => f.AppBudgetServices)').dataTable({
-				"bJQueryUI": true,
-				"sPaginationType": "full_numbers",
-				"aaSorting": [[1, "asc"], [2, "asc"], [3, "asc"]],
-				"fnRowCallback": function (nRow, aData, iDisplayIndex) { $(nRow).attr("id", aData[0]); return nRow; },
+            var oTable = $('table.#@Html.FieldIdFor(f => f.AppBudgetServices)').dataTable({
+                "bJQueryUI": true,
+                "sPaginationType": "full_numbers",
+                "aaSorting": [[1, "asc"], [2, "asc"], [3, "asc"]],
+                "fnRowCallback": function (nRow, aData, iDisplayIndex) { $(nRow).attr("id", aData[0]); return nRow; },
+               
 				"aoColumnDefs": [
 					{
 						"aTargets": [0, 10], "bVisible": false
@@ -164,8 +173,8 @@
 
 					},
 					{
-					    "aTargets": [6], "bVisible": isNotBmf,
-						"mData": function (source, type, val) {
+                        "aTargets": [6], "bVisible": isNotBmf,
+                       	"mData": function (source, type, val) {
 							return md(source, type, val, "AgencyContribution");
 						}
 
@@ -206,9 +215,14 @@
 					buttons: [{ text: "Close", click: function () { $(this).dialog("close"); } }]
 				});
 			});
-		});
+        });
+
+
+
+
     </script>
 }
+
 <div id="totals">
     @Html.Action("Totals", new { id = Model.Data.Id })
 </div>
@@ -219,8 +233,10 @@
     </p>
 }
 
+
 @if (Model.CanUpdateStatus())
 {
+
     <fieldset>
         <legend>Update approval status</legend>
 
@@ -231,10 +247,22 @@
             <div class="display-item">
                 @Html.LabelFor(f => Model.Data.StatusId, "New approval status")
                 @Html.DropDownListFor(model => model.Data.StatusId, new SelectList(EnumExtensions.EnumToDictionary<AppBudgetApprovalStatuses>(), "Key", "Value", Model.Data.StatusId), "")
-                <button onclick="UpdateAndEmail(true, event)">Update and Email</button>
-                <button onclick="UpdateAndEmail(false, event)">Update without Email</button>
+                @if (!User.IsInRole(CC.Data.FixedRoles.SuperUser.ToString()))
+                {
+                    <button onclick="UpdateAndEmail(true, event)">Update and Email</button>
+                    <button onclick="UpdateAndEmail(false, event)">Update without Email</button>
+                }
+
+                @if (User.IsInRole(CC.Data.FixedRoles.SuperUser.ToString()) && Model.Data.StatusId == 5)
+                {
+                    <button onclick="UpdateAndEmail(true, event)">Update and Email</button>
+                    <button onclick="UpdateAndEmail(false, event)">Update without Email</button>
+                }
+
+
             </div>
         }
+
 
         @if (Model.Data.StatusId == 8)
         {
@@ -271,8 +299,10 @@
                 </div>
             }
 
-
         }
+
+
+
 
 
 
@@ -303,6 +333,7 @@
 
 
 }
+
 
 
 
@@ -351,6 +382,7 @@
                         Please note: reporting on this revision cannot commence until the Revised Budget has been approved by the PO
                     </p>
                 }
+
             </div>
 
             <div>
@@ -366,8 +398,10 @@
             </div>
         }
 
+
     </fieldset>
 }
+
 @if (Model.CanBeSubmitted())
 {
     <fieldset>
@@ -382,6 +416,7 @@
                     {
                         <li>@s.ErrorMessage</li>
                     }
+
                 </ul>
             </div>
         }
@@ -455,13 +490,24 @@ else if (Model.CanBeApprovedByRpo())
             @Html.Hidden("id", Model.Data.Id)
             <div>
                 <ul>
-                    @if (Model.FormARequired)
+                    @if (Model.Data.FormASubmitted)
+                    {
+
+
+                        <li>
+                            <input type="checkbox" name="FormASubmitted" id="FormASubmitted" value="true" checked />
+                            <label for="FormASubmitted">Was a Form A submitted?</label>
+                        </li>
+                    }
+                    else
                     {
                         <li>
                             <input type="checkbox" name="FormASubmitted" id="FormASubmitted" value="true" />
                             <label for="FormASubmitted">Was a Form A submitted?</label>
                         </li>
                     }
+
+
                     <li>
                         <label>
                             Remarks:
@@ -480,6 +526,7 @@ else if (Model.CanBeApprovedByRpo())
                 <input type="password" name="password" data-val="true" data-val-required="password is required" />
             </div>
         }
+
         <button type="button" class="submit" id="RejectByRpoButton">
             Reject
         </button>
@@ -505,6 +552,7 @@ else if (Model.CanBeApprovedByRpo())
 
         }
 
+
         <button type="button" class="submit" id="AwaitingAgencyResponseByRpoButton">
             Awaiting Agency Response
         </button>
@@ -520,6 +568,7 @@ else if (Model.CanBeApprovedByRpo())
             </div>
 
         }
+
 
 
 
@@ -556,6 +605,7 @@ else if (Model.CanBeApprovedByGpo())
                 <input type="password" name="password" data-val="true" data-val-required="password is required" />
             </div>
         }
+
         <button type="button" class="submit" id="RejectByGpoButton">
             Reject
         </button>
@@ -578,6 +628,7 @@ else if (Model.CanBeApprovedByGpo())
                 <input type="password" name="password" data-val="true" data-val-required="password is required" />
             </div>
         }
+
         <button type="button" class="submit" id="AwaitingAgencyResponseByGpoButton">
             Awaiting Agency Response
         </button>
@@ -594,6 +645,7 @@ else if (Model.CanBeApprovedByGpo())
 
 
         }
+
     </fieldset>
 }
 else if (Model.AwaitAgencyResponseRPO())
@@ -614,6 +666,7 @@ else if (Model.AwaitAgencyResponseRPO())
                 <input type="password" name="password" data-val="true" data-val-required="password is required" />
             </div>
         }
+
 
     </fieldset>
 }
@@ -636,5 +689,7 @@ else if (Model.AwaitAgencyResponseGPO())
             </div>
         }
 
+
     </fieldset>
 }
+

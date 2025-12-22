@@ -1,13 +1,50 @@
 ﻿@model IEnumerable<CC.Data.User>
 @{
-	ViewBag.Title = "Users Management";
+    ViewBag.Title = "Users Management";
 }
 
 <h2>@ViewBag.Title</h2>
 
 <p>
-	@Html.ActionLink("Create New", "Create")
-    <a href="https://grantreporting.claimscon.org/DiamondHelp/user-management/index.html" target="_blank">Help</a>
+
+    @Html.ActionLink("Create New", "Create")
+
+
+
+    @*<a href="https://grantreporting.claimscon.org/DiamondHelp/user-management/index.html" target="_blank">Help</a>*@
+
+    @*@if (User.IsInRole("Admin") || User.IsInRole("SuperUser"))
+        {
+            <a href="https://grdev.claimscon.org/DiamondHelpDev/en/index.html?status=mod&content=user-management.html" target="_blank">New Help Version</a>
+        }
+        else
+        {
+            <a href="https://grdev.claimscon.org/DiamondHelpDev/en/index.html?status=normal&content=user-management.html" target="_blank">New Help Version</a>
+        }*@
+
+    @*@{
+        var username = this.Context.User.Identity.Name;
+    }
+    @if (User.IsInRole("Admin") || User.IsInRole("SuperUser"))
+    {
+        <li><a href="https://grdev.claimscon.org/DiamondHelpDev/en/index.html?status=mod&userid=@username&content=user-management.html" target="_blank">New Help Version</a></li>
+    }
+    else
+    {
+        <li><a href="https://grdev.claimscon.org/DiamondHelpDev/en/index.html?status=normal&userid=@username&content=user-management.html" target="_blank">New Help Version</a></li>
+    }*@
+
+    @*for production:*@
+            @if (User.IsInRole("Admin")  || User.IsInRole("SuperUser"))
+        {
+                var username = this.Context.User.Identity.Name;
+           <a href="https://grantreporting.claimscon.org/DiamondHelp/en/index.html?status=mod&userid=@username&content=user-management.html" target="_blank">Help</a>
+            }
+            else
+            {
+                var username = this.Context.User.Identity.Name;
+        <a href="https://grantreporting.claimscon.org/DiamondHelp/en/index.html?status=normal&userid=@username&content=user-management.html" target="_blank">Help</a>
+            }
 </p>
 <table id="data"></table>
 <fieldset>
@@ -18,42 +55,58 @@
 <script>
     $('#exportBtn').click(function () {
         window.location.href = '@Url.Action("Export")';
-    });
+        });
 
-	$(function () {
-		var oTable = $('table#data').dataTable({
-			"aaSorting": [[0, "asc"]],
+        $(function () {
+        var oTable = $('table#data').dataTable({
+        "aaSorting": [[0, "asc"]],
 
-			"bServerSide": true,
-			"sAjaxSource": '@Url.Action("IndexData")',
-			"fnServerParams": function (aoData) {
-			},
-			"aoColumns": [
-				{ "mData": "Id", "sTitle": "Id" },
-				{ "mData": "Username", "sTitle": "Username" },
-				{ "mData": "FirstName", "sTitle": "FirstName" },
-				{ "mData": "LastName", "sTitle": "LastName" },
-				{ "mData": "Email", "sTitle": "Email" },
-				{ "mData": "Role", "sTitle": "Role" },
-				{ "mData": "RoleEnd", "sTitle": "" },
-				{
-				    "mData": "Id",
-				    "sTitle": "",
-				    "bSortable": false,
-				    "mRender": function (a, b, c) {
-				    	var html = '<a href="@Url.Action("Edit")/' + a + '">Edit</a> | ' +
-							'<a href="@Url.Action("Details")/' + a + '">Details</a> |';
-				    	if (c.Disabled) {
-				    		html += ' <a href="@Url.Action("EnableDisable")/' + a + '">Enable</a>';
-				    	}
-				    	else {
-				    		html += ' <a href="@Url.Action("EnableDisable")/' + a + '">Disable</a>';
-				    	}
-				 		return html;
-				 	}
-				 }
-			]
-		});
-	});
-</script>
+        "bServerSide": true,
+        "sAjaxSource": '@Url.Action("IndexData")',
+        "fnServerParams": function (aoData) {
+        },
+        "aoColumns": [
+        { "mData": "Id", "sTitle": "Id" },
+        { "mData": "Username", "sTitle": "Username" },
+        { "mData": "FirstName", "sTitle": "FirstName" },
+        { "mData": "LastName", "sTitle": "LastName" },
+        { "mData": "Email", "sTitle": "Email" },
+        { "mData": "Role", "sTitle": "Role" },
+        { "mData": "RoleEnd", "sTitle": "" },
+        {
+        "mData": "Id",
+        "sTitle": "",
+        "bSortable": false,
+        "mRender": function (a, b, c) {
+        var html = '<a href="@Url.Action("Edit")/' + a + '">Edit</a> | ' +
+        '<a href="@Url.Action("Details")/' + a + '">Details</a> |';
+        if (c.Disabled) {
+        html += ' <a href="@Url.Action("EnableDisable")/' + a + '">Enable</a>';
+        }
+        else {
+        html += ' <a href="@Url.Action("EnableDisable")/' + a + '">Disable</a>';
+        }
+        return html;
+        }
+        }
+        ]
+        });
+        });
+        </script>
+
+
+
+
+        
+
+
+
+
+
+
+
+
+
+
+
 

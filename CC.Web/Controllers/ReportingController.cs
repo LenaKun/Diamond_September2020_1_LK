@@ -22,7 +22,7 @@ using System.Data.Objects.SqlClient;
 namespace CC.Web.Controllers
 {
 
-	[CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.GlobalReadOnly, FixedRoles.AuditorReadOnly)]
+	[CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.GlobalReadOnly, FixedRoles.AuditorReadOnly, FixedRoles.RegionAssistant, FixedRoles.SuperUser)]
 	public class ReportingController : PrivateCcControllerBase
 	{
 		public ReportingController()
@@ -763,7 +763,7 @@ namespace CC.Web.Controllers
 			var model = homeModel.ClientHrsFilter;
 			DateTime from = new DateTime((int)model.FromYear, (int)model.FromMonth, 1);
 			DateTime to = new DateTime((int)model.ToYear, (int)model.ToMonth, 1).AddMonths(1);
-
+            db.CommandTimeout = 10000;
 			var data = db.sp_Reporting_HcHours(model.RegionId, from, to);
 
 			var total = new sp_Reporting_HcHours_Result()
@@ -1231,11 +1231,18 @@ namespace CC.Web.Controllers
 			public int? BudgetStatus { get; set; }
 		}
 
-		#endregion
+        #endregion
 
-		#region Post Leave Date Reported
+        #region Post Leave Date Reported
 
-		public ActionResult PLDRToExcel(ReportingHomeModel homeModel)
+        protected void Reset_Click(ReportingHomeModel homeModel)
+        {
+            var model = homeModel.PLDRFilter;
+            model.FromMonth = null;
+            
+        }
+
+        public ActionResult PLDRToExcel( ReportingHomeModel homeModel)
 		{
 			if (!ModelState.IsValid)
 			{
@@ -1322,9 +1329,13 @@ namespace CC.Web.Controllers
 				clients = clients.Where(f => sers.Contains(f.AgencyGroupId));
 			}
 
-			#endregion
+           
 
-			var result = (from client in clients
+            #endregion
+
+           
+
+            var result = (from client in clients
 						  group client by new
 						  {
 							  ClientId = client.ClientId,
@@ -1602,7 +1613,8 @@ namespace CC.Web.Controllers
                              DateOfGrant = er.ReportDate,
                              ClientId = er.ClientId,
                              CatCode = er.EmergencyReportType.Name,
-                             PurposeOfGrant = er.Remarks,
+                             PurposeOfGrant = er.EmergencyReportPurposeOfGrant.Name,
+                             //PurposeOfGrant = er.Remarks,
                              Amount = er.Amount,
                              TotalAmount = (er.Amount ?? 0) + er.Discretionary,
                              AppCur = app.CurrencyId,

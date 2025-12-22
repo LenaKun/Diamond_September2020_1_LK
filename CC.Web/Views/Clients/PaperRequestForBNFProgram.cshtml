@@ -1,0 +1,520 @@
+﻿@model CC.Data.PaperRequestForBNFProgram
+@{
+    ViewBag.Title = "Agency Portal: Request Paper BNF Application";
+}
+
+<h2>Request Paper BNF Application</h2>
+<!DOCTYPE html>
+<html>
+
+<body>
+    <form method="post" action="PaperRequestForBNFProgramSubmit" id="myform" >
+       
+
+      
+        <fieldset>
+
+            <div class="row floatContainer">
+                <div class="editor-item">
+                    @*<div class="control-label mb-2"> Should be exactly 7 digits long<bold><span class="text-danger"></span></bold></div>*@
+                    <label for="RegistrationNumber">Registration Number(should be exactly 7 digits long):</label>
+                    @*<input type="text" name="RegistrationNumber" value="" />*@
+                    @*<input class="form-control" data-val="true" data-val-maxlength="Alloved only 7 digits" data-val-maxlength-max="7" data-val-minlength="This field requires 7 digits" data-val-minlength-min="7"
+                data-val-regex="Value is not a number" data-val-regex-pattern="^[0-9]+" data-val-required="This field  is requared" id="RegistrationNumber" name="RegistrationNumber"
+                placeholder="XXXXXXX" type="text" value="">*@
+                    <input class="form-control input-validation-error" data-val="true" data-val-maxlength="Alloved only 7 digits" data-val-maxlength-max="7" data-val-minlength="Please enter a valid 7-digit Registration Number."
+                           data-val-minlength-min="7" data-val-regex="Please enter a valid 7-digit Registration Number" data-val-regex-pattern="\d{7}" data-val-required="This field  is required."
+                           id="RegistrationNumber" name="RegistrationNumber" placeholder="XXXXXXX" type="text" value="" aria-describedby="RegistrationNumber-error" aria-invalid="true">
+                    <span class="field-validation-valid  text-danger  msg_error" data-valmsg-for="RegistrationNumber" data-valmsg-replace="true">
+                        <span id="RegistrationNumber-error" class="">This field requires 7 digits</span>
+                    </span>
+                </div>
+            </div>
+            <div class="row floatContainer">
+                <div class="editor-item">
+                    <label for="FirstName">First Name:</label>
+                    <input class="form-control input-validation-error" type="text" data-val="true" data-val-required="This field  is required." data-val-regex-pattern="^[a-zA-Z ]+$" data-val-regex="Invalid First Name format." id="FirstName" name="FirstName" value="" aria-describedby="FirstName-error" aria-invalid="true" />
+                    <span class="field-validation-valid  text-danger  msg_error" data-valmsg-for="FirstName" data-valmsg-replace="true">
+
+                    </span>
+
+
+
+                </div>
+            </div>
+            <div class="row floatContainer">
+                <div class="editor-item">
+                    <label for="LastName">Last Name:</label>
+                    <input class="form-control input-validation-error" data-val="true" type="text" name="LastName" id="LastName" value="" data-val-required="This field  is required" data-val-regex-pattern="^[a-zA-Z ]+$" data-val-regex="Invalid Last Name format." aria-describedby="LastName-error" aria-invalid="true" />
+                    <span class="field-validation-valid  text-danger  msg_error" data-valmsg-for="LastName" data-valmsg-replace="true">
+
+
+                    </span>
+                </div>
+            </div>
+            <div class="row floatContainer">
+                <div class="editor-item">
+                    <label class=" control-label" for="Language">Language</label> 
+                    <select class="form-control  input-filter filter-2" data-val="true"  id="Language" name="Language">
+                        <option value="">Select..</option>
+                        <option value="English">English</option>
+                        <option value="French">French</option>
+                        <option value="German">German</option>
+                        <option value="Hebrew">Hebrew</option>
+                        <option value="Portugeuse">Portugeuse</option>
+                        <option value="Russian">Russian</option>
+                        <option value="Spanish">Spanish</option>
+                        
+                    </select>
+                    
+                </div>
+                </div>
+                <!--<div class="row floatContainer">
+        <div class="editor-item">
+            <div class="control-label mb-2"> MM/DD/YYYY -  e.x 12/20/1940<bold><span class="text-danger"></span></bold></div>
+            <label for="BirthDate">Birth Date(MM/DD/YYYY -  e.x 12/20/1940):</label>
+            <!--<input type="date" name="BirthDate" id="BirthDate" data-val-required="The Birth Date field is required." />-->
+                <!--@*<input type="date" value="1966-05-05" />*@-->
+                <!--<input type="date" hasDatepicker" data-val="true" data-val-date="The field Birth Date must be a date." data-val-required="The Birth Date field is required." id="BirthDate" name="BirthDate" data-val-regex="Please enter date in format dd MMM yyyy." data-val-regex-pattern="^(\d{1,2} \w{3,3} \d{4,4}( \d{2,2}:\d{2,2}:\d{2,2})?)?$" value="" data-orig-val="">
+
+
+
+        <input type="date" name="BirthDate" id="BirthDate" min="1905-01-01" max="1949-12-31" />-->
+                <!--<input type="date" min="01/01/1905" max="1949-12-31" id="BirthDate" name="BirthDate" value="" placeholder="dd/mm/yyyy" />
+
+
+
+         </div>
+         <div class="editor-item">
+             <label for="date">Enter a date (YYYY-MM-DD):</label>
+             <input type="date" name="date" id="date" pattern="\d{4}-\d{2}-\d{2}">
+        </div>-->
+                @*<div class="editor-item">
+            @Html.LabelFor(model => model.BirthDate):
+            @Html.DescriptionFor(model => model.BirthDate)
+            @Html.EditorFor(model => model.BirthDate)
+            </div>*@
+                @*</div>*@
+                <fieldset>
+                    <legend>Date of Birth</legend>
+
+                    <div class="row floatContainer">
+                        <div class="editor-item">
+                            <label class=" control-label" for="DOB_Month">Month</label>  <bold><span class='text-danger' style="color:red">*</span></bold>
+                            <select class="form-control  input-filter filter-2" data-val="true" data-val-number="The field Month must be a number." data-val-required="This field is required." id="BirthDateMonth" name="BirthDateMonth" onchange="change_month(this)">
+                                <option value="">Select..</option>
+                                <option value="1">January</option>
+                                <option value="2">February</option>
+                                <option value="3">March</option>
+                                <option value="4">April</option>
+                                <option value="5">May</option>
+                                <option value="6">June</option>
+                                <option value="7">July</option>
+                                <option value="8">August</option>
+                                <option value="9">September</option>
+                                <option value="10">October</option>
+                                <option value="11">November</option>
+                                <option value="12">December</option>
+                                <option value="12"></option>
+                            </select>
+                            <span class="field-validation-valid  text-danger  msg_error" data-valmsg-for="DOB_Month" data-valmsg-replace="true"></span>
+                        </div>
+                        <div class="editor-item">
+                            <label class=" control-label" for="BirthDateDay">Day</label> <bold><span class='text-danger' style="color:red">*</span></bold>
+                            <select class="form-control  input-filter filter-2" data-val="true" data-val-number="The field Day must be a number." data-val-required="This field  is requared" id="BirthDateDay" name="BirthDateDay">
+                                <option value="">Select..</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                                <option value="6">6</option>
+                                <option value="7">7</option>
+                                <option value="8">8</option>
+                                <option value="9">9</option>
+                                <option value="10">10</option>
+                                <option value="11">11</option>
+                                <option value="12">12</option>
+                                <option value="13">13</option>
+                                <option value="14">14</option>
+                                <option value="15">15</option>
+                                <option value="16">16</option>
+                                <option value="17">17</option>
+                                <option value="18">18</option>
+                                <option value="19">19</option>
+                                <option value="20">20</option>
+                                <option value="21">21</option>
+                                <option value="22">22</option>
+                                <option value="23">23</option>
+                                <option value="24">24</option>
+                                <option value="25">25</option>
+                                <option value="26">26</option>
+                                <option value="27">27</option>
+                                <option value="28">28</option>
+                                <option value="29">29</option>
+                                <option value="30">30</option>
+                                <option value="31">31</option>
+                            </select>
+                            <span class="field-validation-valid  text-danger  msg_error" data-valmsg-for="DOB_Day" data-valmsg-replace="true"></span>
+                        </div>
+
+                        <div class="editor-item">
+                            <label class=" control-label" for="BirthDateYear">Year</label> <bold><span class='text-danger' style="color:red">*</span></bold>
+                            <select class="form-control  input-filter filter-2" data-val="true" data-val-number="The field Year must be a number." data-val-required="This field  is requared" id="BirthDateYear" name="BirthDateYear" onchange="change_year(this)">
+                                <option value="">Select..</option>
+                                <option value="1905">1905</option>
+                                <option value="1906">1906</option>
+                                <option value="1907">1907</option>
+                                <option value="1908">1908</option>
+                                <option value="1909">1909</option>
+                                <option value="1910">1910</option>
+                                <option value="1911">1911</option>
+                                <option value="1912">1912</option>
+                                <option value="1913">1913</option>
+                                <option value="1914">1914</option>
+                                <option value="1915">1915</option>
+                                <option value="1916">1916</option>
+                                <option value="1917">1917</option>
+                                <option value="1918">1918</option>
+                                <option value="1919">1919</option>
+                                <option value="1920">1920</option>
+                                <option value="1921">1921</option>
+                                <option value="1922">1922</option>
+                                <option value="1923">1923</option>
+                                <option value="1924">1924</option>
+                                <option value="1925">1925</option>
+                                <option value="1926">1926</option>
+                                <option value="1927">1927</option>
+                                <option value="1928">1928</option>
+                                <option value="1929">1929</option>
+                                <option value="1930">1930</option>
+                                <option value="1931">1931</option>
+                                <option value="1932">1932</option>
+                                <option value="1933">1933</option>
+                                <option value="1934">1934</option>
+                                <option value="1935">1935</option>
+                                <option value="1936">1936</option>
+                                <option value="1937">1937</option>
+                                <option value="1938">1938</option>
+                                <option value="1939">1939</option>
+                                <option value="1940">1940</option>
+                                <option value="1941">1941</option>
+                                <option value="1942">1942</option>
+                                <option value="1943">1943</option>
+                                <option value="1944">1944</option>
+                                <option value="1945">1945</option>
+                                <option value="1946">1946</option>
+                                <option value="1947">1947</option>
+                                <option value="1948">1948</option>
+                                <option value="1949">1949</option>
+                            </select>
+                            <span class="field-validation-valid  text-danger  msg_error" data-valmsg-for="DOB_Year" data-valmsg-replace="true"></span>
+                        </div>
+
+
+                    </div>
+                </fieldset>
+
+
+
+
+
+
+                @*<div class="calendar">
+                <div>
+                    <label for="start">Start Dato:</label>
+                    <input type="date" id="start" name="start" required>
+                </div>
+                <div>
+                    <label for="end">Slutt Dato:</label>
+                    <input type="date" id="end" name="end" required>
+                </div>
+
+            </div>*@
+
+
+                @*<div class="row floatContainer">
+                <div class="editor-item">
+
+                    <label for="DateOfRequest">DateOfRequest:</label>
+                    <input type="date" name="DateOfRequest" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                </div>
+            </div>*@
+                <div>
+                    <label>&nbsp;</label>
+
+                    <div class="clear controlsContainer">
+                        <input type="submit" value="Submit" class="button save" />
+                        @Html.ActionLink("Cancel", "Index", null, new { @class = "button cancel" })
+                    </div>
+                </div>
+        </fieldset>
+    </form>
+    <script>
+
+       
+    const yearSelect = document.getElementById('year');
+    const monthSelect = document.getElementById('month');
+    const daySelect = document.getElementById('day');
+    const dateInput = document.getElementById('dateInput');
+
+    // Populate Year Select
+    const currentYear = new Date().getFullYear();
+    for (let i = currentYear - 100; i <= currentYear; i++) {
+      const option = document.createElement('option');
+      option.value = i;
+      option.textContent = i;
+      yearSelect.appendChild(option);
+    }
+
+    // Populate Month Select
+    const months = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    months.forEach((month, index) => {
+      const option = document.createElement('option');
+      // Month values are 0-indexed in JavaScript Date objects, so we add 1
+      option.value = index + 1;
+      option.textContent = month;
+      monthSelect.appendChild(option);
+    });
+
+    // Function to populate Day Select based on selected Year and Month
+    function populateDays() {
+      const selectedYear = parseInt(yearSelect.value);
+      const selectedMonth = parseInt(monthSelect.value);
+
+      // Get the number of days in the selected month
+      // Note: Month value for Date object is 0-indexed, so we subtract 1
+      const daysInMonth = new Date(selectedYear, selectedMonth, 0).getDate();
+
+      // Clear existing options
+      daySelect.innerHTML = '';
+
+      // Populate Day Select
+      for (let i = 1; i <= daysInMonth; i++) {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = i;
+        daySelect.appendChild(option);
+      }
+    }
+
+    // Function to update the date input
+    function updateDateInput() {
+      const year = yearSelect.value;
+      const month = monthSelect.value;
+      const day = daySelect.value;
+
+      // Format month and day with leading zeros if necessary
+      const formattedMonth = month.padStart(2, '0');
+      const formattedDay = day.padStart(2, '0');
+
+      // Set the date input value in yyyy-mm-dd format
+      dateInput.value = `${year}-${formattedMonth}-${formattedDay}`;
+    }
+
+    // Add event listeners to select elements
+    yearSelect.addEventListener('change', () => {
+      populateDays(); // Repopulate days when year changes
+      updateDateInput(); // Update date input
+    });
+    monthSelect.addEventListener('change', () => {
+      populateDays(); // Repopulate days when month changes
+      updateDateInput(); // Update date input
+    });
+    daySelect.addEventListener('change', updateDateInput);
+
+    // Initial population of days and date input
+    populateDays();
+            updateDateInput();
+
+
+
+       // $(function () {
+           // var birthDate = "new Date(1949, 12, 31)";
+           // var date_year_ago = Client.MinEligibleBirthDateBNFPaperRequest;
+          //  birthDate = string.Format("new Date({0}, {1}, {2})", date_year_ago.Year, date_year_ago.Month, date_year_ago.Day);
+         //   var min_birthDate = birthDate;
+          //  $('input[name="BirthDate"]').datepicker({
+               // minDate: "01 Jan 1905",
+             //   maxDate: "31 Dec 1949",
+               // SetDate: "1955-05-05" 
+          //  });
+     //   });
+
+     /////////////////////////////////////////////////////////////////////////////////////////////////
+        var Days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];// index => month [0-11]
+        $(document).ready(function () {
+            var option = '<option value="">Select..</option>';
+            var selectedDay = "Select..";
+            for (var i = 1; i <= Days[0]; i++) { //add option days
+                option += '<option value="' + i + '">' + i + '</option>';
+            }
+            $('#BirthDateDay').append(option);
+            $('#BirthDateDay').val(selectedDay);
+            
+            //var option = '<option value="">Select..</option>';
+            //var selectedMon = "Select..";
+            //for (var i = 1; i <= 12; i++) {
+            //    option += '<option value="' + i + '">' + i + '</option>';
+            //}
+            //$('#DOB_Month').append(option);
+            //$('#DOB_Month').val(selectedMon);
+
+            //var option = '<option value="month">month</option>';
+            //var selectedMon = "month";
+            //for (var i = 1; i <= 12; i++) {
+            //    option += '<option value="' + i + '">' + i + '</option>';
+            //}
+            //$('#month2').append(option);
+            //$('#month2').val(selectedMon);
+
+            var d = new Date();
+            var option = '<option value="">Select..</option>';
+           var selectedYear = "";
+            for (var i = 1905; i <= (1949); i++) {// years start i
+                option += '<option value="' + i + '">' + i + '</option>';
+            }
+            $('#BirthDateYear').append(option);
+            $('#BirthDateYear').val(selectedYear);
+
+            //var selectedValueDay = Request["DOB_Day"];
+            //var selectedValueMonth = Request["DOB_Month"];
+            //var selectedValueYear = Request["DOB_Year"];
+            //let birthdate = selectedValueDay + '/' + selectedValueMonth + '/' + selectedValueYear;
+            //document.getElementById("BirthDate").value = birthdate;//"2025-12-25";
+            //let test = document.getElementById("DOB_Year").value;
+           // alert(test);
+        });
+        function isLeapYear(year) {
+            year = parseInt(year);
+            if (year % 4 != 0) {
+                return false;
+            } else if (year % 400 == 0) {
+                return true;
+            } else if (year % 100 == 0) {
+                return false;
+            } else {
+                return true;
+            }
+        }
+
+        function change_year(select) {
+            if (isLeapYear($(select).val())) {
+                Days[1] = 29;
+                //alert("test");
+            }
+            else {
+                Days[1] = 28;
+                //alert("test1");
+            }
+            if ($("#BirthDateMonth").val() == 2) {
+                //alert("test");
+                var day = $('#BirthDateDay');
+                var val = $(day).val();
+                $(day).empty();
+                var option = '<option value="">Select..</option>';
+                for (var i = 1; i <= Days[1]; i++) { //add option days
+                    option += '<option value="' + i + '">' + i + '</option>';
+                }
+                $(day).append(option);
+                if (val > Days[month]) {
+                    val = 1;
+                }
+                $(day).val(val);
+            }
+            var year = parseInt($(select).val());
+            const yearSelect = year
+            //alert(yearSelect);
+        }
+
+        function change_month(select) {
+            var day = $('#BirthDateDay');
+            var val = $(day).val();
+            $(day).empty();
+            var option = '<option value="">Select..</option>';
+            var month = parseInt($(select).val()) - 1;
+            for (var i = 1; i <= Days[month]; i++) { //add option days
+                option += '<option value="' + i + '">' + i + '</option>';
+            }
+            $(day).append(option);
+            if (val > Days[month]) {
+                val = 1;
+            }
+            $(day).val(val);
+            const monthSelect = month +1; //document.getElementById('#DOB_Month');
+            //alert(monthSelect);
+        }
+
+
+        const monthSelect = document.getElementById('#BirthDateMonth');
+        const daySelect = document.getElementById('#BirthDateDay');
+        const yearSelect = document.getElementById('#BirthDateYear');
+        const dateInput = document.getElementById('#BirthDate');
+       // alert("Test");
+        // Function to update the date input
+        function updateDateInput() {
+            const selectedMonth = monthSelect.value;
+            const selectedDay = daySelect.value;
+            const selectedYear = yearSelect.value;
+
+            // Ensure all fields have a selected value
+            if (selectedMonth && selectedDay && selectedYear) {
+                const dateString = `${selectedYear}-${selectedMonth}-${selectedDay}`;
+                dateInput.value = dateString;
+            } else {
+                // Clear the date input if any field is empty
+                dateInput.value = '';
+            }
+        }
+
+        // Add event listeners to the select elements
+        monthSelect.addEventListener('change', updateDateInput);
+        daySelect.addEventListener('change', updateDateInput);
+        yearSelect.addEventListener('change', updateDateInput);
+
+
+
+@*$(function () {
+
+		var $birthDate = $('#@Html.FieldIdFor(model => model.BirthDate)');
+
+
+
+        @{
+            var birthDate = "new Date(1946, 1, 9)";
+
+                var date_year_ago = Client.MinEligibleBirthDateBNFPaperRequest;
+                //month = date_year_ago.Month -1 (month starts from 0)
+                birthDate = string.Format("new Date({0}, {1}, {2})", date_year_ago.Year, date_year_ago.Month, date_year_ago.Day);
+
+        }
+
+    var min_birthDate = @birthDate;
+
+    $birthDate.datepicker({
+        minDate: min_birthDate
+    });
+
+    var $birthDate_textbox = $('#@Html.IdFor(model => model.BirthDate)');
+
+    $(function () {
+        $('input[name="BirthDate"]').datepicker({
+            minDate: "01 Jan 1905",
+            maxDate: "31 Dec 1949"
+        });
+    });*@
+
+   //    $(function () {
+			//$('input[name="BirthDate"]').datepicker({
+			//	minDate: "01 Jan 1905",
+			//	maxDate: "31 Dec 1949"
+			//});
+   //    });
+
+
+    </script>
+</body>
+</html>

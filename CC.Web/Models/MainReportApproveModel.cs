@@ -62,7 +62,7 @@ namespace CC.Web.Models
 		/// <summary>
 		/// 1.4.7.7.        Disclaimer text and check box (mandatory) “I Approve that the content I provided here is liable, and understands….”
 		/// </summary>
-		[Display(Name = "I confirm the content of the minutes are a factual representation of the committee meeting.")]
+		[Display(Name = "If a minutes was submitted, I confirm the content is a factual representation of the committee meeting.")]
 		public bool Disclaimer { get; set; }
 		public bool DisclaimerRequired { get; set; }
 
@@ -124,20 +124,22 @@ namespace CC.Web.Models
 		[DataType(System.ComponentModel.DataAnnotations.DataType.Password)]
 		[Required]
 		public string Password { get; set; }
-		[Display(Name = "username")]
+		[Display(Name = "Username")]
 		public string UserName { get; set; }
 		public bool RequiresAdminApproval { get; set; }
 		public FixedRoles UserRole { get; set; }
 		public MainReport.Statuses MainReportStatus { get; set; }
 		public MainReport.Statuses? PrevMainReportStatus { get; set; }
-        [Display(Name = "Last Report")]
+       // [Display(Name = "Last Report")]
         public bool LastReport { get; set; }
         [Display(Name = "Cancellation Amount")]
         public decimal? CancellationAmount { get; set; }
         public string CurrencyId { get; set; }
 		public bool AgencyGroupIsAudit { get; set; }
-		
-		public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+
+        public int AgencyName { get; set; }
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
 		{
 			if(NewStatus==MainReport.Statuses.Rejected && this.RejectionRemarks.IsNullOrEmptyHtml())
 			{

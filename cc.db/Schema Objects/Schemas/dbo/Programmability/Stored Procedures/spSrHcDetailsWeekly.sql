@@ -23,7 +23,7 @@ AS
 	declare @mrstart datetime, @mrend datetime, 
 		@mrstatusid int, @agencyid int, @exceptionalHours bit,
 		@userRoleId int, @dayOfWeek int, @startingWeek datetime, @diff int,
-		@agencyGroupId int, @appId int;
+		@agencyGroupId int, @appId int, @serviceId int;
 	
 	select @userRoleId = RoleId from users where Id = @userId
 
@@ -34,7 +34,8 @@ AS
 		@agencyId  = bs.AgencyId,
 		@Cur = app.CurrencyId,
 		@agencyGroupId = a.GroupId,
-		@appId = app.Id
+		@appId = app.Id,
+		@serviceId = bs.ServiceId
 	from SubReports as sr
 		join MainReports as mr on sr.MainReportId = mr.Id
 		join AppBudgetServices as bs on sr.AppBudgetServiceId = bs.Id
@@ -99,7 +100,11 @@ AS
 		AgencyGroupId int,
 		NationalId longString null,
 		RowNumber int,
-		LeaveDate datetime
+		LeaveDate datetime,
+		LeaveReasonId int,
+		NursingHome int,
+		NursingStartDate datetime,
+		NursingEndDate datetime
 	);
 	
 	/* Clients that are allowed to be retrieved for current user */
@@ -169,9 +174,13 @@ AS
 			HASName,
 			JoinDate,
 			LeaveDate,
+			LeaveReasonId,
+			NursingHome,
+			NursingStartDate,
+			NursingEndDate,
 			case when  IncomeVerificationRequired = 1 and IncomeCriteriaComplied = 0 then 0 
 				when @exceptionalHours = 1 and HcCap is null then 0
-				when @exceptionalHours = 0 and ((HcCap is null or HcCap <= 0) and (DeceasedDate is null or 
+				when @exceptionalHours = 0 and @serviceId <> 1509 and ((HcCap is null or HcCap <= 0) and (DeceasedDate is null or 
 					DATEADD(day, (4 * 7) + 1, DeceasedDate) <= @mrstart)) then 0
 				else 1 end as Eligible
 			
@@ -196,6 +205,10 @@ AS
 				has.Name as HASName,
 				c.JoinDate,
 				c.LeaveDate,
+				c.LeaveReasonId,
+				c.NursingHome,
+				c.NursingStartDate,
+				c.NursingEndDate,
 				case when country.IncomeVerificationRequired = 1 and  isnull(fs.IncomeVerificationRequired, 1) = 1
 					then 1 else 0 end as IncomeVerificationRequired
 			from allowedClients as c 
@@ -244,7 +257,11 @@ AS
 		AgencyGroupId,
 		NationalId,
 		RowNumber,
-		LeaveDate)
+		LeaveDate,
+		LeaveReasonId,
+		NursingHome,
+		NursingStartDate,
+		NursingEndDate)
 	select 
 		cr.ClientReportId,
 		c.FirstName,
@@ -278,7 +295,11 @@ AS
 										  when @sort = 'firstname' and @sortAsc = 0 then c.firstname end) desc,
 									(case when @sort = 'lastname' and @sortAsc = 1 then c.lastname
 									      when @sort = 'firstname' and @sortAsc = 1 then c.firstname end) ) as RowNumber,
-		c.LeaveDate
+		c.LeaveDate,
+		c.LeaveReasonId,
+		c.NursingHome,
+		c.NursingStartDate,
+		c.NursingEndDate
 	from agencyClients as c
 	left outer join clientReports as cr on c.ClientId = cr.ClientId
 	
@@ -289,6 +310,8 @@ AS
 	and (@filterClientName is null or (c.FirstName + ' ' + c.LastName) like ('%' + @filterClientName + '%'))
 	and (@filterReportedOnly is null or (@filterReportedOnly = 1 and cr.ClientReportId is not null))
 	and (@ssearch is null or (c.FirstName like '%' + @ssearch + '%' or c.LastName like '%' + @ssearch + '%'))
+
+	if(@serviceId <> 1509) -- not transitional care service
 	select top (@take)
 		ClientReportId,
 		FirstName,
@@ -317,13 +340,63 @@ AS
 		W15,
 		Remarks,
 		LeaveDate,
+		LeaveReasonId,
+		NursingHome,
+		NursingStartDate,
+		NursingEndDate,
 		cast (case when AgencyGroupId = 20275 /* Keren Ser id */
 			then dbo.fnCfsReported(NationalId, @mrStart)
 			else null
 			end
 		as bit) as Cfs
 	from @filtered as filtered
-	where RowNumber > @skip
+	where RowNumber > @skip and NursingHome <> 1;
+
+	if(@serviceId = 1509) -- transitional care service
+	select top (@take)
+		ClientReportId,
+		FirstName,
+		LastName,
+		ApprovalStatusId,
+		ApprovalStatusName,
+		ClientId,
+		MasterIdClcd,
+		HASId,
+		HASName,
+		Rate,
+		W1,
+		W2,
+		W3,
+		W4,
+		W5,
+		W6,
+		W7,
+		W8,
+		W9,
+		W10,
+		W11,
+		W12,
+		W13,
+		W14,
+		W15,
+		Remarks,
+		LeaveDate,
+		LeaveReasonId,
+		NursingHome,
+		NursingStartDate,
+		NursingEndDate,
+		
+		cast (case when AgencyGroupId = 20275 /* Keren Ser id */
+			then dbo.fnCfsReported(NationalId, @mrStart)
+			else null
+			end
+		as bit) as Cfs,
+		Eligible
+		
+		
+	from @filtered as filtered
+	where RowNumber > @skip and (NursingHome = 1) or (NursingStartDate is not null) or (LeaveReasonId = 8) and
+	( DATEADD(week, 26, iif(NursingStartDate != null, NursingStartDate, LeaveDate) ) <= @mrend or iif(NursingStartDate != null, NursingStartDate, LeaveDate) <= @mrend);
 
 	select @displayCount = count(ClientId) from @filtered
 

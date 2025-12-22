@@ -357,7 +357,66 @@ namespace CC.Web.Models
 		}
 	}
 
-	class BirthCountryIdConverter : CsvHelper.TypeConversion.Int32Converter
+
+   
+
+
+	class BNFEndDateReasonIdConverter : CsvHelper.TypeConversion.Int32Converter
+	{
+		private List<CC.Data.BNFEndDateReasons> bnfenddatereasons;
+		public BNFEndDateReasonIdConverter()
+		{
+			using (var db = new CC.Data.ccEntities())
+			{
+				bnfenddatereasons = db.BNFEndDateReasons.ToList();
+			}
+		}
+		public override object ConvertFromString(System.Globalization.CultureInfo culture, string text)
+		{
+			int tmp;
+
+			if (string.IsNullOrEmpty(text))
+			{
+				return null;
+			}
+			else if (int.TryParse(text, out tmp))
+			{
+				CC.Data.BNFEndDateReasons obj;
+				if (HttpContext.Current == null)
+				{
+					obj = bnfenddatereasons.Where(s => s.Id == tmp).SingleOrDefault();
+				}
+				else
+				{
+					obj = Cache.GetCachedList<CC.Data.BNFEndDateReasons>().Where(s => s.Id == tmp).SingleOrDefault();
+				}
+				if (obj != null)
+				{
+					return obj.Id;
+				}
+			}
+			else
+			{
+				CC.Data.BNFEndDateReasons obj;
+				if (HttpContext.Current == null)
+				{
+					obj = bnfenddatereasons.Where(s => s.Name.Equals(text, StringComparison.InvariantCultureIgnoreCase)).SingleOrDefault();
+				}
+				else
+				{
+					obj = Cache.GetCachedList<CC.Data.BNFEndDateReasons>().Where(s => s.Name.Equals(text, StringComparison.InvariantCultureIgnoreCase)).SingleOrDefault();
+				}
+				if (obj != null)
+				{
+					return obj.Id;
+				}
+			}
+
+			return null;
+		}
+		 }
+
+		class BirthCountryIdConverter : CsvHelper.TypeConversion.Int32Converter
 	{
         private List<CC.Data.BirthCountry> birthcountries;
         public BirthCountryIdConverter()

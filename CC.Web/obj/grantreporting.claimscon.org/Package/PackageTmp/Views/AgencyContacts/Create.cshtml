@@ -1,0 +1,42 @@
+﻿@model CC.Data.AgencyContacts
+<form action="@Url.Action("Create","AgencyContacts")" method="post" enctype="multipart/form-data">
+    @Html.ValidationSummary(true)
+    <fieldset>
+        <legend>AgencyContact</legend>
+
+        @Html.HiddenFor(model => model.ClientId)
+
+        <div class="editor-label">
+            @Html.LabelFor(model => model.ContactDate)
+        </div>
+        <div class="editor-field">
+            @Html.EditorFor(model => model.ContactDate)
+            @Html.ValidationMessageFor(model => model.ContactDate)
+        </div>
+
+        <div class="editor-label">
+            @Html.LabelFor(model => model.ReasonForContact)
+        </div>
+        <div class="editor-field">
+            @Html.EditorFor(model => model.ReasonForContact)
+            @Html.ValidationMessageFor(model => model.ReasonForContact)
+        </div>
+
+
+        <div class="editor-label">
+            @Html.LabelFor(model => model.Filename)
+        </div>
+        <div class="editor-field">
+            <input type="file" name="file" />
+        </div>
+
+        <p>
+            <input type="submit" value="Create" />
+        </p>
+    </fieldset>
+</form>
+
+<div>
+    @Html.ActionLink("Back to Client Details", "Details", "Clients", new { id = Model.ClientId }, null)
+</div>
+

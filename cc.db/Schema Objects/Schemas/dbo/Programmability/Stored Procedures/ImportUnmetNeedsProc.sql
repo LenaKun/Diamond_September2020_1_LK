@@ -23,10 +23,10 @@ AS
 	)
 	merge t  as target
 	using s as source  on source.ClientId = target.ClientId and source.StartDate = target.StartDate
-	when matched then update set WeeklyHours = source.WeeklyHours
+	when matched then update set WeeklyHours = source.WeeklyHours, UpdatedAt = GetDate(), UpdatedBy = @UserId
 	when not matched by target then 
 		insert (ClientId, StartDate, WeeklyHours)
-		values (source.ClientId, source.StartDate, source.WeeklyHours)
+		values (source.ClientId, source.StartDate, source.WeeklyHours, GetDate(), @userId)
 	output source.ClientId, source.StartDate into @t;
 
 	exec dbo.ImportUnmetNeedsCancelProc @importid

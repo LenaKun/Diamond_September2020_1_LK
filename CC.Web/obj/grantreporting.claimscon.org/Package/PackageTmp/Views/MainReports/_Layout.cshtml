@@ -7,10 +7,45 @@
 }
 @section SubMenu{
 
-	<ul id="subMenu" class="menu">
-		<li>@Html.ActionLink("Financial Reports List", "Index", "MainReports")</li>
-		@RenderSection("SubMenu", false)
-        <li><a href="https://grantreporting.claimscon.org/DiamondHelp/financial-reports/index.html" target="_blank">Help</a></li>
-	</ul>
+    <ul id="subMenu" class="menu">
+        <li>@Html.ActionLink("Financial Reports List", "Index", "MainReports")</li>
+        @RenderSection("SubMenu", false)
+        @*<li><a href="https://grantreporting.claimscon.org/DiamondHelp/financial-reports/index.html" target="_blank">Help</a></li>*@
+
+        @*@if (User.IsInRole("Admin") || User.IsInRole("SuperUser"))
+        {
+            <li><a href="https://grdev.claimscon.org/DiamondHelpDev/en/index.html?status=mod&content=financial-reports.html" target="_blank">New Help Version</a></li>
+        }
+        else
+        {
+            <li><a href="https://grdev.claimscon.org/DiamondHelpDev/en/index.html?status=normal&content=financial-reports.html" target="_blank">New Help Version</a></li>
+        }*@
+
+        @*@{
+            var username = this.Context.User.Identity.Name;
+        }
+        @if (User.IsInRole("Admin") || User.IsInRole("SuperUser"))
+        {
+            <li><a href="https://grdev.claimscon.org/DiamondHelpDev/en/index.html?status=mod&userid=@username&content=financial-reports.html" target="_blank">New Help Version</a></li>
+        }
+        else
+        {
+            <li><a href="https://grdev.claimscon.org/DiamondHelpDev/en/index.html?status=normal&userid=@username&content=financial-reports.html" target="_blank">New Help Version</a></li>
+        }*@
+
+        @*for production:*@
+                 @if (User.IsInRole("Admin")  || User.IsInRole("SuperUser"))
+                 {
+                     var username = this.Context.User.Identity.Name;
+           <li><a href="https://grantreporting.claimscon.org/DiamondHelp/en/index.html?status=mod&userid=@username&content=financial-reports.html" target="_blank">Help</a></li>
+                 }
+                 else
+                 {
+                     var username = this.Context.User.Identity.Name;
+        <li><a href="https://grantreporting.claimscon.org/DiamondHelp/en/index.html?status=normal&userid=@username&content=financial-reports.html" target="_blank">Help</a></li>
+                 }
+        @*<li><a href="https://grantreporting.claimscon.org/DiamondHelp/financial-reports/index.html" target="_blank">Help</a></li>*@
+        @*<li><a href="https://grdev.claimscon.org/DiamondHelpDev/client-management/index.html" target="_blank">Help_Test</a></li>*@
+    </ul>
 }
 @RenderBody()

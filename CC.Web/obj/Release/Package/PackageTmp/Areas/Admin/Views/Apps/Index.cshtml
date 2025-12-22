@@ -5,7 +5,7 @@
 
 <h2>@ViewBag.Title</h2>
 
-@if (@HttpContext.Current.User.IsInRole("admin"))
+@if (@HttpContext.Current.User.IsInRole("admin") || @HttpContext.Current.User.IsInRole("superuser"))
 {
     <p>
 	    @Html.ActionLink("Create New", "Create")
@@ -31,7 +31,8 @@
                 { sTitle: "Ser", mData: "AgencyGroupName" },
                 { sTitle: "Name", mData: "Name" },
                 { sTitle: "Agency Contribution", mData: "AgencyContribution" },
-                { sTitle: "CC Grant", mData: "CcGrant"},
+				{ sTitle: "CC Grant", mData: "CcGrant" },
+             
                 { sTitle: "Required Match", mData: "RequiredMatch"},
                 {
                 	sTitle: "Calendaric Year",
@@ -79,7 +80,7 @@
 		});
 	});
 </script>
-@if (HttpContext.Current.User.IsInRole("admin"))
+@*@if (HttpContext.Current.User.IsInRole("admin"))
 {
     <fieldset>
 	    <legend>Import</legend>
@@ -98,7 +99,7 @@
 	    </div>
 	    </form>
     </fieldset>
-}
+}*@
 <fieldset>
     <div class="editor-item">
         <button type="button" id="exportBtn">Export to Excel</button>

@@ -1,0 +1,44 @@
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Web\App_Data\dacpac\cc.db.dacpac
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Web\App_Data\dacpac\
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Web\App_Data\dacpac\cc.db.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\cc.db\obj\Release\Model.xml
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\cc.db\obj\Release\refactor.xml
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\cc.db\obj\Release\postdeploy.sql
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\cc.db\obj\Release\predeploy.sql
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\cc.db\obj\Release\cc.db.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Web\App_Data\dacpac\cc.db.dacpac
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Web\App_Data\dacpac\
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Web\App_Data\dacpac\cc.db.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\cc.db\obj\Release\cc.db.sqlproj.AssemblyReference.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\cc.db\obj\Release\Model.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\cc.db\obj\Release\refactor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\cc.db\obj\Release\postdeploy.sql
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\cc.db\obj\Release\predeploy.sql
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\cc.db\obj\Release\cc.db.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Web\App_Data\dacpac\cc.db.dacpac
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Web\App_Data\dacpac\
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Web\App_Data\dacpac\cc.db.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\cc.db\obj\Release\cc.db.sqlproj.AssemblyReference.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\cc.db\obj\Release\Model.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\cc.db\obj\Release\refactor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\cc.db\obj\Release\postdeploy.sql
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\cc.db\obj\Release\predeploy.sql
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\cc.db\obj\Release\cc.db.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Web\App_Data\dacpac\cc.db.dacpac
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Web\App_Data\dacpac\
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Web\App_Data\dacpac\cc.db.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\cc.db\obj\Release\cc.db.sqlproj.AssemblyReference.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\cc.db\obj\Release\Model.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\cc.db\obj\Release\refactor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\cc.db\obj\Release\postdeploy.sql
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\cc.db\obj\Release\predeploy.sql
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\cc.db\obj\Release\cc.db.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Web\App_Data\dacpac\cc.db.dacpac
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Web\App_Data\dacpac\
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Web\App_Data\dacpac\cc.db.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\cc.db\obj\Release\cc.db.sqlproj.AssemblyReference.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\cc.db\obj\Release\Model.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\cc.db\obj\Release\refactor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\cc.db\obj\Release\postdeploy.sql
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\cc.db\obj\Release\predeploy.sql
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\cc.db\obj\Release\cc.db.dll

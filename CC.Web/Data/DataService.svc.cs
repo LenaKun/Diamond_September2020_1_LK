@@ -39,7 +39,8 @@ namespace CC.Web.Data
 			config.SetEntitySetAccessRule("Services", EntitySetRights.AllRead);
 			config.SetEntitySetAccessRule("ServiceTypes", EntitySetRights.AllRead);
 			config.SetEntitySetAccessRule("EmergencyReportTypes", EntitySetRights.AllRead);
-			config.SetEntitySetAccessRule("Currencies", EntitySetRights.AllRead);
+            config.SetEntitySetAccessRule("EmergencyReportPurposeOfGrant", EntitySetRights.AllRead);
+            config.SetEntitySetAccessRule("Currencies", EntitySetRights.AllRead);
 			config.SetEntitySetAccessRule("BirthCountries", EntitySetRights.AllRead);
 			config.SetEntitySetAccessRule("CfsEndDateReasons", EntitySetRights.AllRead);
 			config.SetEntitySetAccessRule("AgencyOverRideReasons", EntitySetRights.AllRead);
@@ -114,5 +115,8 @@ namespace CC.Web.Data
 		{
 			return c => true;
 		}
-	}
+
+       
+
+    }
 }

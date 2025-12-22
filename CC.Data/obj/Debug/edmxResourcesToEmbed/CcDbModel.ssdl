@@ -45,6 +45,7 @@
     <Property Name="CfsDate" Type="datetime" />
     <Property Name="FluxxOrganizationId" Type="int" />
     <Property Name="FluxxOrganizationName" Type="nvarchar" MaxLength="255" />
+    <Property Name="FluxxId" Type="int" />
   </EntityType>
   <EntityType Name="AgencyOverRideReasons">
     <Key>
@@ -427,6 +428,10 @@
     <Property Name="MAF105Date" Type="datetime" />
     <Property Name="UnableToSign" Type="bit" Nullable="false" />
     <Property Name="HAS2Date" Type="datetime" />
+    <Property Name="NursingHome" Type="bit" Nullable="false" />
+    <Property Name="AssistedLiving" Type="bit" Nullable="false" />
+    <Property Name="NursingStartDate" Type="datetime" />
+    <Property Name="NursingEndDate" Type="datetime" />
   </EntityType>
   <EntityType Name="Comments">
     <Key>
@@ -637,6 +642,7 @@
     <Property Name="IsLandingPage" Type="bit" Nullable="false" />
     <Property Name="FileEnding" Type="nvarchar" MaxLength="50" Nullable="false" />
     <Property Name="Order" Type="float" Nullable="false" />
+    <Property Name="IsHelpPage" Type="bit" Nullable="false" />
   </EntityType>
   <EntityType Name="FunctionalityLevels">
     <Key>
@@ -647,7 +653,7 @@
     <Property Name="Active" Type="bit" Nullable="false" />
     <Property Name="MinScore" Type="decimal" Precision="9" Scale="2" Nullable="false" />
     <Property Name="MaxScore" Type="decimal" Precision="9" Scale="2" Nullable="false" />
-    <Property Name="HcHoursLimit" Type="int" Nullable="false" />
+    <Property Name="HcHoursLimit" Type="numeric" Precision="18" Scale="2" Nullable="false" />
     <Property Name="StartDate" Type="datetime" Nullable="false" />
     <Property Name="SubstractGovHours" Type="bit" Nullable="false" />
     <Property Name="RelatedLevel" Type="int" Nullable="false" />
@@ -661,7 +667,6 @@
     <Property Name="DiagnosticScore" Type="decimal" Precision="9" Scale="2" Nullable="false" />
     <Property Name="StartDate" Type="datetime" Nullable="false" />
     <Property Name="FunctionalityLevelId" Type="int" Nullable="false" />
-    <Property Name="Errors" Type="nvarchar(max)" />
     <Property Name="UpdatedAt" Type="datetime" Nullable="false" />
     <Property Name="UpdatedBy" Type="int" Nullable="false" />
   </EntityType>
@@ -902,6 +907,10 @@
     <Property Name="MAF105Date" Type="datetime" />
     <Property Name="UnableToSign" Type="bit" />
     <Property Name="HAS2Date" Type="datetime" />
+    <Property Name="NursingHome" Type="bit" />
+    <Property Name="AssistedLiving" Type="bit" />
+    <Property Name="NursingStartDate" Type="datetime" />
+    <Property Name="NursingEndDate" Type="datetime" />
   </EntityType>
   <EntityType Name="ImportFunctionalityScores">
     <Key>
@@ -918,7 +927,7 @@
     <Property Name="UpdatedBy" Type="int" Nullable="false" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.ImportGovHcHours' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.ImportGovHcHours' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="ImportGovHcHours">
     <Key>
       <PropertyRef Name="ImportId" />
@@ -955,7 +964,7 @@ warning 6002: The table/view 'cc_dev.dbo.ImportGovHcHours' does not have a prima
     <Property Name="StartedAt" Type="datetime" Nullable="false" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.ImportUnmetNeeds' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.ImportUnmetNeeds' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="ImportUnmetNeeds">
     <Key>
       <PropertyRef Name="ImportId" />
@@ -969,7 +978,7 @@ warning 6002: The table/view 'cc_dev.dbo.ImportUnmetNeeds' does not have a prima
     <Property Name="WeeklyHours" Type="decimal" Precision="9" Scale="2" Nullable="false" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.ImportUnmetNeedsOther' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.ImportUnmetNeedsOther' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="ImportUnmetNeedsOther">
     <Key>
       <PropertyRef Name="ImportId" />
@@ -1589,12 +1598,14 @@ warning 6002: The table/view 'cc_dev.dbo.ImportUnmetNeedsOther' does not have a 
     <Property Name="Disabled" Type="bit" Nullable="false" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.HcCapsMonthlyTableRaw' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.HcCapsMonthlyTableRaw' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="HcCapsMonthlyTableRaw">
     <Key>
       <PropertyRef Name="ClientId" />
       <PropertyRef Name="AgencyGroupId" />
       <PropertyRef Name="GovHcHours" />
+      <PropertyRef Name="HcHours" />
+      <PropertyRef Name="SubstractGovHours" />
     </Key>
     <Property Name="ClientId" Type="int" Nullable="false" />
     <Property Name="AgencyGroupId" Type="int" Nullable="false" />
@@ -1603,11 +1614,13 @@ warning 6002: The table/view 'cc_dev.dbo.HcCapsMonthlyTableRaw' does not have a 
     <Property Name="JoinDate" Type="date" />
     <Property Name="LeaveDate" Type="date" />
     <Property Name="DeceasedDate" Type="date" />
-    <Property Name="HcCap" Type="decimal" Precision="13" Scale="2" />
+    <Property Name="HcCap" Type="numeric" Precision="19" Scale="2" />
     <Property Name="GovHcHours" Type="decimal" Precision="9" Scale="2" Nullable="false" />
+    <Property Name="HcHours" Type="numeric" Precision="18" Scale="2" Nullable="false" />
+    <Property Name="SubstractGovHours" Type="bit" Nullable="false" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.HcCapsTableRaw' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.HcCapsTableRaw' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="HcCapsTableRaw">
     <Key>
       <PropertyRef Name="ClientId" />
@@ -1637,7 +1650,37 @@ warning 6002: The table/view 'cc_dev.dbo.HcCapsTableRaw' does not have a primary
     <Property Name="Maf105" Type="int" Nullable="false" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.HcCapsTableRaw_Original' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.HcCapsTableRaw_2022' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+  <EntityType Name="HcCapsTableRaw_2022">
+    <Key>
+      <PropertyRef Name="ClientId" />
+      <PropertyRef Name="AgencyGroupId" />
+      <PropertyRef Name="FunctionalityLevelId" />
+      <PropertyRef Name="Has2" />
+      <PropertyRef Name="Maf" />
+      <PropertyRef Name="Maf105" />
+    </Key>
+    <Property Name="ClientId" Type="int" Nullable="false" />
+    <Property Name="AgencyGroupId" Type="int" Nullable="false" />
+    <Property Name="StartDate" Type="date" />
+    <Property Name="EndDate" Type="date" />
+    <Property Name="JoinDate" Type="date" />
+    <Property Name="LeaveDate" Type="date" />
+    <Property Name="DeceasedDate" Type="date" />
+    <Property Name="HcCap" Type="numeric" Precision="19" Scale="2" />
+    <Property Name="HospiceCareCap" Type="numeric" Precision="20" Scale="2" />
+    <Property Name="GovHcHours" Type="decimal" Precision="9" Scale="2" />
+    <Property Name="HasStatusId" Type="int" />
+    <Property Name="FunctionalityLevelId" Type="int" Nullable="false" />
+    <Property Name="gfhours" Type="decimal" Precision="9" Scale="2" />
+    <Property Name="Has2" Type="int" Nullable="false" />
+    <Property Name="Maf" Type="int" Nullable="false" />
+    <Property Name="Maf105" Type="int" Nullable="false" />
+    <Property Name="gfstartdate" Type="date" />
+    <Property Name="gfenddate" Type="date" />
+  </EntityType>
+  <!--Errors Found During Generation:
+warning 6002: The table/view 'cc_qa.dbo.HcCapsTableRaw_Original' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="HcCapsTableRaw_Original">
     <Key>
       <PropertyRef Name="ClientId" />
@@ -1665,7 +1708,7 @@ warning 6002: The table/view 'cc_dev.dbo.HcCapsTableRaw_Original' does not have 
     <Property Name="Maf105" Type="int" Nullable="false" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.ValidClientView' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.ValidClientView' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="ValidClientView">
     <Key>
       <PropertyRef Name="ImportId" />
@@ -1741,9 +1784,11 @@ warning 6002: The table/view 'cc_dev.dbo.ValidClientView' does not have a primar
     <Property Name="MAF105Date" Type="datetime" />
     <Property Name="HAS2Date" Type="datetime" />
     <Property Name="UnableToSign" Type="bit" />
+    <Property Name="NursingHome" Type="bit" />
+    <Property Name="AssistedLiving" Type="bit" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.ValidExistingClientsView' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.ValidExistingClientsView' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="ValidExistingClientsView">
     <Key>
       <PropertyRef Name="ImportId" />
@@ -1813,9 +1858,11 @@ warning 6002: The table/view 'cc_dev.dbo.ValidExistingClientsView' does not have
     <Property Name="MAF105Date" Type="datetime" />
     <Property Name="HAS2Date" Type="datetime" />
     <Property Name="UnableToSign" Type="bit" />
+    <Property Name="NursingHome" Type="bit" />
+    <Property Name="AssistedLiving" Type="bit" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.viewAppExchangeRates' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.viewAppExchangeRates' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="viewAppExchangeRates">
     <Key>
       <PropertyRef Name="AppId" />
@@ -1826,13 +1873,15 @@ warning 6002: The table/view 'cc_dev.dbo.viewAppExchangeRates' does not have a p
     <Property Name="Value" Type="decimal" Precision="38" Scale="19" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.viewClientDetails' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.viewClientDetails' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="viewClientDetails">
     <Key>
       <PropertyRef Name="CCID" />
       <PropertyRef Name="HomecareWaitlist" />
       <PropertyRef Name="OtherServicesWaitlist" />
       <PropertyRef Name="UnableToSign" />
+      <PropertyRef Name="NursingHome" />
+      <PropertyRef Name="AssistedLiving" />
     </Key>
     <Property Name="AgencyId" Type="int" Nullable="false" />
     <Property Name="RegionId" Type="int" />
@@ -1878,7 +1927,7 @@ warning 6002: The table/view 'cc_dev.dbo.viewClientDetails' does not have a prim
     <Property Name="FunctionalityLevelName" Type="nvarchar" MaxLength="50" />
     <Property Name="GrandfatheredHours" Type="decimal" Precision="9" Scale="2" />
     <Property Name="GFStartDate" Type="date" />
-    <Property Name="GFType" Type="varchar" MaxLength="13" Nullable="false" />
+    <Property Name="GFType" Type="varchar" MaxLength="11" Nullable="false" />
     <Property Name="ApprovalStatus" Type="nvarchar" MaxLength="255" />
     <Property Name="NaziPersecutionDetails" Type="nvarchar" MaxLength="255" />
     <Property Name="CompensationProgram" Type="nvarchar" MaxLength="50" />
@@ -1911,9 +1960,13 @@ warning 6002: The table/view 'cc_dev.dbo.viewClientDetails' does not have a prim
     <Property Name="CareReceivedVia" Type="nvarchar" MaxLength="255" />
     <Property Name="CareReceivedId" Type="int" />
     <Property Name="UnableToSign" Type="bit" Nullable="false" />
+    <Property Name="NursingHome" Type="bit" Nullable="false" />
+    <Property Name="NursingStartDate" Type="datetime" />
+    <Property Name="NursingEndDate" Type="datetime" />
+    <Property Name="AssistedLiving" Type="bit" Nullable="false" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.ViewClientReports' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.ViewClientReports' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="ViewClientReports">
     <Key>
       <PropertyRef Name="SubReportId" />
@@ -1932,7 +1985,7 @@ warning 6002: The table/view 'cc_dev.dbo.ViewClientReports' does not have a prim
     <Property Name="TotalAmount" Type="decimal" Precision="30" Scale="10" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.viewClientReportsEst' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.viewClientReportsEst' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="viewClientReportsEst">
     <Key>
       <PropertyRef Name="SubReportId" />
@@ -1953,7 +2006,7 @@ warning 6002: The table/view 'cc_dev.dbo.viewClientReportsEst' does not have a p
     <Property Name="EstReportDate" Type="date" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.ViewClientsServiceDate_New' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.ViewClientsServiceDate_New' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="ViewClientsServiceDate_New">
     <Key>
       <PropertyRef Name="ClientId" />
@@ -1964,7 +2017,7 @@ warning 6002: The table/view 'cc_dev.dbo.ViewClientsServiceDate_New' does not ha
     <Property Name="IsHomecare" Type="bit" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.viewDatesHistory' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.viewDatesHistory' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="viewDatesHistory">
     <Key>
       <PropertyRef Name="Id" />
@@ -1984,7 +2037,7 @@ warning 6002: The table/view 'cc_dev.dbo.viewDatesHistory' does not have a prima
     <Property Name="UpdateDate" Type="smalldatetime" Nullable="false" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.viewDeceasedDateEntryReport' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.viewDeceasedDateEntryReport' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="viewDeceasedDateEntryReport">
     <Key>
       <PropertyRef Name="ClientId" />
@@ -2003,7 +2056,7 @@ warning 6002: The table/view 'cc_dev.dbo.viewDeceasedDateEntryReport' does not h
     <Property Name="UpdateDate" Type="smalldatetime" Nullable="false" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.viewFinancialReportApprovalStatusReport' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.viewFinancialReportApprovalStatusReport' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="viewFinancialReportApprovalStatusReport">
     <Key>
       <PropertyRef Name="MainReportId" />
@@ -2031,7 +2084,7 @@ warning 6002: The table/view 'cc_dev.dbo.viewFinancialReportApprovalStatusReport
     <Property Name="OldStatusId" Type="int" Nullable="false" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.viewFinancialSummary_Details' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.viewFinancialSummary_Details' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="viewFinancialSummary_Details">
     <Key>
       <PropertyRef Name="SubReportId" />
@@ -2077,7 +2130,7 @@ warning 6002: The table/view 'cc_dev.dbo.viewFinancialSummary_Details' does not 
     <Property Name="IsSubmitted" Type="bit" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.viewFunctionalityScoreChangeReport' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.viewFunctionalityScoreChangeReport' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="viewFunctionalityScoreChangeReport">
     <Key>
       <PropertyRef Name="ClientId" />
@@ -2099,7 +2152,7 @@ warning 6002: The table/view 'cc_dev.dbo.viewFunctionalityScoreChangeReport' doe
     <Property Name="StartDate" Type="datetime" Nullable="false" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.viewGgQuarterlyHcFls' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.viewGgQuarterlyHcFls' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="viewGgQuarterlyHcFls">
     <Key>
       <PropertyRef Name="FundId" />
@@ -2117,7 +2170,7 @@ warning 6002: The table/view 'cc_dev.dbo.viewGgQuarterlyHcFls' does not have a p
     <Property Name="RepQuarter" Type="int" Nullable="false" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.viewHc' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.viewHc' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="viewHc">
     <Key>
       <PropertyRef Name="mrid" />
@@ -2138,7 +2191,7 @@ warning 6002: The table/view 'cc_dev.dbo.viewHc' does not have a primary key def
     <Property Name="quantity" Type="decimal" Precision="18" Scale="6" Nullable="false" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.viewHcPlus' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.viewHcPlus' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="viewHcPlus">
     <Key>
       <PropertyRef Name="ClientId" />
@@ -2153,7 +2206,7 @@ warning 6002: The table/view 'cc_dev.dbo.viewHcPlus' does not have a primary key
     <Property Name="WC" Type="decimal" Precision="38" Scale="6" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.viewMonths' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.viewMonths' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="viewMonths">
     <Key>
       <PropertyRef Name="m" />
@@ -2161,7 +2214,7 @@ warning 6002: The table/view 'cc_dev.dbo.viewMonths' does not have a primary key
     <Property Name="m" Type="int" Nullable="false" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.viewScRepSource' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.viewScRepSource' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="viewScRepSource">
     <Key>
       <PropertyRef Name="subreportid" />
@@ -2176,12 +2229,13 @@ warning 6002: The table/view 'cc_dev.dbo.viewScRepSource' does not have a primar
     <Property Name="Amount" Type="money" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.dbo.viewSubreportAmounts' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.dbo.viewSubreportAmounts' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="viewSubreportAmounts">
     <Key>
       <PropertyRef Name="id" />
       <PropertyRef Name="MainReportId" />
       <PropertyRef Name="AppBudgetServiceId" />
+      <PropertyRef Name="ServiceId" />
     </Key>
     <Property Name="id" Type="int" Nullable="false" />
     <Property Name="MainReportId" Type="int" Nullable="false" />
@@ -2192,9 +2246,10 @@ warning 6002: The table/view 'cc_dev.dbo.viewSubreportAmounts' does not have a p
     <Property Name="Quantity" Type="decimal" Precision="38" Scale="6" />
     <Property Name="ClientReportsCount" Type="int" />
     <Property Name="EstAmountPerClient" Type="money" />
+    <Property Name="ServiceId" Type="int" Nullable="false" />
   </EntityType>
   <!--Errors Found During Generation:
-warning 6002: The table/view 'cc_dev.rep.viewFinSumDet' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+warning 6002: The table/view 'cc_qa.rep.viewFinSumDet' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
   <EntityType Name="viewFinSumDet">
     <Key>
       <PropertyRef Name="SubReportId" />
@@ -2229,6 +2284,7 @@ warning 6002: The table/view 'cc_dev.rep.viewFinSumDet' does not have a primary 
     <Property Name="ClientId" Type="int" Nullable="false" />
     <Property Name="Quantity" Type="smallmoney" />
     <Property Name="Amount" Type="money" />
+    <Property Name="Total" Type="money" />
     <Property Name="MainReportId" Type="int" Nullable="false" />
     <Property Name="ServiceId" Type="int" Nullable="false" />
     <Property Name="ServiceName" Type="nvarchar" MaxLength="255" Nullable="false" />
@@ -2256,6 +2312,7 @@ warning 6002: The table/view 'cc_dev.rep.viewFinSumDet' does not have a primary 
     <Property Name="ExcludeFromReports" Type="bit" Nullable="false" />
     <Property Name="FirstName" Type="nvarchar" MaxLength="50" Nullable="false" />
     <Property Name="LastName" Type="nvarchar" MaxLength="50" Nullable="false" />
+    <Property Name="Remarks" Type="nvarchar" MaxLength="255" />
     <Property Name="MasterId" Type="int" />
   </EntityType>
   <Association Name="FK__Agencies__GroupI__526F16A8">
@@ -2706,7 +2763,19 @@ warning 6002: The table/view 'cc_dev.rep.viewFinSumDet' does not have a primary 
       </Dependent>
     </ReferentialConstraint>
   </Association>
-  <Association Name="FK__Functiona__Relat__70BE939E">
+  <Association Name="FK__Functiona__Relat__5224FDE5">
+    <End Role="RelatedFunctionalityLevels" Type="Self.RelatedFunctionalityLevels" Multiplicity="1" />
+    <End Role="FunctionalityLevels" Type="Self.FunctionalityLevels" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="RelatedFunctionalityLevels">
+        <PropertyRef Name="Id" />
+      </Principal>
+      <Dependent Role="FunctionalityLevels">
+        <PropertyRef Name="RelatedLevel" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Functiona__Relat__5319221E">
     <End Role="RelatedFunctionalityLevels" Type="Self.RelatedFunctionalityLevels" Multiplicity="1" />
     <End Role="FunctionalityLevels" Type="Self.FunctionalityLevels" Multiplicity="*" />
     <ReferentialConstraint>
@@ -4337,6 +4406,11 @@ warning 6002: The table/view 'cc_dev.rep.viewFinSumDet' does not have a primary 
     <Parameter Name="checkPeriodStart" Type="datetime" Mode="In" />
     <Parameter Name="checkPeriodEnd" Type="datetime" Mode="In" />
   </Function>
+  <Function Name="HcCapLeaveDate_2021" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" ReturnType="decimal">
+    <Parameter Name="clientId" Type="int" Mode="In" />
+    <Parameter Name="checkPeriodStart" Type="datetime" Mode="In" />
+    <Parameter Name="checkPeriodEnd" Type="datetime" Mode="In" />
+  </Function>
   <Function Name="HcCapWithoutCarry" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" ReturnType="decimal">
     <Parameter Name="clientId" Type="int" Mode="In" />
     <Parameter Name="checkPeriodStart" Type="datetime" Mode="In" />
@@ -4588,6 +4662,11 @@ warning 6002: The table/view 'cc_dev.rep.viewFinSumDet' does not have a primary 
     <Parameter Name="checkPeriodStart" Type="date" Mode="In" />
     <Parameter Name="checkPeriodEnd" Type="date" Mode="In" />
   </Function>
+  <Function Name="spHcCapsTableRaw_2022" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="clientid" Type="int" Mode="In" />
+    <Parameter Name="checkPeriodStart" Type="date" Mode="In" />
+    <Parameter Name="checkPeriodEnd" Type="date" Mode="In" />
+  </Function>
   <Function Name="spHcCapsTableRawBefore2021" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
     <Parameter Name="clientid" Type="int" Mode="In" />
     <Parameter Name="checkPeriodStart" Type="date" Mode="In" />
@@ -4803,7 +4882,9 @@ FROM [dbo].[ImportUnmetNeedsOther] AS [ImportUnmetNeedsOther]</DefiningQuery>
 [HcCapsMonthlyTableRaw].[LeaveDate] AS [LeaveDate], 
 [HcCapsMonthlyTableRaw].[DeceasedDate] AS [DeceasedDate], 
 [HcCapsMonthlyTableRaw].[HcCap] AS [HcCap], 
-[HcCapsMonthlyTableRaw].[GovHcHours] AS [GovHcHours]
+[HcCapsMonthlyTableRaw].[GovHcHours] AS [GovHcHours], 
+[HcCapsMonthlyTableRaw].[HcHours] AS [HcHours], 
+[HcCapsMonthlyTableRaw].[SubstractGovHours] AS [SubstractGovHours]
 FROM [dbo].[HcCapsMonthlyTableRaw] AS [HcCapsMonthlyTableRaw]</DefiningQuery>
     </EntitySet>
     <EntitySet Name="HcCapsTableRaw" EntityType="Self.HcCapsTableRaw" store:Type="Views" store:Schema="dbo">
@@ -4825,6 +4906,28 @@ FROM [dbo].[HcCapsMonthlyTableRaw] AS [HcCapsMonthlyTableRaw]</DefiningQuery>
 [HcCapsTableRaw].[Maf] AS [Maf], 
 [HcCapsTableRaw].[Maf105] AS [Maf105]
 FROM [dbo].[HcCapsTableRaw] AS [HcCapsTableRaw]</DefiningQuery>
+    </EntitySet>
+    <EntitySet Name="HcCapsTableRaw_2022" EntityType="Self.HcCapsTableRaw_2022" store:Type="Views" store:Schema="dbo">
+      <DefiningQuery>SELECT 
+[HcCapsTableRaw_2022].[ClientId] AS [ClientId], 
+[HcCapsTableRaw_2022].[AgencyGroupId] AS [AgencyGroupId], 
+[HcCapsTableRaw_2022].[StartDate] AS [StartDate], 
+[HcCapsTableRaw_2022].[EndDate] AS [EndDate], 
+[HcCapsTableRaw_2022].[JoinDate] AS [JoinDate], 
+[HcCapsTableRaw_2022].[LeaveDate] AS [LeaveDate], 
+[HcCapsTableRaw_2022].[DeceasedDate] AS [DeceasedDate], 
+[HcCapsTableRaw_2022].[HcCap] AS [HcCap], 
+[HcCapsTableRaw_2022].[HospiceCareCap] AS [HospiceCareCap], 
+[HcCapsTableRaw_2022].[GovHcHours] AS [GovHcHours], 
+[HcCapsTableRaw_2022].[HasStatusId] AS [HasStatusId], 
+[HcCapsTableRaw_2022].[FunctionalityLevelId] AS [FunctionalityLevelId], 
+[HcCapsTableRaw_2022].[gfhours] AS [gfhours], 
+[HcCapsTableRaw_2022].[Has2] AS [Has2], 
+[HcCapsTableRaw_2022].[Maf] AS [Maf], 
+[HcCapsTableRaw_2022].[Maf105] AS [Maf105], 
+[HcCapsTableRaw_2022].[gfstartdate] AS [gfstartdate], 
+[HcCapsTableRaw_2022].[gfenddate] AS [gfenddate]
+FROM [dbo].[HcCapsTableRaw_2022] AS [HcCapsTableRaw_2022]</DefiningQuery>
     </EntitySet>
     <EntitySet Name="HcCapsTableRaw_Original" EntityType="Self.HcCapsTableRaw_Original" store:Type="Views" store:Schema="dbo">
       <DefiningQuery>SELECT 
@@ -4910,7 +5013,9 @@ FROM [dbo].[HcCapsTableRaw_Original] AS [HcCapsTableRaw_Original]</DefiningQuery
 [ValidClientView].[MAFDate] AS [MAFDate], 
 [ValidClientView].[MAF105Date] AS [MAF105Date], 
 [ValidClientView].[HAS2Date] AS [HAS2Date], 
-[ValidClientView].[UnableToSign] AS [UnableToSign]
+[ValidClientView].[UnableToSign] AS [UnableToSign], 
+[ValidClientView].[NursingHome] AS [NursingHome], 
+[ValidClientView].[AssistedLiving] AS [AssistedLiving]
 FROM [dbo].[ValidClientView] AS [ValidClientView]</DefiningQuery>
     </EntitySet>
     <EntitySet Name="ValidExistingClientsView" EntityType="Self.ValidExistingClientsView" store:Type="Views" store:Schema="dbo">
@@ -4977,7 +5082,9 @@ FROM [dbo].[ValidClientView] AS [ValidClientView]</DefiningQuery>
 [ValidExistingClientsView].[MAFDate] AS [MAFDate], 
 [ValidExistingClientsView].[MAF105Date] AS [MAF105Date], 
 [ValidExistingClientsView].[HAS2Date] AS [HAS2Date], 
-[ValidExistingClientsView].[UnableToSign] AS [UnableToSign]
+[ValidExistingClientsView].[UnableToSign] AS [UnableToSign], 
+[ValidExistingClientsView].[NursingHome] AS [NursingHome], 
+[ValidExistingClientsView].[AssistedLiving] AS [AssistedLiving]
 FROM [dbo].[ValidExistingClientsView] AS [ValidExistingClientsView]</DefiningQuery>
     </EntitySet>
     <EntitySet Name="viewAppExchangeRates" EntityType="Self.viewAppExchangeRates" store:Type="Views" store:Schema="dbo">
@@ -5065,7 +5172,11 @@ FROM [dbo].[viewAppExchangeRates] AS [viewAppExchangeRates]</DefiningQuery>
 [viewClientDetails].[CommPrefsId] AS [CommPrefsId], 
 [viewClientDetails].[CareReceivedVia] AS [CareReceivedVia], 
 [viewClientDetails].[CareReceivedId] AS [CareReceivedId], 
-[viewClientDetails].[UnableToSign] AS [UnableToSign]
+[viewClientDetails].[UnableToSign] AS [UnableToSign], 
+[viewClientDetails].[NursingHome] AS [NursingHome], 
+[viewClientDetails].[NursingStartDate] AS [NursingStartDate], 
+[viewClientDetails].[NursingEndDate] AS [NursingEndDate], 
+[viewClientDetails].[AssistedLiving] AS [AssistedLiving]
 FROM [dbo].[viewClientDetails] AS [viewClientDetails]</DefiningQuery>
     </EntitySet>
     <EntitySet Name="ViewClientReports" EntityType="Self.ViewClientReports" store:Type="Views" store:Schema="dbo">
@@ -5241,7 +5352,8 @@ FROM [dbo].[viewScRepSource] AS [viewScRepSource]</DefiningQuery>
 [viewSubreportAmounts].[Amount] AS [Amount], 
 [viewSubreportAmounts].[Quantity] AS [Quantity], 
 [viewSubreportAmounts].[ClientReportsCount] AS [ClientReportsCount], 
-[viewSubreportAmounts].[EstAmountPerClient] AS [EstAmountPerClient]
+[viewSubreportAmounts].[EstAmountPerClient] AS [EstAmountPerClient], 
+[viewSubreportAmounts].[ServiceId] AS [ServiceId]
 FROM [dbo].[viewSubreportAmounts] AS [viewSubreportAmounts]</DefiningQuery>
     </EntitySet>
     <EntitySet Name="viewFinSumDet" EntityType="Self.viewFinSumDet" store:Type="Views" store:Schema="rep">
@@ -5250,6 +5362,7 @@ FROM [dbo].[viewSubreportAmounts] AS [viewSubreportAmounts]</DefiningQuery>
 [viewFinSumDet].[ClientId] AS [ClientId], 
 [viewFinSumDet].[Quantity] AS [Quantity], 
 [viewFinSumDet].[Amount] AS [Amount], 
+[viewFinSumDet].[Total] AS [Total], 
 [viewFinSumDet].[MainReportId] AS [MainReportId], 
 [viewFinSumDet].[ServiceId] AS [ServiceId], 
 [viewFinSumDet].[ServiceName] AS [ServiceName], 
@@ -5277,6 +5390,7 @@ FROM [dbo].[viewSubreportAmounts] AS [viewSubreportAmounts]</DefiningQuery>
 [viewFinSumDet].[ExcludeFromReports] AS [ExcludeFromReports], 
 [viewFinSumDet].[FirstName] AS [FirstName], 
 [viewFinSumDet].[LastName] AS [LastName], 
+[viewFinSumDet].[Remarks] AS [Remarks], 
 [viewFinSumDet].[MasterId] AS [MasterId]
 FROM [rep].[viewFinSumDet] AS [viewFinSumDet]</DefiningQuery>
     </EntitySet>
@@ -5428,7 +5542,11 @@ FROM [rep].[viewFinSumDet] AS [viewFinSumDet]</DefiningQuery>
       <End Role="EmergencyReportTypes" EntitySet="EmergencyReportTypes" />
       <End Role="EmergencyReports" EntitySet="EmergencyReports" />
     </AssociationSet>
-    <AssociationSet Name="FK__Functiona__Relat__70BE939E" Association="Self.FK__Functiona__Relat__70BE939E">
+    <AssociationSet Name="FK__Functiona__Relat__5224FDE5" Association="Self.FK__Functiona__Relat__5224FDE5">
+      <End Role="RelatedFunctionalityLevels" EntitySet="RelatedFunctionalityLevels" />
+      <End Role="FunctionalityLevels" EntitySet="FunctionalityLevels" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Functiona__Relat__5319221E" Association="Self.FK__Functiona__Relat__5319221E">
       <End Role="RelatedFunctionalityLevels" EntitySet="RelatedFunctionalityLevels" />
       <End Role="FunctionalityLevels" EntitySet="FunctionalityLevels" />
     </AssociationSet>

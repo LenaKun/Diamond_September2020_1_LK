@@ -19,10 +19,10 @@ namespace CC.Web.Models
             public string Currency { get; set; }
             [Display(Name = "CC grant")]
             public decimal? CCGrant { get; set; }
-             [Display(Name = "% of time spent on CC program")]
-            public decimal? TimeSpentOnCCPercentage {get;set;}
-             [Display(Name = "Agency Portion of Salary")]
-             public decimal? ServiceSalaryPortionPercentage { get; set; }
+            // [Display(Name = "% of time spent on CC program")]
+          //  public decimal? TimeSpentOnCCPercentage {get;set;}
+           //  [Display(Name = "Agency Portion of Salary")]
+           //  public decimal? ServiceSalaryPortionPercentage { get; set; }
          
         }
     }

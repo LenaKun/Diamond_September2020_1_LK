@@ -171,7 +171,12 @@ namespace CC.Data
             get;
             set;
         }
-    
+
+        public virtual Nullable<decimal> AllowableMaxHcCaseManagementPersonnel
+        {
+            get;
+            set;
+        }
         public virtual Nullable<decimal> MaxServicesPersonnelOther
         {
             get;
@@ -191,6 +196,18 @@ namespace CC.Data
         }
     
         public virtual Nullable<int> FuneralExpenses
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<decimal> AllowableHcCapCaseManagementPersonnel
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<decimal> BNFGrant
         {
             get;
             set;

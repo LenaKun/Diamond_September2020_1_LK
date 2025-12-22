@@ -20,7 +20,7 @@ namespace CC.Data.Services
 		{
 			get
 			{
-				return c => c.GGReportedCount > 0;
+				return c => (c.GGReportedCount > 0 || c.BMFViewOverride == 1);
 			
 			}
 		}
@@ -131,7 +131,15 @@ namespace CC.Data.Services
 			}
 		}
 
-		public override Expression<Func<EmergencyReport, bool>> EmergencyReportsFilter
+        public override bool ShowDuplicatesNavigation
+        {
+            get
+            {
+                return true;
+            }
+        }
+
+        public override Expression<Func<EmergencyReport, bool>> EmergencyReportsFilter
 		{
 			get
 			{

@@ -396,6 +396,24 @@ namespace CC.Data
             get;
             set;
         }
+    
+        public virtual Nullable<bool> NursingHome
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<bool> AssistedLiving
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<int> KibbutzMoshav
+        {
+            get;
+            set;
+        }
 
         #endregion
 

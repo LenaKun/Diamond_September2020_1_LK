@@ -43,6 +43,17 @@
             </td>
         </tr>
         <tr>
+            <th>SER</th>
+            <td>
+                @Html.DropDownListFor(
+                    f => f.GroupId,
+                    (ViewBag.AgencyGroups as IEnumerable<SelectListItem>) ?? Enumerable.Empty<SelectListItem>(),
+                    "-- Select SER --"
+                )
+                @Html.ValidationMessageFor(f => f.GroupId)
+            </td>
+        </tr>
+        <tr>
             <th>
                 @Html.LabelFor(f => f.Level)
             </th>
@@ -61,18 +72,37 @@
     </table>
     <button type="submit">Submit</button>
 
+    @*<div class="floatContainer">
+            <h3>Countries</h3>
+
+            @foreach (IEnumerable<SelectListItem> partition in ((IEnumerable<SelectListItem>)ViewBag.Countries).ToList().Partition(3))
+            {
+                <div style="float:left; width: 30%">
+                    @foreach (SelectListItem item in partition)
+                    {
+                        <div>
+                            <input type="checkbox" name="cIds" value="@item.Value" id="@string.Format("c{0}",item.Value)"
+                                   @if (item.Selected) { @("checked='checked'") ; } />
+                            <label for="@string.Format("c{0}",item.Value)">@item.Text</label>
+                        </div>
+                    }
+                </div>
+            }
+        </div>*@
+
+    //Ryan changes
+    @Html.HiddenFor(f => f.CountryId, new { id = "CountryId" })
     <div class="floatContainer">
         <h3>Countries</h3>
-
-        @foreach (IEnumerable<SelectListItem> partition in ((IEnumerable<SelectListItem>)ViewBag.Countries).ToList().Partition(3))
+        @foreach (var partition in ((IEnumerable<SelectListItem>)ViewBag.Countries).ToList().Partition(3))
         {
             <div style="float:left; width: 30%">
-                @foreach (SelectListItem item in partition)
+                @foreach (var item in partition)
                 {
                     <div>
-                        <input type="checkbox" name="cIds" value="@item.Value" id="@string.Format("c{0}",item.Value)"
-                               @if (item.Selected) { @("checked='checked'") ; } />
-                        <label for="@string.Format("c{0}",item.Value)">@item.Text</label>
+                        <input type="checkbox" name="cIds" value="@item.Value" id="@("c" + item.Value)"
+                               @(item.Selected ? "checked='checked'" : "") />
+                        <label for="@("c" + item.Value)">@item.Text</label>
                     </div>
                 }
             </div>
@@ -82,4 +112,49 @@
     <p>
         <button type="submit">Submit</button>
     </p>
+
+    //Ryan changes
+    <script>
+        (function () {
+          // GroupId -> CountryId map
+          var groupToCountry = {};
+          @foreach (var m in (IEnumerable<CC.Web.Areas.Admin.Controllers.CfsAmountsController.GroupCountryMap>)
+                              (ViewBag.GroupToCountry ?? Enumerable.Empty<CC.Web.Areas.Admin.Controllers.CfsAmountsController.GroupCountryMap>()))
+          {
+        @:  groupToCountry[@m.GroupId] = @m.CountryId;
+          }
+
+          var ddlGroup      = document.getElementById("GroupId");   // DropDownListFor gives id="GroupId"
+          var hiddenCountry = document.getElementById("CountryId");
+          var boxes         = document.querySelectorAll("input[name='cIds']");
+
+          function tickCountry(countryId) {
+            boxes.forEach(function (b) { b.checked = (b.value == String(countryId)); });
+          }
+
+          function setCountryFromSer() {
+            if (!ddlGroup) return;
+            var gid = ddlGroup.value;
+            if (!gid) return; // "-- Select SER --" chosen: leave current country as-is (Edit allowed)
+            var cid = groupToCountry[gid];
+            if (cid) {
+              if (hiddenCountry) hiddenCountry.value = cid;
+              tickCountry(cid);
+            } else {
+              // no mapping (shouldn't happen): clear selection
+              if (hiddenCountry) hiddenCountry.value = "";
+              tickCountry("");
+            }
+          }
+
+          if (ddlGroup)
+          {
+            ddlGroup.addEventListener("change", setCountryFromSer);
+          }
+
+          setCountryFromSer();
+        })();
+    </script>
+
+
 }

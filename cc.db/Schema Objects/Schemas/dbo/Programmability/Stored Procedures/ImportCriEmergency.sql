@@ -22,7 +22,7 @@ AS
 	where 
 			(i.ImportId=@iid and i.ReportTypeId=6) and	--relevant import id and type=emergency 
 			(c.JoinDate < mr.[End]) and --client joined the agency berfore main report end
-			(dbo.fnRepDateValid(c.LeaveDate, c.DeceasedDate,  coalesce(i.Date,mr.[End]), i.remarks, iif(c.AustrianEligible=1 or c.RomanianEligible=1,1,0)) = 1) and
+			(dbo.fnRepDateValid(c.LeaveDate, c.DeceasedDate,appbudgetservices.serviceid,  coalesce(i.Date,mr.[End]), i.remarks, iif(c.AustrianEligible=1 or c.RomanianEligible=1,1,0)) = 1) and
 			(c.AgencyId = appbudgetservices.AgencyId) and --not supposed to happen
 			(i.[Date] between mr.[Start] and mr.[End])
 

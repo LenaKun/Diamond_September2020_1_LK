@@ -83,7 +83,9 @@ AS
 				HcHours
 		end
 		as HcCap,
-		GovHcHours
+		GovHcHours,
+		t.HcHours, --Lena
+		SubstractGovHours
 	from
 	(
 			select c.ClientId as ClientId, c.AgencyGroupId,
@@ -122,5 +124,10 @@ AS
 			cfs.EndDate is null and cfs.StartDate <= hcep.StartDate
 		)
 	) as t where (EndDate is null or StartDate < EndDate)
+
+GO
+
+
+
 
 

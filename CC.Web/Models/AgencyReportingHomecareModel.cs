@@ -17,12 +17,21 @@ namespace CC.Web.Models
 		[Display(Name = "Year")]
 		public int? SelectedYear { get; set; }
 
-		public IQueryable<AgencyReportingHcRow> GetAgencyReportingData(CC.Data.ccEntities db, CC.Data.Services.IPermissionsBase permissions)
+        [Display(Name = "Start Date")]
+        [DataType(System.ComponentModel.DataAnnotations.DataType.Date)]
+        public DateTime? StartDate { get; set; }
+        [Display(Name = "End Date")]
+        [DataType(System.ComponentModel.DataAnnotations.DataType.Date)]
+        public DateTime? EndDate { get; set; }
+
+        public IQueryable<AgencyReportingHcRow> GetAgencyReportingData(CC.Data.ccEntities db, CC.Data.Services.IPermissionsBase permissions)
 		{
 			db.CommandTimeout = 600;
 			var q = db.Over105HcHours(this.SelectedRegionId,
 						this.SelectedAgencyGroupId,
-						this.SelectedYear,
+						//this.SelectedYear,
+                        this.StartDate,
+                        this.EndDate,
 						this.sSearch,
 						this.iDisplayLength == int.MaxValue ? int.MaxValue : this.iDisplayLength + 1,
 						this.iDisplayStart,
@@ -43,9 +52,39 @@ namespace CC.Web.Models
 
 			return q.AsQueryable();
 		}
-	}
+	
 
-	public class AgencyReportingHcRow
+    public IQueryable<AgencyReportingHcRow> GetAgencyReportingData40(CC.Data.ccEntities db, CC.Data.Services.IPermissionsBase permissions)
+    {
+        db.CommandTimeout = 600;
+        var q = db.Over40HcHours(this.SelectedRegionId,
+                    this.SelectedAgencyGroupId,
+                    //this.SelectedYear,
+                    this.StartDate,
+                    this.EndDate,
+                    this.sSearch,
+                    this.iDisplayLength == int.MaxValue ? int.MaxValue : this.iDisplayLength + 1,
+                    this.iDisplayStart,
+                    permissions.User.Id).Select(g => new AgencyReportingHcRow
+                    {
+                        AgencyGroupId = g.AgencyGroupId,
+                        AgencyGroupName = g.AgencyGroupName,
+                        Year = g.Year,
+                        Month = g.Month,
+                        ClientId = g.ClientId,
+                        ReportedHours = g.ReportedHours,
+                        GovHours = g.GovHours,
+                        TotalHours = g.TotalHours,
+                        RegionId = g.RegionId,
+                        ReportedDate = g.ReportDate,
+                        Week = g.Week
+                    }).Where(f => f.TotalHours > 40).OrderBy(f => f.ReportedDate).ToList();
+
+        return q.AsQueryable();
+    }
+}
+
+public class AgencyReportingHcRow
 	{
 		[System.ComponentModel.DataAnnotations.ScaffoldColumn(false)]
 		public int? RegionId { get; set; }

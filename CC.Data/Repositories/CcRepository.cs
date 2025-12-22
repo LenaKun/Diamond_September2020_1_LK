@@ -59,6 +59,7 @@ namespace CC.Data.Repositories
             DccSubsides = new Repository<DccSubside>(dataContext);
 			CommunicationsPreferences = new Repository<CommunicationsPreference>(dataContext);
 			CareReceivingOptions = new Repository<CareReceivingOption>(dataContext);
+            BNFEndDateReasons = new Repository<BNFEndDateReasons>(dataContext);
         }
 
         public IRepository<Client> Clients { get; set; }
@@ -73,6 +74,11 @@ namespace CC.Data.Repositories
         public IRepository<Country> Countries { get; set; }
         public IRepository<State> States{ get; set; }
         public IRepository<NationalIdType> NationalIdTypes { get; set; }
+        public IRepository<GOIBenefitTypes> GOIBenefitTypes { get; set; }
+
+       // public IRepository<GOIBenefitTypes> GOIBenefitTypes1 { get; set; }
+
+        public IRepository<UnmetNeedsProgramTypes> UnmetNeedsProgramTypes { get; set; }
         public IRepository<LeaveReason> LeaveReasons { get; set; }
 
         public IRepository<DccSubside> DccSubsides { get; set; }
@@ -80,6 +86,7 @@ namespace CC.Data.Repositories
         public IRepository<Region> Regions { get; set; }
 		public IRepository<CommunicationsPreference> CommunicationsPreferences { get; set; }
 		public IRepository<CareReceivingOption> CareReceivingOptions { get; set; }
+        public IRepository<BNFEndDateReasons> BNFEndDateReasons { get; set; }
 
         #endregion
 

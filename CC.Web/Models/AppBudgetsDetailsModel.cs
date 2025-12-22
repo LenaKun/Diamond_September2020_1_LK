@@ -30,7 +30,7 @@ namespace CC.Web.Models
         public bool CanBeEdited()
         {
             var result = this.AppBudgetServices.Any();
-			if ((FixedRoles.AgencyUser | FixedRoles.Ser | FixedRoles.AgencyUserAndReviewer | FixedRoles.SerAndReviewer | FixedRoles.Admin).HasFlag((FixedRoles)this.User.RoleId))
+			if ((FixedRoles.AgencyUser | FixedRoles.Ser | FixedRoles.AgencyUserAndReviewer | FixedRoles.SerAndReviewer | FixedRoles.Admin | FixedRoles.SuperUser).HasFlag((FixedRoles)this.User.RoleId))
             {
 				result &= AppBudget.IsEditable(this.Data);
             }
@@ -60,7 +60,7 @@ namespace CC.Web.Models
         }
         public bool CanBeApprovedByGpo()
         {
-            var result = this.User.RoleId == (int)FixedRoles.Admin || this.User.RoleId == (int)FixedRoles.GlobalOfficer;
+            var result = this.User.RoleId == (int)FixedRoles.Admin || this.User.RoleId == (int)FixedRoles.GlobalOfficer || this.User.RoleId == (int)FixedRoles.SuperUser;
             result &= this.Data.ApprovalStatus == AppBudgetApprovalStatuses.AwaitingGlobalPoApproval;
             return result;
         }
@@ -87,7 +87,7 @@ namespace CC.Web.Models
 
         public bool CanUpdateStatus()
         {
-            return this.Permissions.User.RoleId == (int)FixedRoles.Admin;
+            return this.Permissions.User.RoleId == (int)FixedRoles.Admin || this.Permissions.User.RoleId == (int)FixedRoles.SuperUser;
         }
 
         public bool FormARequired
@@ -137,6 +137,7 @@ namespace CC.Web.Models
         public string CurrencyCode { get; set; }
         [Display(Name = "Spent up to date", Order = 8)]
         public decimal? YtdSpent { get; set; }
+        //public decimal? SpentUpToDate { get; set; }
         [Display(Name = "Remarks", Order = 9)]
         public string Remarks { get; set; }
         [ScaffoldColumn(false)]

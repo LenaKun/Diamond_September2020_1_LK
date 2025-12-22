@@ -1,0 +1,201 @@
+﻿@*@model CC.Web.Areas.Admin.Models.ClientsIndexModel
+    @{
+        ViewBag.Title = "Agency Portal";
+    }*@
+
+@*<li>@Html.ActionLink("Need To Submit Proof Of life", "AgencyPortalProofOfLife", "Clients")</li>*@
+<table>
+    @*<caption>
+        <b>Proof Of life:</b>
+    </caption>*@
+    <tr>
+        <th>Proof Of life</th>
+        </tr>
+    <tr>
+        <td>
+            <p>
+                <a href="@Url.Action("AgencyPortalProofOfLife", "Clients")" class="button">Need To Submit Proof Of life</a>
+            </p>
+        </td>
+        </tr>
+    </table>
+
+        @if (ViewBag.isBnfFunded)
+        {
+            <table>
+                @*<caption>
+                    <b>BNF Data:</b>
+                </caption>*@
+                <tr>
+                    <th>BNF Reports</th>
+                    <th>BNF Requests</th>
+                    <!--<th>BNF Letter Sent</th>
+    <th>BNF Applicants</th>
+    <th>BNF Confirmed Clients</th>-->
+                    @*<th>Remove From BNF Mailing List Upload</th>*@
+                    <!--<th>Remove From BNF Mailing List Clients</th>
+    <th>Request Paper BNF Application</th>
+    <th>BNF New Client Request</th>-->
+                </tr>
+                <tr>
+                    <td>
+                        <p>
+                            <a href="@Url.Action("BNFClientsCheckReport", "Clients")" class="button">BNF Letter Sent</a>
+
+                        </p>
+                        <p>
+                            <a href="@Url.Action("BNFApplicants", "Clients")" class="button">BNF Applicants</a>
+
+                        </p>
+                        <p>
+                            <a href="@Url.Action("BNFConfirmedClients", "Clients")" class="button">BNF Confirmed Clients</a>
+
+                        </p>
+                        <p>
+                            <a href="@Url.Action("RemoveFromBNFMailingClients", "Clients")" class="button">Removed From BNF Mailing List Clients</a>
+
+                        </p>
+                        <p>
+                            <a href="@Url.Action("BNFWithEndDateClients", "Clients")" class="button">Clients With BNF End Date</a>
+
+                        </p>
+                    </td>
+                    @*<td>
+                        <p>
+                            <a href="@Url.Action("BNFApplicants", "Clients")" class="button">BNF Applicants</a>
+
+                        </p>
+                    </td>*@
+                    @*<td>
+                        <p>
+                            <a href="@Url.Action("BNFConfirmedClients", "Clients")" class="button">BNF Confirmed Clients</a>
+
+                        </p>
+                    </td>*@
+                    @*<td>
+                        <p>
+                            <a href="@Url.Action("RemoveFromBNFMailingUpload", "Clients")" class="button">Remove From BNF Mailing List Upload</a>
+
+                        </p>
+                    </td>*@
+
+
+                    @*<td>
+            <p>
+                <a href="@Url.Action("RemoveFromBNFMailingClients", "Clients")" class="button">Remove From BNF Mailing List Clients</a>
+
+            </p>
+        </td>*@
+
+                <td>
+                    <p>
+                        <a href="@Url.Action("PaperRequestForBNFProgram", "Clients")" class="button">Request Paper BNF Application</a>
+
+                    </p>
+                    <p>
+                        <a href="@Url.Action("BNFNewClientRequest", "Clients")" class="button">BNF New Client Request</a>
+
+                    </p>
+                </td>
+
+                    @*<td>
+                        <p>
+                            <a href="@Url.Action("BNFNewClientRequest", "Clients")" class="button">BNF New Client Request</a>
+
+                        </p>
+                    </td>*@
+                </tr>
+
+            </table>
+
+        }
+
+
+        @*<h2>@ViewBag.Title</h2>*@
+        <!--<div class="editor-item">
+            <button type="button" id="exportBtn">
+                <i class="fa fa-folder-open-o"></i> Export
+            </button>
+            <script type="text/javascript">
+                                $(function () {
+                                $('#exportBtn').click(function () {
+                                    var location = '@Url.Action("ExportAgencyPortalProofOfLifePaneem", "Clients")?';
+                                    window.location = location;
+                                });
+                            });
+            </script>-->
+        @*@Html.LabelFor(model => model.NeedProofOfLifeClientsCount)
+            @Html.DisplayFor(model => model.NeedProofOfLifeClientsCount)
+            <a href="@Url.Action("Index")" style="color:red"><i class="fa fa-refresh"></i></a>*@
+        <!--</div>
+
+        <table id="needsubmitproofoflifeTable" hidden></table>
+
+        <script>
+            $(function () {
+                var oTable = $('#needsubmitproofoflifeTable').dataTable({
+                    "aaSorting": [[0, "desc"]],
+                    "bProcessing": true,
+                    "bServerSide": true,
+                    "bJQueryUI": true,
+                    "sPaginationType": "full_numbers",
+                    "sAjaxSource": '@Url.Action("NeedSubmitProofOflifeData")',
+                    "fnServerParams": function (aoData) {
+                        aoData.push({ name: "clientId", value: $('#filterCcId').val() });
+                    },
+                    "fnRowCallback": function (nRow, aData, iDisplayIndex) {
+                    },
+                    "aoColumns": [{
+                        "mData": "ClientId",
+                        "sTitle": "CC ID",
+                        "mRender": function (val) {
+                            return '<a href="@Url.Action("Details", "Clients")/' + val + '">' + val + '</a>'
+                        }
+                    }, {
+                        "mData": "LastName",
+                        "sTitle": "Last Name"
+                    }, {
+                        "mData": "FirstName",
+                        "sTitle": "First Name"
+                    }, {
+                        "mData": "PaneemStatus",
+                        "sTitle": "Paneem Status"
+                        }, {
+                          "mData": "PaneemPostCode",
+                          "sTitle": "Paneem Post Code"
+                    }, {
+                        "mData": "ClaimType",
+                        "sTitle": "Claim Type"
+
+
+                    //}, {
+                    //	"mData": "ClientResponseIsYes",
+                    //	"sTitle": "Client Response"
+                    //}, {
+                    //	"mData": "CfsAdminRemarks",
+                    //	"sTitle": "CFS Admin Remarks"
+                    //}, {
+                    //	"mData": "CfsAdminInternalRemarks",
+                    //	"sTitle": "CFS Admin Internal Remarks"
+                    //}, {
+                    //	"mData": "CfsAdminLastUpdate",
+                    //	"sTitle": "Last Updated by CFS Admin",
+                    //	"mRender": function (val) { return renderDate(val); }
+                    }]
+                });
+                });
+        </script>-->
+        @*<fieldset>
+                <legend>Submit Proof Of Life Clients</legend>
+                <div>
+                    @Html.LabelFor(model => model.NeedProofOfLifeClientsCount)
+                    @Html.DisplayFor(model => model.NeedProofOfLifeClientsCount)
+                    <a href="@Url.Action("Index")" style="color:red"><i class="fa fa-refresh"></i></a>
+                    <p>
+
+                        <a href="@Url.Action("NeedSubmitProofOfLife", "Clients")" class="button">Need To Submit Proof Of Life</a>
+                    </p>
+
+                </div>
+            </fieldset>*@
+

@@ -9,9 +9,11 @@ using System.Web.Mvc;
 using CC.Data;
 using CC.Web.Models;
 using System.ComponentModel.DataAnnotations;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
+
 namespace CC.Web.Areas.Admin.Controllers
 {
-	[CcAuthorize(CC.Data.FixedRoles.Admin, CC.Data.FixedRoles.GlobalOfficer)]
+	[CcAuthorize(CC.Data.FixedRoles.Admin, CC.Data.FixedRoles.GlobalOfficer, CC.Data.FixedRoles.SuperUser)]
 	public class AppsController : AdminControllerBase
 	{
 		//
@@ -30,7 +32,9 @@ namespace CC.Web.Areas.Admin.Controllers
 		public JsonResult IndexData(jQueryDataTableParamModel jq)
 		{
 			var q = from app in db.Apps
-					select new
+
+					let Allowable = app.Fund.Name == "GG26" || app.Fund.Name == "GG27" ? (app.MaxHcCaseManagementPersonnel / 100) * 3 + app.MaxHcCaseManagementPersonnel : (app.MaxHcCaseManagementPersonnel / 100) * 2 + app.MaxHcCaseManagementPersonnel
+                    select new
 					{
 						Id = app.Id,
 						FundName = app.Fund.Name,
@@ -42,6 +46,7 @@ namespace CC.Web.Areas.Admin.Controllers
 						CalendaricYear = System.Data.Objects.SqlClient.SqlFunctions.DatePart("year", app.StartDate),
 						app.EndOfYearValidationOnly,
 						app.InterlineTransfer,
+						AllowableHcCapCaseManagementPersonnel = Allowable,
 					}
 			;
 
@@ -72,15 +77,25 @@ namespace CC.Web.Areas.Admin.Controllers
 		public ViewResult Details(int id)
 		{
 			App app = db.Apps.Single(a => a.Id == id);
+			if (app.Fund.Name == "GG26" || app.Fund.Name == "GG27")
+
+            { 
+				app.AllowableHcCapCaseManagementPersonnel = (app.MaxHcCaseManagementPersonnel / 100) * 3 + app.MaxHcCaseManagementPersonnel;
+			}
+			else
+			{
+				app.AllowableHcCapCaseManagementPersonnel = (app.MaxHcCaseManagementPersonnel / 100) * 2 + app.MaxHcCaseManagementPersonnel;
+			}
 			return View(app);
 		}
 
 		//
 		// GET: /Admin/Apps/Create
-        [CcAuthorize(CC.Data.FixedRoles.Admin)]
+        [CcAuthorize(CC.Data.FixedRoles.Admin, CC.Data.FixedRoles.SuperUser)]
 		public ActionResult Create()
 		{
 			var model = new App();
+
 			ViewBag.FundId = new SelectList(db.Funds, "Id", "Name");
 			ViewBag.AgencyGroupId = new SelectList(db.AgencyGroups
 				.Where(this.Permissions.AgencyGroupsFilter)
@@ -92,13 +107,25 @@ namespace CC.Web.Areas.Admin.Controllers
 
 		//
 		// POST: /Admin/Apps/Create
-        [CcAuthorize(CC.Data.FixedRoles.Admin)]
+        [CcAuthorize(CC.Data.FixedRoles.Admin, CC.Data.FixedRoles.SuperUser)]
 		[HttpPost]
 		public ActionResult Create(App app)
 		{
 			if (ModelState.IsValid)
 			{
 				db.Apps.AddObject(app);
+				if(app.MaxHcCaseManagementPersonnel != null)
+				{
+                    if (app.FundId == 255 || app.FundId == 269)//GG26, GG27
+                    {
+                        app.AllowableHcCapCaseManagementPersonnel = (app.MaxHcCaseManagementPersonnel / 100) * 3 + app.MaxHcCaseManagementPersonnel;
+                    }
+                    else
+                    {
+                        app.AllowableHcCapCaseManagementPersonnel = (app.MaxHcCaseManagementPersonnel / 100) * 2 + app.MaxHcCaseManagementPersonnel;
+                    }
+
+                    }
 				GetExRatesFromRequest(app);
 				try
 				{
@@ -115,16 +142,28 @@ namespace CC.Web.Areas.Admin.Controllers
 			ViewBag.FundId = new SelectList(db.Funds, "Id", "Name", app.FundId);
 			ViewBag.AgencyGroupId = new SelectList(db.AgencyGroups, "Id", "Name", app.AgencyGroupId);
 			ViewBag.CurrencyId = new SelectList(db.Currencies.OrderBy(f => f.Id), "Id", "Id", app.CurrencyId);
+			
 			return View(app);
 		}
 
 		//
 		// GET: /Admin/Apps/Edit/5
-        [CcAuthorize(CC.Data.FixedRoles.Admin, CC.Data.FixedRoles.GlobalOfficer)]
+        [CcAuthorize(CC.Data.FixedRoles.Admin, CC.Data.FixedRoles.GlobalOfficer, CC.Data.FixedRoles.SuperUser)]
 		public ActionResult Edit(int id)
 		{
 			App app = db.Apps.Single(a => a.Id == id);
-			ViewBag.FundId = new SelectList(db.Funds, "Id", "Name", app.FundId);
+
+            if (app.Fund.Name == "GG26" || app.Fund.Name == "GG27")
+            {
+                app.AllowableHcCapCaseManagementPersonnel = (app.MaxHcCaseManagementPersonnel / 100) * 3 + app.MaxHcCaseManagementPersonnel;
+            }
+            else
+            {
+                app.AllowableHcCapCaseManagementPersonnel = (app.MaxHcCaseManagementPersonnel / 100) * 2 + app.MaxHcCaseManagementPersonnel;
+            }
+
+            //app.AllowableHcCapCaseManagementPersonnel = (app.MaxHcCaseManagementPersonnel / 100) * 2 + app.MaxHcCaseManagementPersonnel;
+            ViewBag.FundId = new SelectList(db.Funds, "Id", "Name", app.FundId);
 			ViewBag.AgencyGroupId = new SelectList(db.AgencyGroups, "Id", "Name", app.AgencyGroupId);
 			ViewBag.CurrencyId = new SelectList(db.Currencies.OrderBy(f => f.Id), "Id", "Id", app.CurrencyId);
 			ViewBag.serviceId = new SelectList(db.Services.Where(f => !f.Apps.Any(a => a.Id == id)).OrderBy(f => f.Name), "Id", "Name");
@@ -141,7 +180,7 @@ namespace CC.Web.Areas.Admin.Controllers
 
 		//
 		// POST: /Admin/Apps/Edit/5
-		[CcAuthorize(CC.Data.FixedRoles.Admin, CC.Data.FixedRoles.GlobalOfficer)]
+		[CcAuthorize(CC.Data.FixedRoles.Admin, CC.Data.FixedRoles.GlobalOfficer, CC.Data.FixedRoles.SuperUser)]
 		[HttpPost]
 		public ActionResult Edit(int id, App app, IEnumerable<string> sids)
 		{
@@ -150,7 +189,7 @@ namespace CC.Web.Areas.Admin.Controllers
 			var existing = db.Apps.Include(f => f.Services)
 				.Include(f => f.AppExchangeRates)
 				.SingleOrDefault(f => f.Id == id);
-			if (User.IsInRole(FixedRoles.Admin))
+			if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.SuperUser))
 			{
 				existing.CurrencyId = app.CurrencyId;
 				existing.Name = app.Name;
@@ -168,11 +207,16 @@ namespace CC.Web.Areas.Admin.Controllers
 				existing.HistoricalExpenditureAmount = app.HistoricalExpenditureAmount;
 				existing.AvgReimbursementCost = app.AvgReimbursementCost;
 				existing.MaxHcCaseManagementPersonnel = app.MaxHcCaseManagementPersonnel;
-				existing.MaxServicesPersonnelOther = app.MaxServicesPersonnelOther;
+				existing.AllowableHcCapCaseManagementPersonnel = (existing.Fund.Name == "GG26" || existing.Fund.Name == "GG27") ? (app.MaxHcCaseManagementPersonnel / 100) * 3 + app.MaxHcCaseManagementPersonnel : (app.MaxHcCaseManagementPersonnel / 100) * 2 + app.MaxHcCaseManagementPersonnel;   //(app.MaxHcCaseManagementPersonnel / 100) * 2 + app.MaxHcCaseManagementPersonnel;
+                //existing.AllowableMaxHcCaseManagementPersonnel = (app.MaxHcCaseManagementPersonnel/100) * 2;
+                existing.MaxServicesPersonnelOther = app.MaxServicesPersonnelOther;
                 existing.FuneralExpenses = app.FuneralExpenses;
                 GetExRatesFromRequest(existing);
-			}
-			if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.GlobalOfficer))
+				//
+                    existing.BNFGrant = app.BNFGrant;
+               // }
+                }
+			if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.GlobalOfficer) || User.IsInRole(FixedRoles.SuperUser))
 			{
 
 				if (services != null && services.Any())

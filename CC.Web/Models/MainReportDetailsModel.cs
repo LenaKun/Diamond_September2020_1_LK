@@ -1,16 +1,12 @@
-﻿using System;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel;
-using CC.Data;
+﻿using CC.Data;
+using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
-using System.Web;
-using CC.Data.Services;
-using System.Net.Mail;
 
 namespace CC.Web.Models
 {
-	public class MainReportDetailsModel : MainReportDetailsBase
+    public class MainReportDetailsModel : MainReportDetailsBase
 	{
         public MainReportDetailsModel() { SendEmail = true; }
 		public MainReportDetailsModel(int id)
@@ -37,12 +33,12 @@ namespace CC.Web.Models
 
 			this.CanAddAgencyRemarks = this.User.RoleId == (int)FixedRoles.Admin ||
 				(MainReport.EditableStatuses.Contains(this.Status)
-				&& (FixedRoles.AgencyUser | FixedRoles.Ser | FixedRoles.AgencyUserAndReviewer | FixedRoles.SerAndReviewer).HasFlag((FixedRoles)this.User.RoleId));
+				&& (FixedRoles.AgencyUser | FixedRoles.Ser | FixedRoles.AgencyUserAndReviewer | FixedRoles.SerAndReviewer | FixedRoles.SuperUser).HasFlag((FixedRoles)this.User.RoleId));
 
 			this.CanAddPoRemarks = this.User.RoleId == (int)FixedRoles.Admin ||
 				(
 				(this.Status == MainReport.Statuses.AwaitingProgramOfficerApproval || this.Status == MainReport.Statuses.AwaitingProgramAssistantApproval)
-				&& (FixedRoles.GlobalOfficer | FixedRoles.RegionOfficer | FixedRoles.RegionAssistant).HasFlag((FixedRoles)this.User.RoleId));
+				&& (FixedRoles.GlobalOfficer | FixedRoles.RegionOfficer | FixedRoles.RegionAssistant | FixedRoles.SuperUser).HasFlag((FixedRoles)this.User.RoleId));
 
 			using (var db = new ccEntities())
 			{
@@ -218,7 +214,7 @@ namespace CC.Web.Models
                         HcYtdPercentage = ytdServiceTypesQuery.Where(f => f.ServiceTypeId == (int)Service.ServiceTypes.Homecare).Sum(f => f.Amount) / total,
                         AoYtdPercentage = ytdServiceTypesQuery.Where(f => f.ServiceTypeId == (int)Service.ServiceTypes.AdministrativeOverhead).Sum(f => f.Amount) / total,
                         TotalReportedApp = totalApp,
-                        TotalReportedAppMatchBalance = totalAppMatchBal,
+                        TotalReportedAppMatchBalance = totalAppMatchBal
 
                     };
                      
@@ -408,7 +404,9 @@ namespace CC.Web.Models
                         this.PoApprovalModel.LastReport = this.LastReport;
                     }
                 }
-			}
+
+                
+            }
 		}
 		private AvgReimbursementCostClass GetAvgReimrusement(IQueryable<YtdServicesQueryRow> ytdServicesQuery)
 		{
@@ -439,11 +437,19 @@ namespace CC.Web.Models
 				ytdReimbursementCostQuantity = item.Quantity;
 			}
 
-			return new AvgReimbursementCostClass
-			{
-				AvgReimbursementCost = this.AppAvgReimbursementCost,
-				AvgYtdReimbursementCost = ytdReimbursementCostAmount / (ytdReimbursementCostQuantity > 0 ? ytdReimbursementCostQuantity : 1)
-			};
+            return new AvgReimbursementCostClass
+            {
+                AvgReimbursementCost = this.AppAvgReimbursementCost,
+                AvgYtdReimbursementCost = ytdReimbursementCostAmount / (ytdReimbursementCostQuantity > 0 ? ytdReimbursementCostQuantity : 1),
+                OtherServiceMax = this.OtherServiceMax,
+                HomecareMin = this.HomecareMin,
+                MaxAdminAmount = this.MaxAdminAmount,
+                // AdminMax = this.AdminMax,
+                MaxHcCaseManagementPersonnel = this.MaxHcCaseManagementPersonnel,
+                AllowableHcCapCaseManagementPersonnel = (this.FundName == "GG26" || this.FundName == "GG27") ? (this.MaxHcCaseManagementPersonnel / 100) * 3 + this.MaxHcCaseManagementPersonnel : (this.MaxHcCaseManagementPersonnel / 100) * 2 + this.MaxHcCaseManagementPersonnel, //(this.MaxHcCaseManagementPersonnel / 100) * 2 + this.MaxHcCaseManagementPersonnel,
+                MaxServicesPersonnelOther = this.MaxServicesPersonnelOther,
+                FuneralExpenses = this.FuneralExpenses
+            };
 		}
 		private class YtdServicesQueryRow
 		{
@@ -476,12 +482,36 @@ namespace CC.Web.Models
             public decimal? YtdCcExp { get { return this.AgencySubTotals.Sum(f => f.YtdCcExp); } }
             
             public decimal? YtdMatch { get { return this.AgencySubTotals.Sum(f => f.YtdMatchExp); } }
-			public decimal? CcExp { get { return this.AgencySubTotals.Sum(f => f.CcExp); } }
-           // public decimal? CcExpFE { get { return this.AgencySubTotals.Sum(f => f.CcExpFE); } }
+			//public decimal? CcExp1 { get { return this.AgencySubTotals.Sum(f => f.CcExp); } }
+
+     
+            public decimal? CcExp
+            {
+                get
+                {
+
+                    var Count = this.AgencySubTotals.Count();
+                    var  t  = this.AgencySubTotals.Sum(f => f.CcExp);
+                    return this.AgencySubTotals.Sum(f => f.CcExp);
+                    //if (Count == 1)
+                    //{
+                    //    return Math.Round((decimal) t, 2);
+                    //}
+                    //else
+                    //    return this.AgencySubTotals.Sum(f => f.CcExp);
+                }
+            }
+            // public decimal? CcExpFE { get { return this.AgencySubTotals.Sum(f => f.CcExpFE); } }
             public decimal? CcGrant { get { return this.AgencySubTotals.Sum(f => f.CcGrant); } }
 			public decimal? AppAmount { get; set; }
 
-			[Display(Name = "App Balance")]
+            public decimal? AppAmountLastRep
+            
+              { get { return this.AppAmount = this.TotalReportedApp; } }
+          
+
+
+            [Display(Name = "App Balance")]
             //public decimal? AppBalance { get { return this.AppAmount - this.YtdCcExp; } }
             public decimal? AppBalance { get { return this.AppAmount - this.TotalReportedApp; } }
 
@@ -527,7 +557,33 @@ namespace CC.Web.Models
 
 			[Display(Name = "Reported Average YTD HC Cost")]
 			public decimal? AvgYtdReimbursementCost { get; set; }
-		}
+
+            [Display(Name = "Other Services Max (%)")]
+            public decimal? OtherServiceMax { get; set; }
+
+            [Display(Name = "Homecare Min (%)")]
+            public decimal? HomecareMin { get; set; }
+
+            //[Display(Name = "Admin Max (%)")]
+            //public decimal? AdminMax { get; set; }
+
+            [Display(Name = "Total Admin Allowed")]
+            public decimal? MaxAdminAmount { get; set; }
+
+            [Display(Name = "Cap for Homecare - Case Management Personnel")]
+            public decimal? MaxHcCaseManagementPersonnel { get; set; }
+
+            [Display(Name = "Allowable Cap for Homecare – Case Management Personnel")]
+            public decimal? AllowableHcCapCaseManagementPersonnel { get; set; }
+
+            [Display(Name = "Cap for Other Services - Personnel - Other and Other Services - Personnel - Other with names")]
+            public decimal? MaxServicesPersonnelOther { get; set; }
+
+            [Display(Name = "Cap for Other Services - Funeral Expenses")]
+            public decimal? FuneralExpenses { get; set; }
+
+
+        }
 
 		public class AgnencyTotalsClass
 		{
@@ -548,7 +604,10 @@ namespace CC.Web.Models
 
 			public decimal? YtdMatchExp { get; set; }
 		}
-	}
 
+       
+           
+        }
+         
 
 }

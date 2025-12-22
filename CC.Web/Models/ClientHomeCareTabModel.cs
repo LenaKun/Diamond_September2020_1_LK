@@ -127,7 +127,11 @@ namespace CC.Web.Models
 			{
 				filtered = filtered.Where(f => f.Date <= this.EndDate);
 			}
-			if (this.ServiceId.HasValue)
+            if (GGOnly == true)
+            {
+                filtered = filtered.Where(f => f.MasterFundName == "GG");
+            }
+            if (this.ServiceId.HasValue)
 			{
 				filtered = filtered.Where(f => f.ServiceId == this.ServiceId);
 			}
@@ -217,7 +221,7 @@ namespace CC.Web.Models
 							 Total = cr.Total,
 							 TypeId = cr.TypeId,
 							 TypeName = cr.EmergencyReportType.Name,
-							 PurposeOfGrant = cr.Remarks,
+							 PurposeOfGrant = cr.SubReport.AppBudgetService.Service.Id == 403 ? cr.Remarks : cr.EmergencyReportPurposeOfGrant.Name, //cr.Remarks,
 							 Cur = cr.SubReport.AppBudgetService.AppBudget.App.CurrencyId,
 							 ServiceId = cr.SubReport.AppBudgetService.ServiceId,
 							 ServiceName = cr.SubReport.AppBudgetService.Service.Name,
@@ -323,7 +327,9 @@ namespace CC.Web.Models
 			var source =
 				from c in db.Clients.Where(permissions.ClientsFilter)
 				where c.Id == this.ClientId
-				join cr in db.ViewClientReports on c.Id equals cr.ClientId
+                
+                join cr in db.ViewClientReports on c.Id equals cr.ClientId
+
 
 				join sr in db.SubReports.Where(permissions.SubReportsFilter) on cr.SubReportId equals sr.Id
 				where sr.AppBudgetService.Service.TypeId != (int)Service.ServiceTypes.EmergencyAssistance
@@ -346,12 +352,17 @@ namespace CC.Web.Models
                     MasterFundName = sr.AppBudgetService.AppBudget.App.Fund.MasterFund.Name,
 					SubReportId = sr.Id,
                     MasterFundId = sr.AppBudgetService.AppBudget.App.Fund.MasterFundId
-				};
+                   
+                };
 			var filtered = source;
 			if (StartDate.HasValue)
 			{
 				filtered = filtered.Where(f => f.Date >= this.StartDate);
 			}
+            if(GGOnly==true )
+            {
+                filtered = filtered.Where(f => f.MasterFundId == 73);
+            }
 			if (EndDate.HasValue)
 			{
 				filtered = filtered.Where(f => f.Date <= this.EndDate);
@@ -395,5 +406,7 @@ namespace CC.Web.Models
 		public decimal? EstAmount { get; set; }
 
         public int MasterFundId { get; set; }
-	}
+
+       
+    }
 }

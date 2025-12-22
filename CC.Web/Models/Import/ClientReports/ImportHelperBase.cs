@@ -6,6 +6,7 @@ using System.Text;
 using CC.Data;
 using System.Globalization;
 using CC.Web.Helpers;
+using System.Linq.Dynamic;
 
 namespace CC.Web.Models.Import.ClientReports
 {
@@ -24,7 +25,14 @@ namespace CC.Web.Models.Import.ClientReports
 		protected IEnumerable<Client> GetClients(ccEntities db) { return db.Clients.Where(this.permissions.ClientsFilter); }
 		protected IEnumerable<SubReport> GetSubReports(ccEntities db) { return db.SubReports.Where(this.permissions.SubReportsFilter); }
 
-		protected List<jQueryDataTableColumn> columns;
+        protected IEnumerable<ClientReport> GetClientReports(ccEntities db) { return db.ClientReports.Where(this.permissions.ClientReportsFilter); }
+
+        protected IEnumerable<ClientAmountReport> GetClientAmountReports(ccEntities db) { return db.ClientAmountReports; }
+
+
+        protected IEnumerable<ViewClientReport> GetViewClientReports(ccEntities db) { return db.ViewClientReports; }
+
+        protected List<jQueryDataTableColumn> columns;
 
 		public IEnumerable<jQueryDataTableColumn> PreviewDataColumns()
 		{
@@ -41,14 +49,25 @@ namespace CC.Web.Models.Import.ClientReports
 
 		public bool IsValid(Guid importId)
 		{
-			using (var _db = getDbContext())
-			{
-				var source = PreviewQuery(importId, _db);
-				var rowsWithErrors = source.Where(f => f.Errors != null && f.Errors != "");
-				return !rowsWithErrors.Any();
-			}
-		}
 
+            using (var _db = getDbContext())
+
+            {
+                _db.CommandTimeout = 3000;
+                var source = PreviewQuery(importId, _db);
+               var rowsWithErrors = source.Where(f => f.Errors != "").FirstOrNull();//f.Errors != null && f.Errors != "");
+                if (rowsWithErrors != null)
+                { return false; }
+                else
+                { return true; }
+               // { return false; }
+              //  else
+              //  { return true; }
+                // return !rowsWithErrors.Any();
+               // source.
+            }
+		}
+        
 		protected virtual void SetMapping(CsvHelper.Configuration.CsvConfiguration conf)
 		{
 
@@ -89,6 +108,7 @@ namespace CC.Web.Models.Import.ClientReports
 
 					using (var db = getDbContext())
 					{
+                        db.CommandTimeout = 3000;
 						var objectSet = db.CriBases.OfType<TEntity>();
 
 						var details = (from sr in db.SubReports
@@ -196,9 +216,10 @@ namespace CC.Web.Models.Import.ClientReports
 		public jQueryDataTableResult<object> GetPreviewData(Guid id, jQueryDataTableParamModel jq)
 		{
 			var result = new jQueryDataTableResult<object>();
-
+           
 			using (var _db = getDbContext())
 			{
+                _db.CommandTimeout = 3000;
 				var source = PreviewQuery(id, _db);
 				var filtered = source;
 				foreach (var s in (jq.sSearch ?? "").Split(new char[] { ' ' }).Where(f => !string.IsNullOrEmpty(f)))
@@ -221,6 +242,7 @@ namespace CC.Web.Models.Import.ClientReports
 
 		protected virtual IQueryable<TPreview> PreviewQuery(Guid id, ccEntities _db)
 		{
+            _db.CommandTimeout = 3000;
 			throw new NotImplementedException();
 		}
 

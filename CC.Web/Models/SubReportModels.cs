@@ -12,11 +12,11 @@ using CC.Web.Helpers;
 
 namespace CC.Web.Models
 {
+    
 
+    
 
-
-
-	public class SubReportSelectWeekStartDayModel : SubReportModelBase
+    public class SubReportSelectWeekStartDayModel : SubReportModelBase
 	{
 		#region Properties
 
@@ -40,6 +40,7 @@ namespace CC.Web.Models
 
 		public override void LoadData()
 		{
+            
 			var appBudgetService = AppBudgetServicesRepository.GetAll(this.Permissions.AppBudgetServicesFilter).SingleOrDefault(f => f.Id == this.AppBudgetServiceId);
 			this.AgencyId = appBudgetService.AgencyId;
 			this.AppId = appBudgetService.AppBudget.AppId;
@@ -200,6 +201,8 @@ namespace CC.Web.Models
 
 		public int ServiceTypeId { get; set; }
 
+        public int SubServiceId { get; set; }
+
         public string ServiceName { get; set; }
 
         public bool ExceptionalHomeCareHours { get; set; }
@@ -237,7 +240,8 @@ namespace CC.Web.Models
 
             IQueryable<AppBudgetService> AppBudgetServices, IQueryable<SKMembersVisit> skMemberVisist, CC.Data.Services.IPermissionsBase permission, int id)
         {
-            var editableMainReportStatusIds = MainReport.EditableStatuses.Select(f => (int)f);
+            
+             var editableMainReportStatusIds = MainReport.EditableStatuses.Select(f => (int)f);
             var currentUser = ((CC.Web.Security.CcPrincipal)System.Web.HttpContext.Current.User).CcUser;
 
             var source = subreports.Select(f => new SubRepAppBudgetPair() { SubReport = f, AppBudgetService = f.AppBudgetService });
@@ -276,6 +280,7 @@ namespace CC.Web.Models
                          ExceptionalHomeCareHours = sr.AppBudgetService.Service.ExceptionalHomeCareHours,
                          CoPGovHoursValidation = sr.AppBudgetService.Service.CoPGovHoursValidation,
                          ServiceName = sr.ServiceName,
+                         SubServiceId = sr.ServiceId,
                          DetailsHeader = new Header()
                          {
                              AgencyName = sr.AgencyName,
@@ -349,22 +354,203 @@ namespace CC.Web.Models
             //subreport.DetailsHeader.TotalAmountReported = subreport.Totals.TotalAmountReported + (FuneralExpAmount ?? 0);
             if (SubServiceRowModes.asdf(source).Where(f => f.Id == id).Select(f => f.AppBudgetService.Service.ReportingMethodId).Single() == (int)Service.ReportingMethods.SoupKitchens)
             {
-                var sr = SubServiceRowModes.asdf(source).SingleOrDefault(f => f.Id == id);
+              
+
+                    var sr = SubServiceRowModes.asdf(source).SingleOrDefault(f => f.Id == id);
                 var mr = MainReports.SingleOrDefault(f => f.Id == sr.MainReportId);
                 DateTime startOfYear = new DateTime(mr.Start.Year, 1, 1);
-                var submittedMainReports = from mrq in MainReports.Where(MainReport.Submitted)
-                                           where mrq.SubReports.Any(f => f.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.SoupKitchens)
-                                           where mrq.Start < mr.End
-                                           select mrq;
+
+                //var submittedMainReports = from mrq in MainReports.Where(MainReport.Submitted)
+                //                           where mrq.SubReports.Any(f => f.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.SoupKitchens)
+                //                           where mrq.Start < mr.End
+                //                           select mrq;
+                using (var db = new ccEntities())
+                {
+                   
+                        db.CommandTimeout = 10000;
+                        var submittedMainReports = (from mar in db.MainReports
+                                             join subr in db.SubReports on mar.Id equals subr.MainReportId
+                                             join apbs in db.AppBudgetServices on subr.AppBudgetServiceId equals apbs.Id
+                                             join serv in db.Services on apbs.ServiceId equals serv.Id
+                                             where (mar.StatusId == 2 || mar.StatusId == 8 || mar.StatusId == 32 || mar.StatusId == 128) &&
+                                             serv.ReportingMethodId == 15 &&
+                                             mar.Start < mr.End
+                                             select new
+                                             {
+                                                 MainRepotId = mar.Id
+                                             }).ToList();
 
                 subreport.Totals.TotalVisitCount = skMemberVisist.Count(f => f.SoupKitchensReport.SubReportId == id);
-                subreport.Totals.TotalYTDVisitCountExceptThisSr = (from skmv in skMemberVisist
-                                                                   join smr in submittedMainReports on skmv.SoupKitchensReport.SubReport.MainReportId equals smr.Id
-                                                                   where skmv.ReportDate < mr.End && skmv.ReportDate >= startOfYear && skmv.SoupKitchensReport.SubReportId != id
-                                                                     && skmv.SoupKitchensReport.SubReport.AppBudgetService.AgencyId == subreport.AgencyId
-                                                                     && skmv.SoupKitchensReport.SubReport.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.SoupKitchens
-                                                                   select skmv.ReportDate).Count();
-                subreport.Totals.TotalYTDVisitCount = subreport.Totals.TotalYTDVisitCountExceptThisSr + subreport.Totals.TotalVisitCount;
+
+                var Q = subreport.MainReportStart;
+                var MainReportId = mr.Id;
+                var SubServiceId = subreport.SubServiceId;
+                var MainReportStatus = mr.StatusId;
+               
+
+
+                //var TotalVisitCountYTDQ1 = skMemberVisist.Count(f => f.SoupKitchensReport.SubReport.MainReport.Id == MainReportId && (f.SoupKitchensReport.SubReport.MainReport.Start.Month == 1 || f.SoupKitchensReport.SubReport.MainReport.Start.Month == 2 || f.SoupKitchensReport.SubReport.MainReport.Start.Month == 3) );
+                //var TotalVisitCountYTDQ2 = skMemberVisist.Count(f => f.SoupKitchensReport.SubReportId == id && (f.SoupKitchensReport.SubReport.MainReport.Start.Month == 4 || f.SoupKitchensReport.SubReport.MainReport.Start.Month == 5 || f.SoupKitchensReport.SubReport.MainReport.Start.Month == 6));
+                //var TotalVisitCountYTDQ3 = skMemberVisist.Count(f => f.SoupKitchensReport.SubReportId == id && (f.SoupKitchensReport.SubReport.MainReport.Start.Month == 7 || f.SoupKitchensReport.SubReport.MainReport.Start.Month == 8 || f.SoupKitchensReport.SubReport.MainReport.Start.Month == 9));
+                //var TotalVisitCountYTDQ4 = skMemberVisist.Count(f => f.SoupKitchensReport.SubReportId == id && (f.SoupKitchensReport.SubReport.MainReport.Start.Month == 10 || f.SoupKitchensReport.SubReport.MainReport.Start.Month == 11 || f.SoupKitchensReport.SubReport.MainReport.Start.Month == 12));
+                    // if (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128)
+                    // {
+
+                    //var t = (from skmv in skMemberVisist
+                    //         join smr in submittedMainReports on skmv.SoupKitchensReport.SubReport.MainReportId equals smr.Id
+                    //         // where smr.Id != sr.MainReportId
+                    //         where skmv.ReportDate < mr.End && skmv.ReportDate >= startOfYear && skmv.SoupKitchensReport.SubReportId != id
+                    //          && skmv.SoupKitchensReport.SubReport.AppBudgetService.AgencyId == subreport.AgencyId
+                    //          && skmv.SoupKitchensReport.SubReport.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.SoupKitchens
+                    //         select skmv.ReportDate);
+                    //subreport.Totals.TotalYTDVisitCountExceptThisSr = t.Count();
+
+                    //{
+                    //using (var db = new ccEntities())
+                    //{
+                    //    db.CommandTimeout = 3600;
+
+                    // var skMemberVisist1 = db.SKMembersVisits.Where(f => f.SoupKitchensReport.SubReport.MainReportId = submittedMainReports.);
+
+                    //using (var db = new ccEntities())
+                    //{
+                    //    {
+                    //    db.CommandTimeout = 10000;
+
+                    //        var submittedMainReports1 = (from mar in db.MainReports
+                    //                                     join subr in db.SubReports on mar.Id equals subr.MainReportId
+                    //                                     join apbs in db.AppBudgetServices on subr.AppBudgetServiceId equals apbs.Id
+                    //                                     join serv in db.Services on apbs.ServiceId equals serv.Id
+                    //                                     where (mar.StatusId == 2 || mar.StatusId == 8 || mar.StatusId == 32 || mar.StatusId == 128) &&
+                    //                                     serv.ReportingMethodId == 15 &&
+                    //                                     mar.Start < mr.End
+                    //                                     select new
+                    //                                     {
+                    //                                      MainRepotId = mar.Id
+                    //                                     }).ToList();
+
+
+                    subreport.Totals.TotalYTDVisitCountExceptThisSr = (from skmv in db.SKMembersVisits
+                                                                           join skr in db.SoupKitchensReports on skmv.SKReportId equals skr.Id
+                                                                           join sbr in db.SubReports on skr.SubReportId equals sbr.Id
+                                                                           join abs in db.AppBudgetServices on sbr.AppBudgetServiceId equals abs.Id
+                                                                           join ser in db.Services on abs.ServiceId equals ser.Id
+                                                                           join mar in db.MainReports on sbr.MainReportId equals mar.Id
+                                                                           where (mar.StatusId == 2 || mar.StatusId == 8 || mar.StatusId == 32 || mar.StatusId == 128) &&
+                                                                                  ser.ReportingMethodId == 15 && ser.Id == SubServiceId &&
+                                                                                  mar.Start < mr.End
+                                                                           where skmv.ReportDate < mr.End && skmv.ReportDate >= startOfYear &&
+                                                                           skr.SubReportId != id &&//skr.Id != id &&
+                                                                           abs.AgencyId == subreport.AgencyId &&
+                                                                           ser.ReportingMethodId == (int)Service.ReportingMethods.SoupKitchens
+                                                                           select new
+                                                                           {
+                                                                               ReportDate = skmv.ReportDate
+                                                                           }).ToList().Count();
+
+                    //subreport.Totals.TotalYTDVisitCountExceptThisSr = (from skmv in db.SKMembersVisits
+                    //                                                   join skr in db.SoupKitchensReports on skmv.SKReportId equals skr.Id
+                    //                                                   join sbr in db.SubReports on skr.SubReportId equals sbr.Id
+                    //                                                   join abs in db.AppBudgetServices on sbr.AppBudgetServiceId equals abs.Id
+                    //                                                   join ser in db.Services on abs.ServiceId equals ser.Id
+                    //                                                   join mar in db.MainReports on sbr.MainReportId equals mar.Id
+                    //                                                   where (mar.StatusId == 2 || mar.StatusId == 8 || mar.StatusId == 32 || mar.StatusId == 128) &&
+                    //                                                          ser.ReportingMethodId == 15 && ser.Id == SubServiceId &&
+                    //                                                          mar.Start < mr.End
+                    //                                                   where skmv.ReportDate < mr.End && skmv.ReportDate >= startOfYear &&
+                    //                                                   skr.SubReportId != id &&//skr.Id != id &&
+                    //                                                   abs.AgencyId == subreport.AgencyId &&
+                    //                                                   ser.ReportingMethodId == (int)Service.ReportingMethods.SoupKitchens
+                    //                                                   select new
+                    //                                                   {
+                    //                                                       ReportDate = skmv.ReportDate
+                    //                                                   }).ToList().Count();
+                    //subreport.Totals.TotalYTDVisitCountThisSr = (from skmv in db.SKMembersVisits
+                    //                                                   join skr in db.SoupKitchensReports on skmv.SKReportId equals skr.Id
+                    //                                                   join sbr in db.SubReports on skr.SubReportId equals sbr.Id
+                    //                                                   join abs in db.AppBudgetServices on sbr.AppBudgetServiceId equals abs.Id
+                    //                                                   join ser in db.Services on abs.ServiceId equals ser.Id
+                    //                                                   join mar in db.MainReports on sbr.MainReportId equals mar.Id
+                    //                                                   where (mar.StatusId == 2 || mar.StatusId == 8 || mar.StatusId == 32 || mar.StatusId == 128) &&
+                    //                                                          ser.ReportingMethodId == 15 &&
+                    //                                                          mar.Start < mr.End
+                    //                                                   where skmv.ReportDate < mr.End && skmv.ReportDate >= startOfYear &&
+                    //                                                   skr.Id == id &&
+                    //                                                   abs.AgencyId == subreport.AgencyId &&
+                    //                                                   ser.ReportingMethodId == (int)Service.ReportingMethods.SoupKitchens
+                    //                                                   select new
+                    //                                                   {
+                    //                                                       ReportDate = skmv.ReportDate
+                    //                                                   }).ToList().Count();
+
+
+                    //var t = (from skmv in skMemberVisist
+                    //         join smr in submittedMainReports on skmv.SoupKitchensReport.SubReport.MainReportId equals smr.Id
+                    //         // where smr.Id != sr.MainReportId
+                    //         where skmv.ReportDate < mr.End && skmv.ReportDate >= startOfYear && skmv.SoupKitchensReport.SubReportId != id //id
+                    //          && skmv.SoupKitchensReport.SubReport.AppBudgetService.AgencyId == subreport.AgencyId
+                    //          && skmv.SoupKitchensReport.SubReport.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.SoupKitchens
+                    //         select skmv.ReportDate);
+                    //if (t != null)
+                    //{
+                    //    int i = 0;
+                    //    foreach (var result in t)
+                    //    {
+                    //        i++;
+                    //    }
+
+                    //    subreport.Totals.TotalYTDVisitCountExceptThisSr = i;
+                    //}
+                    //subreport.Totals.TotalYTDVisitCountExceptThisSr == i; (from skmv in skMemberVisist
+                    //                                               join smr in submittedMainReports on skmv.SoupKitchensReport.SubReport.MainReportId equals smr.Id
+                    //                                               // where smr.Id != sr.MainReportId
+                    //                                               where skmv.ReportDate < mr.End && skmv.ReportDate >= startOfYear && skmv.SoupKitchensReport.SubReportId != id //id
+                    //                                                && skmv.SoupKitchensReport.SubReport.AppBudgetService.AgencyId == subreport.AgencyId
+                    //                                                && skmv.SoupKitchensReport.SubReport.AppBudgetService.Service.ReportingMethodId == (int)Service.ReportingMethods.SoupKitchens
+                    //                                               select skmv.ReportDate).ToList().Count();
+
+                    // select skmv.ReportDate).ToList().Count();
+
+
+
+                    // }
+
+
+                    //var Q = subreport.MainReportStart;
+                    if (Q.Month == 1 || Q.Month == 2 || Q.Month == 3) // Q1
+                    {
+                        subreport.Totals.TotalYTDVisitCount = subreport.Totals.TotalVisitCount;
+                    }
+                    else
+                    {
+                        if (MainReportStatus == 2 || MainReportStatus == 8 || MainReportStatus == 32 || MainReportStatus == 128) //we calculated amounts for statuses except new
+                        {subreport.Totals.TotalYTDVisitCount = subreport.Totals.TotalYTDVisitCountExceptThisSr + subreport.Totals.TotalVisitCount; }
+                        else
+                        { subreport.Totals.TotalYTDVisitCount = subreport.Totals.TotalYTDVisitCountExceptThisSr; }
+                    }
+                    //else if (Q.Month == 4 || Q.Month == 5 || Q.Month == 6) //Q2
+                    //{
+                        
+                    //    subreport.Totals.TotalYTDVisitCount = subreport.Totals.TotalVisitCount + TotalVisitCountYTDQ1;  //subreport.Totals.TotalYTDVisitCountExceptThisSr;
+                    //}
+
+                    //else if (Q.Month == 7 || Q.Month == 8 || Q.Month == 9) //Q3
+                    //{
+
+                    //    subreport.Totals.TotalYTDVisitCount = subreport.Totals.TotalVisitCount + TotalVisitCountYTDQ1 + TotalVisitCountYTDQ2;  //subreport.Totals.TotalYTDVisitCountExceptThisSr;
+                    //}
+
+                    //else if (Q.Month == 10 || Q.Month == 11 || Q.Month == 12) //Q4
+                    //{
+
+                    //    subreport.Totals.TotalYTDVisitCount = subreport.Totals.TotalVisitCount + TotalVisitCountYTDQ1 + TotalVisitCountYTDQ2 + TotalVisitCountYTDQ3;  //subreport.Totals.TotalYTDVisitCountExceptThisSr;
+                    //}
+                    // else
+                    //{
+                    //     subreport.Totals.TotalYTDVisitCount = subreport.Totals.TotalYTDVisitCountExceptThisSr //+ subreport.Totals.TotalVisitCount;
+                    //    // subreport.Totals.TotalYTDVisitCount = subreport.Totals.TotalYTDVisitCountExceptThisSr + subreport.Totals.TotalYTDVisitCountThisSr;
+                    // }
+                }
             }
 
             if (subreport.DetailsHeader.Amount == null)
@@ -382,7 +568,7 @@ namespace CC.Web.Models
                 || subreport.DetailsHeader.MainReportStatusId == (int)MainReport.Statuses.AwaitingProgramOfficerApproval || subreport.DetailsHeader.MainReportStatusId == (int)MainReport.Statuses.AwaitingAgencyResponse)
                 subreport.Filter.ReportedOnly = true;
 
-            subreport.CanBeEdited &= (FixedRoles.AgencyUser | FixedRoles.Ser | FixedRoles.AgencyUserAndReviewer | FixedRoles.SerAndReviewer | FixedRoles.Admin).HasFlag((FixedRoles)permission.User.RoleId);
+            subreport.CanBeEdited &= (FixedRoles.AgencyUser | FixedRoles.Ser | FixedRoles.AgencyUserAndReviewer | FixedRoles.SerAndReviewer | FixedRoles.Admin | FixedRoles.SuperUser).HasFlag((FixedRoles)permission.User.RoleId);
             subreport.DetailsHeader.Editable = subreport.CanBeEdited;
 
             var start = subreport.DetailsHeader.Period.Start;
@@ -603,7 +789,9 @@ namespace CC.Web.Models
 			[Display(Name = "Total Meal Count up to date")]
 			public long TotalYTDVisitCount { get; set; }
 			public long TotalYTDVisitCountExceptThisSr { get; set; }
-		}
+            public long TotalYTDVisitCountThisSr { get; set; }
+
+        }
 
 		public class Report
 		{
@@ -669,11 +857,12 @@ namespace CC.Web.Models
 
 		public virtual DateTime MainReportStart { get; set; }
 		public virtual DateTime MainReportEnd { get; set; }
+        public virtual DateTime CFSEnd { get; set; }
 
-		/// <summary>
-		/// Reporting method id
-		/// </summary>
-		public int ReportingMethodId { get; set; }
+        /// <summary>
+        /// Reporting method id
+        /// </summary>
+        public int ReportingMethodId { get; set; }
 		/// <summary>
 		/// reporting method enum
 		/// </summary>

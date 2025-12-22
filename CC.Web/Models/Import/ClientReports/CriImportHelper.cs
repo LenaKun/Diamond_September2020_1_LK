@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using CC.Data;
+using DocumentFormat.OpenXml.Math;
+using DocumentFormat.OpenXml.Wordprocessing;
+using OpenXmlPowerTools;
 
 namespace CC.Web.Models.Import.ClientReports
 {
@@ -34,6 +37,7 @@ namespace CC.Web.Models.Import.ClientReports
 
 		protected override IQueryable<CriPreview> PreviewQuery(Guid id, ccEntities _db)
 		{
+			
 			var objectSet = _db.CriBases.OfType<Cri>();
 			var Clients = this.GetClients(_db);
 			var SubReports = this.GetSubReports(_db);
@@ -47,7 +51,10 @@ namespace CC.Web.Models.Import.ClientReports
 						  let ldx = System.Data.Objects.EntityFunctions.AddDays(client.LeaveDate, client.DeceasedDate == null ? 0 : 90)
 						  let start = subReport.MainReport.Start
                           let end = subReport.MainReport.End
-						  select new CriPreview
+                          let subreportservicetypeid = subReport.AppBudgetService.Service.TypeId
+                          let serviceid = subReport.AppBudgetService.Service.Id
+                          let leaveReasonId = client.LeaveReasonId
+                          select new CriPreview
 						  {
 							  RowIndex = item.RowIndex,
 							  ClientId = item.ClientId,
@@ -56,51 +63,47 @@ namespace CC.Web.Models.Import.ClientReports
 							  Errors = item.Errors ??
 							  (
 									((client == null) ? "Invalid ClientId" : "") +
-									((client.AgencyId != subReport.AppBudgetService.AgencyId) ? "Invalid Agency" : "") +
-									( ldx < start ? "The Client has left the agency." : "" ) +
+                                    ((client.ApprovalStatusId == 1024 && subreportservicetypeid != 8) ? "Approved, Homecare Only clients can only be reported for Homecare services." : "") + " " +
+                                    ((client.AgencyId != subReport.AppBudgetService.AgencyId) ? "Invalid Agency" : "") +
+									(ldx < start &&  subreportservicetypeid != 6 && leaveReasonId == 8 && subreportservicetypeid == 8 && serviceid != 442 ? "The Client has left the agency." : "" ) + " " +
 									( 
 										(client.LeaveDate < start && ldx >= start && (item.Remarks == null || item.Remarks.Trim().Length == 0)) ? 
 											"Deceased Client needs to be specified with Unique Circumstances." : ""
 									) +
                                     (client.JoinDate > end ? "Client has joined after report end date" : "") +
-                                    (client.DeceasedDate == null && client.LeaveDate < start ? "Client has left before report start date" : "") +
-                                    (client.DeceasedDate != null && client.DeceasedDate < start ? "Client has DOD before report start date" : "")
-
-									
-							  )
-
-						  });
-			return source;
-		}
+                                    (client.DeceasedDate == null && client.LeaveDate < start && subreportservicetypeid != 6 && leaveReasonId == 8 && subreportservicetypeid == 8 && serviceid != 442 ? "Client has left before report start date" : "") + " " +
+                                    (client.DeceasedDate != null && client.DeceasedDate < start ? "Client has DOD before report start date" : "") +
+                                    (client.DeceasedDate == null && client.LeaveDate < start && subreportservicetypeid != 6 &&
+                                     client.LeaveReasonId == 8 && subreportservicetypeid == 8 && serviceid != 442 ? "Client has left before report start date" : "") //nursing home dates elimiminates only Homecare Service(except Case Management)
 
 
-		protected override void SetMapping(CsvHelper.Configuration.CsvConfiguration conf)
-		{
-			conf.ClassMapping<CriCsvMap>();
-		}
 
-		public override void Import(Guid importId)
-		{
-			using (var db = getDbContext())
-			{
-				var result = db.ImportCri(importId);
-			}
-		}
-
-	}
-
-	public class CriCsvMap : CsvHelper.Configuration.CsvClassMap<CC.Data.Cri>
-	{
-		public CriCsvMap()
-		{
-			Map(f => f.ClientId).Name("CC_ID", "ClientId");
-			Map(f => f.Remarks).Name("Remarks");
-		}
-	}
-
-
-	class CriPreview : CC.Data.Cri, ICriPreview
-	{
-		public string ClientName { get; set; }
+                              )
+                          });
+            return source.OrderByDescending(c => c.Errors);
+        }
+        protected override void SetMapping(CsvHelper.Configuration.CsvConfiguration conf)
+        {
+            conf.ClassMapping<CriCsvMap>();
+        }
+        public override void Import(Guid importId)
+        {
+            using (var db = getDbContext())
+            {
+                var result = db.ImportCri(importId);
+            }
+        }
+    }
+    public class CriCsvMap : CsvHelper.Configuration.CsvClassMap<CC.Data.Cri>
+    {
+        public CriCsvMap()
+        {
+            Map(f => f.ClientId).Name("CC_ID", "ClientId");
+            Map(f => f.Remarks).Name("Remarks");
+        }
+    }
+    class CriPreview : CC.Data.Cri, ICriPreview
+    {
+        public string ClientName { get; set; }
 	}
 }

@@ -102,6 +102,12 @@ namespace CC.Data
             get;
             set;
         }
+    
+        public Nullable<decimal> Total
+        {
+            get;
+            set;
+        }
 
         #endregion
 

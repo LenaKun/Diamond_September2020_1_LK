@@ -12,7 +12,9 @@
 		var $leaveReason = $('#@Html.FieldIdFor(model => model.Data.LeaveReasonId)');
 		var $leaveDate = $('#@Html.FieldIdFor(model => model.Data.LeaveDate)');
 		var $joinDate = $('#@Html.FieldIdFor(model => model.Data.JoinDate)');
-        
+		var $agencyCountry = $('#@Html.FieldIdFor(model => model.Data.Agency.AgencyGroup.CountryId)');
+		
+		
         @{
             var joinDate = "new Date(1946, 1, 9)";
             if (!User.IsInRole(CC.Data.FixedRoles.Admin.ToString())) {
@@ -63,6 +65,9 @@
 
 		});
 
+  //      $agencyCountry.change(function () {
+  //          $agencyCountry.html(isAgencyIsrael() ? "Yes" : "No");
+		//});
 
 		$leaveReason.change(function () {
 			$deceased.html(isDeceased() ? "Yes" : "No");
@@ -81,6 +86,9 @@
 		});
 		function isDeceased() {
 			return $leaveReason.val() == '@deceasedId' || $deceasedDate.val() != '';
+			}
+		function isAgencyIsrael() {
+            return $agencyCountry.val() == '344' ;
 		}
 		console.log('asdfasdf');
 		$deceasedDate.on('custom-datepicker-change' , function (e) {
@@ -128,8 +136,10 @@
 			@Html.EditorFor(model => model.Data.MiddleName)
 		</div>
         <div class="editor-item">
-            @Html.LabelFor(model => model.Data.AgencyId)<span class="error" title="This field is required">*</span>:
+            @Html.LabelFor(model => model.Data.AgencyId):
             @Html.EditorFor(model => model.Data.AgencyId)
+
+            
         </div>
 		<div class="editor-item">
 			@Html.LabelFor(model => model.Data.Gender)<span class="error" title="This field is required">*</span>:
@@ -148,20 +158,44 @@
 		</div>
 	</div>
 	@*row 3*@
-	<div class="row floatContainer">
-		<div class="editor-item">
-			@Html.LabelFor(model => model.Data.BirthDate):
-			@Html.EditorFor(model => model.Data.BirthDate)
-		</div>
-		<div class="editor-item">
-			@Html.LabelFor(model => model.Data.Address):
-			@Html.EditorFor(model => model.Data.Address)
-		</div>
-		<div class="editor-item">
-			@Html.LabelFor(model => model.Data.City):
-			@Html.EditorFor(model => model.Data.City)
-		</div>
-	</div>
+<div class="row floatContainer">
+    <div class="editor-item">
+        @Html.LabelFor(model => model.Data.BirthDate):
+        @Html.EditorFor(model => model.Data.BirthDate)
+    </div>
+
+    <div class="editor-item"  id="address" >
+        @Html.LabelFor(model => model.Data.Address, new { id = "addresslbl" }):
+       
+        @Html.EditorFor(model => model.Data.Address, new { id = "addresstext" })
+			
+    </div>
+
+    
+
+    <div class="editor-item">
+        @Html.LabelFor(model => model.Data.City):
+        @Html.EditorFor(model => model.Data.City)
+    </div>
+
+    @*Israel Kibbutz/Moshav Checkbox*@
+
+
+
+    <div class="editor-item kibb" id="kibbutz">
+
+        <div>
+
+            @Html.LabelFor(model => model.Data.KibbutzMoshav):
+            @Html.CheckBoxFor(m => m.Data.KibbutzMoshav_Client, new { id = "kibch" })
+
+        </div>
+
+
+    </div>
+
+
+</div>
 	@*row 4*@
 	<div class="row floatContainer">
 		<div class="editor-item">
@@ -177,40 +211,44 @@
 			</span>
 		</div>
 		<div class="editor-item">
-			@Html.LabelFor(model => model.Data.State):
+			@Html.LabelFor(model => model.Data.StateId):
 			@Html.DropDownListFor(model => model.Data.StateId, Model.States)
 		</div>
-		<div class="editor-item">
-			@Html.LabelFor(model => model.Data.ZIP):
-			@Html.EditorFor(model => model.Data.ZIP)
-		</div>
+        <div class="editor-item">
+            @Html.LabelFor(model => model.Data.ZIP)<span class="error" title="This field is required">*</span>:
+            <span class="Zip">
+                @Html.EditorFor(model => model.Data.ZIP)
+            </span>
+        </div>
 	</div>
 </fieldset>
 <fieldset>
 	<legend>Join / Leave Details</legend>
-	<div class="row floatContainer">
-		<div class="editor-item">
-			@Html.LabelFor(model => model.Data.JoinDate):
-			@Html.DescriptionFor(model => model.Data.JoinDate)
-			@Html.EditorFor(model => model.Data.JoinDate)
-		</div>
-		<div class="editor-item">
-			@Html.LabelFor(model => model.Data.LeaveDate):
-			@Html.DescriptionFor(model => model.Data.LeaveDate)
-			@Html.EditorFor(model => model.Data.LeaveDate)
-		</div>
-		<div class="editor-item">
-			@Html.LabelFor(model => model.Data.LeaveReason):
-			@Html.DropDownListFor(model => model.Data.LeaveReasonId, Model.LeaveReasons)
-		</div>
-		@if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.GlobalOfficer))
-		{
-			<div class="editor-item">
-				@Html.LabelFor(model => model.Data.AutoLeaveOverride):
-				@Html.EditorFor(model => model.Data.AutoLeaveOverride)
-			</div>
-		}
-	</div>
+    <div class="row floatContainer">
+        <div class="editor-item">
+            @Html.LabelFor(model => model.Data.JoinDate):
+            @Html.DescriptionFor(model => model.Data.JoinDate)
+            @Html.EditorFor(model => model.Data.JoinDate)
+        </div>
+       
+        <div class="editor-item">
+            @Html.LabelFor(model => model.Data.LeaveDate):
+            @Html.DescriptionFor(model => model.Data.LeaveDate)
+            @Html.EditorFor(model => model.Data.LeaveDate)
+        </div>
+      
+        <div class="editor-item">
+            @Html.LabelFor(model => model.Data.LeaveReason):
+            @Html.DropDownListFor(model => model.Data.LeaveReasonId, Model.LeaveReasons)
+        </div>
+        @if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.GlobalOfficer))
+        {
+            <div class="editor-item">
+                @Html.LabelFor(model => model.Data.AutoLeaveOverride):
+                @Html.EditorFor(model => model.Data.AutoLeaveOverride)
+            </div>
+        }
+    </div>
 	<div class="row floatContainer">
 		<div class="editor-item">
 			@Html.LabelFor(model => model.Data.LeaveRemarks):
@@ -236,10 +274,11 @@
 		</div>
 	</div>
 	<div class="row floatContainer">
-		<div class="editor-item">
-			@Html.LabelFor(model => model.Data.Remarks):
-			@Html.EditorFor(model => model.Data.Remarks)
-		</div>
+        <div class="editor-item">
+            @Html.LabelFor(model => model.Data.Remarks):
+            @Html.EditorFor(model => model.Data.Remarks)
+            <a class="description" href="#" title="The Remarks Field will not accept any special characters (such as /  ‘  ;  &)">i</a>
+        </div>
 	</div>
 	<div class="row floatContainer dcc">
 		<div>
@@ -354,14 +393,37 @@
 	});
 
 	$(function () {
-		$('select[name$=".CountryId"]').change(function () {
-			var stateId = $(this).val();
-			var emptyItemText = "Please select a State"
-			var $states = $('select[name$="Data.StateId"]');
-			var url = '@Url.Content("~/data/dataservice.svc/")';
-			UpdateCountryAndStates(url, $states, $(this).val(), emptyItemText);
+        $('select[name$=".CountryId"]').change(function () {
+
+            var emptyItemText = "Please select a State";
+            var $states = $('select[name$="Data.StateId"]');
+            var stateId = $states.val();
+            var url = '@Url.Content("~/data/dataservice.svc/")';
+            if (stateId != emptyItemText && stateId != null && stateId != "") { return;}
+
+                UpdateCountryAndStates(url, $states, $(this).val(), emptyItemText);
+
 		}).change();
-	});
+
+  //      var $countries = $('select[name$="Data.CountryId"]');
+		//var countryId = $countries.val();
+
+  //      if (countryId == 344) {
+  //          //alert("I");
+  //          $kibb_div.show();
+  //          //$('#kibbutz').show();
+  //          // $('#kibbutz').style.display = "block";
+  //          //$('#kibbutz').style.display = "none";
+  //      }
+  //      else {
+  //          //alert("E");
+  //          if ($kibbutz) {
+  //              $kibbutz.val('');
+  //          }
+  //          //              $kibbutz_div.hide();
+  //          $kibb_div.hide();
+  //      }
+    });
 
 
 	$(function () {
@@ -391,12 +453,140 @@
 		}
 	});
 
+	//Lena
+	//$('#Data_AgencyId').change(function () {
+    $(function () {
+      var url = '@Url.Content("~/data/dataservice.svc")';
+	  var $div_kibb = $('.kibb');
+        //alert($div_kibb);
+      var $kibbutz = $('#@Html.FieldIdFor(model => model.Data.KibbutzMoshav)');
+      // alert("I am an alert box2!");
+		//var AgencyCountryId = $('#@Html.FieldIdFor(model => model.Data.AgencyId)').val();
+
+		//LenaCountryResidense-->
+		//var agencyPicker = $('#@Html.FieldIdFor(model => model.Data.AgencyId)').change(function () {
+
+		var countryPicker = $('#@Html.FieldIdFor(model => model.Data.CountryId)').change(function () {
+           // alert("I am an alert box3!");
+
+		   //LenaCountryResidense
+			//var agencyId = $(this).val();
+           // alert(agencyId);
+			var countryId = $(this).val();
+			if (countryId == 344) {
+				ShowKibbutz(url, $div_kibb, $kibbutz, countryId);
+			}
+			});
+
+				ShowKibbutz(url, $div_kibb, null, countryPicker.val());
+
+        //alert(agencyId);
+        //if (AgencyCountryId == 1277)
+		//{
+            //alert(AgencyCountryId);
+           // $('label[for=Data.KibbutzMoshav]').s
+		//	$('#kibbutz').show();
+			//$('kibbutzcheckbox').show();
+       // }
+	});
+
+    //var moshav = document.getElementById('kibbutz');
+	//var address = document.getElementById('address');
+
+
+
+ //   if ($("#kibbutz").prop('checked') == false) {
+ //       $("#address").show();
+	//};
+ //   if ($("#kibbutz").prop('checked') == true) {
+ //       $("#address").hide();
+	//};
+
+
+    document.getElementById('kibch').addEventListener('click', function () {
+        //$kibbutz.support.change(function () {
+		if (this.checked) {
+            //var $addresstext = $('.addresstext');
+           // $addresstext.attr('disabled', 'disabled');
+			//$addresstext.disabled = true;
+			//$('#Data_Address').attr('disabled', 'disabled');
+            $('#Data_Address').val('No address required');
+           ///// $('#Data_Address').rules('remove', 'required');
+            //$('label[for=Data_Address]').remove('<span class="error" </span>');
+           ///// $('label[for=Data_Address]').find('span').remove();
+            // $("#addresslbl").slice(1);
+          /////  $('#validationSummary').hide();
+		//	$('#Data_Address').text = "Not required";
+            // $('#Data_Address').data-val(false);
+			//$("#address").show();
+
+		//if ($(this).is(":checked")) {
+            //$('#Data_Address').rules('append', 'required');
+			//$('label[for=Data_Address]').append('<span class="error" title="This field is required">*</span>');
+           // $('label[for=Data_Address]').find('span').show();
+        }
+		else {
+            $('#Data_Address').val('');
+           // $('#Data_Address').rules('add', 'required');
+			//$('label[for=Data_Address]').append('<span class="error" title="This field is required">*</span>');
+
+           // $('#Data_Address').rules('remove', 'required');
+            //$('label[for=Data_Address]').remove('<span class="error" </span>');
+            //$('label[for=Data_Address]').find('span').remove();
+            // $("#addresslbl").slice(1);
+
+
+            // $('#Data_Address').data-val(false);
+          //  $("#address").show();
+        }
+	});
+
+
+
 	$(document).ready(function () {
 		if ('@(ViewBag.NoGender)' == "True") {
 			$('#Data_Gender').addClass("input-validation-error");
 			$('#Data_Gender').attr("data-val", "true");
 			$('#Data_Gender').attr("data-val-required", "The Gender field is required");
 		}
+
+
+        //if (moshav.checked) {
+          //  address.style.visibility == 'hidden';
+            //otherText.value = "{{extension}}";
+            //other.value = "{{extension}}";
+       // } else {
+        //    address.style.visibility == 'visivle';
+            //otherText.value = "";
+       // }
 	});
+
+    function ShowKibbutz(url, $kibb_div, $kibbutz, countryId) {
+       $kibb_div = $('.kibb');
+       $kibbutz = $('#@Html.FieldIdFor(model => model.Data.KibbutzMoshav)');
+		if (countryId == 344) {
+
+           $kibb_div.show();
+		}
+
+		else {
+			if ($kibbutz)
+			{
+              $kibbutz.val('');
+              $kibb_div.hide();
+             }
+          }
+ //         ).fail(function () {
+ ////              // alert("E");
+         //});
+ //       }
+ //       else {
+ //          $kibb_div.hide();
+     // }
+
+
+	}
+
+
 
 </script>

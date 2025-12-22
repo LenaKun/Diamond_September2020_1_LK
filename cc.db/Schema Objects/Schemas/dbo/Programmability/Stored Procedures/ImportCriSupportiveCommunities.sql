@@ -8,11 +8,11 @@ AS
 
 	--table for valid (insertable) data
 
-	declare @t table (Id uniqueidentifier, SubReportId int, ClientId int, HoursHoldCost money, MonthsCount int)
+	declare @t table (Id uniqueidentifier, SubReportId int, ClientId int, HoursHoldCost money, MonthsCount int, UniqueCircumstances nvarchar(max))
 
 	--get the valid data
-	insert into @t (id, SubReportId, ClientId, HoursHoldCost, MonthsCount)
-	select i.Id, i.SubReportId, i.ClientId, i.HoursHoldCost, i.TotalCount
+	insert into @t (id, SubReportId, ClientId, HoursHoldCost, MonthsCount, UniqueCircumstances)
+	select i.Id, i.SubReportId, i.ClientId, i.HoursHoldCost, i.TotalCount, i.UniqueCircumstances
 	from importClientReports as i
 	
 	join Clients as c on i.ClientId = c.id
@@ -30,11 +30,12 @@ AS
 				and target.ClientId = source.ClientId 
 				
 	when not matched by target then
-		insert (SubReportId,ClientId,HoursHoldCost,MonthsCount)
-		values (source.SubReportId,source.ClientId,source.HoursHoldCost,source.MonthsCount)
+		insert (SubReportId,ClientId,HoursHoldCost,MonthsCount, UniqueCircumstances)
+		values (source.SubReportId,source.ClientId,source.HoursHoldCost,source.MonthsCount, source.UniqueCircumstances)
 	when matched then
 		update set hoursholdcost = source.HoursHoldCost,
-					MonthsCount = source.MonthsCount
+					MonthsCount = source.MonthsCount,
+					UniqueCircumstances = source.UniqueCircumstances
 	;
 
 	

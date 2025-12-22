@@ -186,6 +186,36 @@ namespace CC.Data
             get;
             set;
         }
+    
+        public Nullable<int> LeaveReasonId
+        {
+            get;
+            set;
+        }
+    
+        public Nullable<int> NursingHome
+        {
+            get;
+            set;
+        }
+    
+        public Nullable<System.DateTime> NursingStartDate
+        {
+            get;
+            set;
+        }
+    
+        public Nullable<System.DateTime> NursingEndDate
+        {
+            get;
+            set;
+        }
+    
+        public Nullable<int> Eligible
+        {
+            get;
+            set;
+        }
 
         #endregion
 

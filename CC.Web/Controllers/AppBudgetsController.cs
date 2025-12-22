@@ -19,6 +19,11 @@ using System.Globalization;
 using iTextSharp.text.pdf;
 using System.IO;
 using System.Threading;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using OpenXmlPowerTools;
+using System.Linq.Dynamic;
+using DocumentFormat.OpenXml.ExtendedProperties;
+using DocumentFormat.OpenXml.Drawing.ChartDrawing;
 
 namespace CC.Web.Controllers
 {
@@ -33,7 +38,8 @@ namespace CC.Web.Controllers
         , FixedRoles.RegionOfficer
         , FixedRoles.RegionReadOnly
         , FixedRoles.Ser
-        , FixedRoles.SerAndReviewer)]
+        , FixedRoles.SerAndReviewer
+        ,FixedRoles.SuperUser)]
     public class AppBudgetsController : PrivateCcControllerBase
     {
 
@@ -52,7 +58,7 @@ namespace CC.Web.Controllers
         /// <param name="statusId"></param>
         /// <param name="filter"></param>
         /// <returns></returns>
-        public ViewResult Index(int? regionId, int? agencyGroupId, int? statusId, int? year, bool? GGOnly, string filter)
+        public ViewResult Index(int? regionId, int? countryId, int? stateId, int? agencyGroupId, int? statusId, int? year, bool? GGOnly, string filter)
         {
             //set default filter
             if (Request.HttpMethod.ToString() == "GET")
@@ -96,7 +102,7 @@ namespace CC.Web.Controllers
             }
 
             //get data
-            var appbudgets = GetFilteredBudgets(regionId, agencyGroupId, statusId, year, GGOnly == true);
+            var appbudgets = GetFilteredBudgets(regionId, countryId, stateId, agencyGroupId, statusId, year, GGOnly == true);
 
             if (statusId.HasValue && (statusId.Value == (int)AppBudgetApprovalStatuses.AwaitingGlobalPoApproval || statusId.Value == (int)AppBudgetApprovalStatuses.AwaitingRegionalPoApproval))
             {
@@ -189,7 +195,7 @@ namespace CC.Web.Controllers
 
 
 
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.GlobalReadOnly, FixedRoles.RegionReadOnly, FixedRoles.AuditorReadOnly)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.GlobalReadOnly, FixedRoles.RegionReadOnly, FixedRoles.AuditorReadOnly, FixedRoles.SuperUser)]
         public class ReportInPdf
         {
             public byte[] ReportContent;
@@ -197,7 +203,7 @@ namespace CC.Web.Controllers
 
         }
 
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.GlobalReadOnly, FixedRoles.RegionReadOnly, FixedRoles.AuditorReadOnly)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.GlobalReadOnly, FixedRoles.RegionReadOnly, FixedRoles.AuditorReadOnly, FixedRoles.SuperUser)]
         public string CreateAndSaveAppBudgetReportDocument(int id)
         {
             string diamand_report_name = null;
@@ -215,7 +221,7 @@ namespace CC.Web.Controllers
             return diamand_report_name;
         }
 
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.GlobalReadOnly, FixedRoles.RegionReadOnly, FixedRoles.AuditorReadOnly)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.GlobalReadOnly, FixedRoles.RegionReadOnly, FixedRoles.AuditorReadOnly, FixedRoles.SuperUser)]
         public void ExportToPdf(int id, bool ifCtera = false)
         {
             try
@@ -390,9 +396,9 @@ namespace CC.Web.Controllers
                             pdfTabPersonnel.AddCell(headerCellPersonnel);
                             pdfTabPersonnel.AddCell("Position");
                             pdfTabPersonnel.AddCell("Currency");
-                            pdfTabPersonnel.AddCell("CC Grant");
-                            pdfTabPersonnel.AddCell("% of time spent on CC program");
-                            pdfTabPersonnel.AddCell("Agency Portion of Salary");
+                           // pdfTabPersonnel.AddCell("CC Grant");
+                           // pdfTabPersonnel.AddCell("% of time spent on CC program");
+                           // pdfTabPersonnel.AddCell("Agency Portion of Salary");
                             foreach (var p in personnelDetails)
                             {
                                 pdfTabPersonnel.AddCell(p.Position);
@@ -569,6 +575,7 @@ namespace CC.Web.Controllers
                     {
                         try
                         {
+                            Thread.Sleep(600);//delay 1 minute
                             Thread t = new Thread(this.RunCommandLineApp);
                             t.Start(appbudget.Id);
                         }
@@ -602,7 +609,7 @@ namespace CC.Web.Controllers
             }
         }
 
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.GlobalReadOnly, FixedRoles.RegionReadOnly, FixedRoles.AuditorReadOnly)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.RegionOfficer, FixedRoles.RegionAssistant, FixedRoles.GlobalReadOnly, FixedRoles.RegionReadOnly, FixedRoles.AuditorReadOnly, FixedRoles.SuperUser)]
         public void ExportToPdf_OLD(int id)
         {
             Document doc = new Document(PageSize.A4.Rotate(), 2, 2, 2, 2);
@@ -736,8 +743,8 @@ namespace CC.Web.Controllers
                             pdfTabPersonnel.AddCell("Position");
                             pdfTabPersonnel.AddCell("Currency");
                             pdfTabPersonnel.AddCell("CC Grant");
-                            pdfTabPersonnel.AddCell("% of time spent on CC program");
-                            pdfTabPersonnel.AddCell("Agency Portion of Salary");
+                           // pdfTabPersonnel.AddCell("% of time spent on CC program");
+                           // pdfTabPersonnel.AddCell("Agency Portion of Salary");
                             foreach (var p in personnelDetails)
                             {
                                 pdfTabPersonnel.AddCell(p.Position);
@@ -864,10 +871,10 @@ namespace CC.Web.Controllers
             }
         }
 
-        public ActionResult Export(int? regionId, int? agencyGroupId, int? statusId, int? year, bool? GGOnly)
+        public ActionResult Export(int? regionId, int? countryId, int? stateId, int? agencyGroupId, int? statusId, int? year, bool? GGOnly)
         {
 
-            var result = GetFilteredBudgets(regionId, agencyGroupId, statusId, year, GGOnly == true).ToList();
+            var result = GetFilteredBudgets(regionId, countryId, stateId, agencyGroupId, statusId, year, GGOnly == true).ToList();
             foreach (var r in result)
             {
                 if (r.ValidRemarks != null)
@@ -986,26 +993,1323 @@ namespace CC.Web.Controllers
             return model;
         }
 
-        private IQueryable<AppBudget> GetFilteredBudgets(int? regionId, int? agencyGroupId, int? statusId, int? year, bool GGOnly)
+        private IQueryable<AppBudget> GetFilteredBudgets(int? regionId, int? countryId, int? stateId, int? agencyGroupId, int? statusId, int? year, bool GGOnly)
         {
-            return db.AppBudgets
-                .Where(this.Permissions.AppBudgetsFilter)
-                .Include(f => f.App.AgencyGroup.Agencies)
-                .Include(f => f.User)
-                .Include(f => f.App.Fund)
-                .Where(f => regionId == null || f.App.AgencyGroup.Country.RegionId == regionId)
-                .Where(f => agencyGroupId == null || f.App.AgencyGroup.Id == agencyGroupId)
-                .Where(f => statusId == null || f.StatusId == statusId)
-                .Where(f => year == null || System.Data.Objects.SqlClient.SqlFunctions.DatePart("year", f.App.StartDate) == year.Value)
-                .Where(f => GGOnly == false || f.App.Fund.MasterFundId == 73)
-                .OrderByDescending(f => f.UpdatedAt)
-                ;
+            if (regionId == 1)
+            {
+                return db.AppBudgets
+                                .Where(this.Permissions.AppBudgetsFilter)
+                                .Include(f => f.App.AgencyGroup.Agencies)
+                                .Include(f => f.User)
+                                .Include(f => f.App.Fund)
+                                .Where(f => regionId == 3 || f.App.AgencyGroup.Country.RegionId == 4 || f.App.AgencyGroup.Country.RegionId == 5 || f.App.AgencyGroup.Country.RegionId == 6 || f.App.AgencyGroup.Country.RegionId == 7)
+                                .Where(f => countryId == null || f.App.AgencyGroup.Country.Id == countryId)
+                                .Where(f => stateId == null || f.App.AgencyGroup.StateId == stateId)
+                                .Where(f => agencyGroupId == null || f.App.AgencyGroup.Id == agencyGroupId)
+                                .Where(f => statusId == null || f.StatusId == statusId)
+                                .Where(f => year == null || System.Data.Objects.SqlClient.SqlFunctions.DatePart("year", f.App.StartDate) == year.Value)
+                                .Where(f => GGOnly == false || f.App.Fund.MasterFundId == 73)
+                                .OrderByDescending(f => f.UpdatedAt)
+                                ;
+
+
+            }
+            else
+            {
+                return db.AppBudgets
+                    .Where(this.Permissions.AppBudgetsFilter)
+                    .Include(f => f.App.AgencyGroup.Agencies)
+                    .Include(f => f.User)
+                    .Include(f => f.App.Fund)
+                    .Where(f => regionId == null || f.App.AgencyGroup.Country.RegionId == regionId)
+                    .Where(f => countryId == null || f.App.AgencyGroup.Country.Id == countryId)
+                    .Where(f => stateId == null || f.App.AgencyGroup.StateId == stateId)
+                    .Where(f => agencyGroupId == null || f.App.AgencyGroup.Id == agencyGroupId)
+                    .Where(f => statusId == null || f.StatusId == statusId)
+                    .Where(f => year == null || System.Data.Objects.SqlClient.SqlFunctions.DatePart("year", f.App.StartDate) == year.Value)
+                    .Where(f => GGOnly == false || f.App.Fund.MasterFundId == 73)
+                    .OrderByDescending(f => f.UpdatedAt)
+                    ;
+            }
         }
 
         private IQueryable<AppBudgetServiceDetailsModel> FetchServiceDetails(int id)
         {
+            var YTFE = (from abs1 in db.AppBudgetServices
+                        join v in db.viewSubreportAmounts on abs1.Id equals v.AppBudgetServiceId
+                        where abs1.AppBudgetId == id && abs1.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount && abs1.Service.Id == 484
+                        //join mr in db.MainReports.Where(this.Permissions.MainReportsFilter).Where(MainReport.Submitted) on v.MainReportId equals mr.Id
+                        group v by abs1.AppBudgetId into vg
+                        select vg.Sum(f => f.Amount)
+                         ).SingleOrDefault();
+            var appbudgetServices = from ab in db.AppBudgetServices.Where(this.Permissions.AppBudgetServicesFilter)
+                                    where ab.AppBudgetId == id
+                                    select ab;
+            var model = (from ab in appbudgetServices
+                         group ab by ab.AppBudgetId into abg
+                         select new AppBudgetTotals
+                         {
+                             AppBudgetId = abg.Key,
+                             CcGrant = (decimal?)abg.Sum(f => f.CcGrant) ?? 0,
+                             RequiredMatch = (decimal?)abg.Sum(a => a.RequiredMatch) ?? 0,
+                             AgencyContribution = (decimal?)abg.Sum(a => a.AgencyContribution) ?? 0,
+
+                         }).Single();
+
+            //var SpentUpToDate = (from a in db.AppBudgetServices.Where(this.Permissions.AppBudgetServicesFilter)
+            //                     where a.AppBudgetId == id
+            //                     join v in db.viewSubreportAmounts on a.Id equals v.AppBudgetServiceId
+            //                      join mr in db.MainReports.Where(this.Permissions.MainReportsFilter).Where(MainReport.Submitted) on v.MainReportId equals mr.Id
+            //                      group v by a.AppBudgetId into vg
+            //                      select vg.Sum(f => f.Amount)
+            //             ).SingleOrDefault();
+            //var SpentUpToDate = (from a in appbudgetServices
+            // join v in db.viewSubreportAmounts on a.Id equals v.AppBudgetServiceId
+            // join mr in db.MainReports.Where(this.Permissions.MainReportsFilter)on v.MainReportId equals mr.Id
+            // where a.AppBudgetId == id && mr.StatusId == 2
+            //                     group v by a.ServiceId into vg
+            // select vg.Sum(f => f.Amount)
+            //             ).FirstOrDefault();
+
+            //var SpentUpToDate = (from v in db.viewSubreportAmounts
+            //                     join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+            //                     join sr in db.SubReports on v.id equals sr.Id
+            //                     join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+            //                     where a.AppBudgetId == id && mr.StatusId == 2 && a.ServiceId == v.ServiceId && a.Id == v.AppBudgetServiceId
+
+            //                     select new
+            //                     {
+            //                         Amount = v.Amount
+            //                     }).ToList() ;
+            ////var SpentUpToDateAmount = '';
+            //decimal SpentUpToDateAmount = 0;
+            ////List result = SpentUpToDate.ToList();
+            ////foreach loop is used to print the information of the student  
+            //foreach (var r in SpentUpToDate)
+            //{
+            //  SpentUpToDateAmount = r.Amount;
+
+            //}
+            //____________________________________________________________________________ServicesSpentUpToDate_________________________________________________
+            var SpentUpToDate348 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 348
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                         ).SingleOrDefault();
+
+            var SpentUpToDate349 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 349
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                         ).SingleOrDefault();
+
+            var SpentUpToDate350 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 350
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                         ).SingleOrDefault();
+
+            var SpentUpToDate352 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 352
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                         ).SingleOrDefault();
+
+            var SpentUpToDate353 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 353
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                         ).SingleOrDefault();
+
+            var SpentUpToDate387 = (from v in db.viewSubreportAmounts
+                                 join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                 join sr in db.SubReports on v.id equals sr.Id
+                                 join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                 where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 387
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                         ).SingleOrDefault();
+
+            var SpentUpToDate361 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 361
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                        ).SingleOrDefault();
+
+            var SpentUpToDate356 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 356
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                       ).SingleOrDefault();
+
+            var SpentUpToDate362 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 362
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                       ).SingleOrDefault();
+
+            var SpentUpToDate363 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 363
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                      ).SingleOrDefault();
+
+            var SpentUpToDate354 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 354
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                      ).SingleOrDefault();
+
+            var SpentUpToDate355= (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 355
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                     ).SingleOrDefault();
+
+            var SpentUpToDate358 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 358
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                     ).SingleOrDefault();
+
+            var SpentUpToDate360 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 360
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                     ).SingleOrDefault();
+
+            var SpentUpToDate364 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 364
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                     ).SingleOrDefault();
+
+            var SpentUpToDate365 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 365
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                    ).SingleOrDefault();
+
+            var SpentUpToDate366 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 366
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                   ).SingleOrDefault();
+
+            var SpentUpToDate367 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 367
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                   ).SingleOrDefault();
+
+            var SpentUpToDate368 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 368
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                   ).SingleOrDefault();
+
+            var SpentUpToDate369 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 369
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                   ).SingleOrDefault();
+
+            var SpentUpToDate370 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 370
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                   ).SingleOrDefault();
+
+            var SpentUpToDate371 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 371
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                   ).SingleOrDefault();
+
+            var SpentUpToDate372 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 372
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                   ).SingleOrDefault();
+
+            var SpentUpToDate373 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 373
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                   ).SingleOrDefault();
+
+            var SpentUpToDate374= (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 374
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                   ).SingleOrDefault();
+
+            var SpentUpToDate375= (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 375
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                  ).SingleOrDefault();
+
+            var SpentUpToDate376 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 376
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                  ).SingleOrDefault();
+
+            var SpentUpToDate377 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 377
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                  ).SingleOrDefault();
+
+            var SpentUpToDate378 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 378
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                  ).SingleOrDefault();
+
+            var SpentUpToDate379 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 379
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                  ).SingleOrDefault();
+
+            var SpentUpToDate380 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 380
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                  ).SingleOrDefault();
+
+            var SpentUpToDate381 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 381
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                  ).SingleOrDefault();
+
+            var SpentUpToDate382 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 382
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                  ).SingleOrDefault();
+
+            var SpentUpToDate385 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 385
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                  ).SingleOrDefault();
+
+            var SpentUpToDate386 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 386
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                 ).SingleOrDefault();
+
+            var SpentUpToDate388 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 388
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                 ).SingleOrDefault();
+
+            var SpentUpToDate398= (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 398
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                 ).SingleOrDefault();
+
+            var SpentUpToDate401 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 401
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                 ).SingleOrDefault();
+
+            var SpentUpToDate402 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 402
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                 ).SingleOrDefault();
+
+            var SpentUpToDate403 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 403
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                 ).SingleOrDefault();
+
+            var SpentUpToDate405 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 405
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                 ).SingleOrDefault();
+
+            var SpentUpToDate406 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 406
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                ).SingleOrDefault();
+
+            var SpentUpToDate407 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 407
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                ).SingleOrDefault();
+
+            var SpentUpToDate408 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 408
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                ).SingleOrDefault();
+
+            var SpentUpToDate409 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 409
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                ).SingleOrDefault();
+
+            var SpentUpToDate410 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 410
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                ).SingleOrDefault();
+
+            var SpentUpToDate411 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 411
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                ).SingleOrDefault();
+
+            var SpentUpToDate412 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 412
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                ).SingleOrDefault();
+
+            var SpentUpToDate413= (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 413
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                ).SingleOrDefault();
+
+            var SpentUpToDate414 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 414
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                ).SingleOrDefault();
+
+
+            var SpentUpToDate415 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 415
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+                ).SingleOrDefault();
+
+            var SpentUpToDate416 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 416
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate417 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 417
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate418 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 418
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate419 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 419
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate420 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 420
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate421 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 421
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate422 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 422
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate423 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 423
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate426 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 426
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate428 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 428
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate429 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 429
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate430 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 430
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate431 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 431
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate432 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 432
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate433 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 433
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate434 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 434
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate435 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 435
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate436 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 436
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate437 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 437
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate438 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 438
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate439 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 439
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate440 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 440
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate441 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 441
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate442 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 442
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate443 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 443
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate444 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 444
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate445 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 445
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate446 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 446
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate447 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 447
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate448 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 448
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate449 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 449
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate450 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 450
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate451 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 451
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate454 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 454
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate455 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 455
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate456 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 456
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate457 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 457
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate458 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 458
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate459 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 459
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate460 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 460
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate461 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 461
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate462 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 462
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate463 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 463
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate464 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 464
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate465 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 465
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate466 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 466
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate467 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 467
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate472 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 472
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate473 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 473
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate474 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 474
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate476 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 476
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate477 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 477
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate478 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 478
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate479 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 479
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate480 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 480
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate481 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 481
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate482 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 482
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate483 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 483
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate484 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 484
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate485 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 485
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate486 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 486
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+               ).SingleOrDefault();
+
+            var SpentUpToDate487 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 487
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+              ).SingleOrDefault();
+
+            var SpentUpToDate488 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 488
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+              ).SingleOrDefault();
+
+            var SpentUpToDate489 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 489
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+              ).SingleOrDefault();
+
+            var SpentUpToDate490 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 490
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+              ).SingleOrDefault();
+
+            var SpentUpToDate491 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 491
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+              ).SingleOrDefault();
+
+            var SpentUpToDate492 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 492
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+              ).SingleOrDefault();
+
+            var SpentUpToDate494 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 494
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+              ).SingleOrDefault();
+
+            var SpentUpToDate495 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 495
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+              ).SingleOrDefault();
+
+            var SpentUpToDate496 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 496
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+              ).SingleOrDefault();
+
+            var SpentUpToDate497 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 497
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+              ).SingleOrDefault();
+
+            var SpentUpToDate498 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 498
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+             ).SingleOrDefault();
+
+            var SpentUpToDate1498 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 1498
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+             ).SingleOrDefault();
+
+            var SpentUpToDate1499 = (from v in db.viewSubreportAmounts
+                                    join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                    join sr in db.SubReports on v.id equals sr.Id
+                                    join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                    where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 1499
+                                    group v by a.AppBudgetId into vg
+                                    select vg.Sum(f => f.Amount)
+             ).SingleOrDefault();
+
+            var SpentUpToDate1513 = (from v in db.viewSubreportAmounts
+                                     join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                     join sr in db.SubReports on v.id equals sr.Id
+                                     join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                     where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 1513
+                                     group v by a.AppBudgetId into vg
+                                     select vg.Sum(f => f.Amount)
+            ).SingleOrDefault();
+
+            var SpentUpToDate1514 = (from v in db.viewSubreportAmounts
+                                     join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                     join sr in db.SubReports on v.id equals sr.Id
+                                     join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                     where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 1514
+                                     group v by a.AppBudgetId into vg
+                                     select vg.Sum(f => f.Amount)
+            ).SingleOrDefault();
+
+            var SpentUpToDate1515 = (from v in db.viewSubreportAmounts
+                                     join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                     join sr in db.SubReports on v.id equals sr.Id
+                                     join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                     where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 1515
+                                     group v by a.AppBudgetId into vg
+                                     select vg.Sum(f => f.Amount)
+            ).SingleOrDefault();
+
+            var SpentUpToDate1511 = (from v in db.viewSubreportAmounts
+                                     join a in db.AppBudgetServices on v.AppBudgetServiceId equals a.Id
+                                     join sr in db.SubReports on v.id equals sr.Id
+                                     join mr in db.MainReports.Where(this.Permissions.MainReportsFilter) on v.MainReportId equals mr.Id
+                                     where a.AppBudgetId == id && (mr.StatusId == 2 || mr.StatusId == 8 || mr.StatusId == 32 || mr.StatusId == 128) && a.Service.Id == 1511
+                                     group v by a.AppBudgetId into vg
+                                     select vg.Sum(f => f.Amount)
+           ).SingleOrDefault();
+            //_______________________________________________________________________________________________________________________________________________________
+
+            var YTDCCExp = (from abs in db.AppBudgetServices.Where(this.Permissions.AppBudgetServicesFilter)
+                            where abs.AppBudgetId == id && abs.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount
+                            join sr in db.SubReports on abs.Id equals sr.AppBudgetServiceId
+                            join mr in db.MainReports.Where(MainReport.Submitted) on sr.MainReportId equals mr.Id
+                            where abs.AppBudgetId == id
+                            group sr by abs.ServiceId into vg1
+                            select vg1.Sum(f => f.Amount)
+                                         ).FirstOrDefault();
+
+            
+
+            var YTDCCExp1 = (from v in db.viewSubreportAmounts
+                             join mr in db.MainReports.Where(this.Permissions.MainReportsFilter).Where(MainReport.Submitted) on v.MainReportId equals mr.Id
+                             join abs in  db.AppBudgetServices on v.AppBudgetServiceId  equals abs.Id
+                        where abs.AppBudgetId == id && abs.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount && v.AppBudgetServiceId  != 484
+                             //join mr in db.MainReports.Where(this.Permissions.MainReportsFilter).Where(MainReport.Submitted) on v.MainReportId equals mr.Id
+                        select v);
+            //var YtdCcExp = appBudgetService.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount ? (appbudgetservicetotals.Amount ?? 0) + (subReport.Amount ?? 0) + (FuneralExpAmountTotal.FunExpAmount ?? 0) + (FuneralExpAmountTotalYTD.FunExpAmountYTD ?? 0) : (decimal?)nul
+            var SubmitedMR = (from mr in db.MainReports.Where(this.Permissions.MainReportsFilter).Where(MainReport.Submitted)
+                              where mr.AppBudgetId == id
+                              //  join mr in db.MainReports.Where(this.Permissions.MainReportsFilter).Where(MainReport.Submitted) on sub.MainReportId equals mr.Id
+                              select new
+                              {
+                                  Id = mr.Id,
+                                  StatusId = mr.StatusId,
+                              }).ToList();
+            var NonSubmitedMR = (from mr in db.MainReports.Where(this.Permissions.MainReportsFilter)
+                                 where mr.StatusId == 4 || mr.StatusId == 16 || mr.StatusId == 64 || mr.StatusId == 1
+                                 where mr.AppBudgetId == id
+                              //  join mr in db.MainReports.Where(this.Permissions.MainReportsFilter).Where(MainReport.Submitted) on sub.MainReportId equals mr.Id
+                              select new
+                              {
+                                  Id = mr.Id,
+                                  StatusId = mr.StatusId,
+                              }).ToList();
+
             return (from abs in db.AppBudgetServices.Where(this.Permissions.AppBudgetServicesFilter)
-                    where abs.AppBudgetId == id && abs.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount
+
+                        // join v in db.viewSubreportAmounts on abs.Id equals v.AppBudgetServiceId into vsr
+                        // from subvcr in vsr.DefaultIfEmpty()
+                        //join mr in db.MainReports on subvcr.MainReportId equals mr.Id into mar
+                        //from marsub in mar.DefaultIfEmpty()
+                    where abs.AppBudgetId == id && abs.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount //&& (marsub.StatusId == 2 || marsub.StatusId == 8 || marsub.StatusId == 32 || marsub.StatusId == 128)
+
+                    //from abs2 in db.AppBudgetServices.Where(this.Permissions.AppBudgetServicesFilter)
+                    //where abs2.AppBudgetId == id && abs2.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount && SubmitedMR.Count != 0
+                    // from v in db.viewSubreportAmounts
+                    // where abs.Id == v.AppBudgetServiceId && abs.AppBudgetId == id
+                    //group v by abs.AppBudgetId into vg
+                    //from sbr in db.SubReports
+                    // where sbr.AppBudgetServiceId == abs.Id && abs.AppBudgetId == id //== sr.AppBudgetServiceId
+
+                    // from cr in db.ClientReports
+                    // where cr.SubReportId == sr.Id
+
+
                     select new AppBudgetServiceDetailsModel()
                     {
                         Id = abs.Id,
@@ -1019,15 +2323,107 @@ namespace CC.Web.Controllers
                         ServiceName = abs.Service.Name,
                         ServicePersonnel = abs.Service.Personnel,
                         ServiceType = abs.Service.ServiceType.Name,
-                        YtdSpent = (decimal?)abs.SubReports.Sum(sr => ((decimal?)sr.Amount ?? 0)),
+                        //YtdSpent = abs.Service.Id != 484 ? (SubmitedMR.Count != 0 ? (decimal?)abs.SubReports.Sum(sr => ((decimal?)sr.Amount ?? 0)) : null)  : (decimal?)YTFE ?? 0 ,
+                        //YtdSpent = abs.Service.Id != 484 ? (NonSubmitedMR.Count != 0 ?  (decimal?)SpentUpToDate : (decimal?)abs.SubReports.Sum(sr => ((decimal?)sr.Amount ?? 0))) : (decimal?)YTFE ?? 0, //last previous
+                        //YtdSpent = abs.Service.Id != 484 ? (YTDCCExp != 0  ? (decimal?)SpentUpToDate : 0) : (decimal?)YTFE ?? 0,
+
+                        //YtdSpent = abs.Service.Id != 484  ? subvcr.Amount :  (decimal?)YTFE ,
+                        YtdSpent = abs.Service.Id != 484 ? abs.Service.Id == 387 ? (decimal?)SpentUpToDate387 : abs.Service.Id == 361 ? (decimal?)SpentUpToDate361 : abs.Service.Id == 356 ? (decimal?)SpentUpToDate356 : abs.Service.Id == 362 ? (decimal?)SpentUpToDate362 :
+                                abs.Service.Id == 363 ? (decimal?)SpentUpToDate363 : abs.Service.Id == 348 ? (decimal?)SpentUpToDate348 : abs.Service.Id == 349 ? (decimal?)SpentUpToDate349 : abs.Service.Id == 350 ? (decimal?)SpentUpToDate350 : abs.Service.Id == 352 ? (decimal?)SpentUpToDate352 :
+                                abs.Service.Id == 353 ? (decimal?)SpentUpToDate353 : abs.Service.Id == 354 ? (decimal?)SpentUpToDate354 : abs.Service.Id == 355 ? (decimal?)SpentUpToDate355 :
+                                abs.Service.Id == 358 ? (decimal?)SpentUpToDate358 : abs.Service.Id == 360 ? (decimal?)SpentUpToDate360 : abs.Service.Id == 364 ? (decimal?)SpentUpToDate364 : abs.Service.Id == 365 ? (decimal?)SpentUpToDate365 :
+                                abs.Service.Id == 366 ? (decimal?)SpentUpToDate366 : abs.Service.Id == 367 ? (decimal?)SpentUpToDate367 : abs.Service.Id == 368 ? (decimal?)SpentUpToDate368 : abs.Service.Id == 369 ? (decimal?)SpentUpToDate369 :
+                                abs.Service.Id == 370 ? (decimal?)SpentUpToDate370 : abs.Service.Id == 371 ? (decimal?)SpentUpToDate371 : abs.Service.Id == 372 ? (decimal?)SpentUpToDate372 : abs.Service.Id == 373 ? (decimal?)SpentUpToDate373 : abs.Service.Id == 374 ? (decimal?)SpentUpToDate374 :
+                                abs.Service.Id == 375 ? (decimal?)SpentUpToDate375 : abs.Service.Id == 376 ? (decimal?)SpentUpToDate376 : abs.Service.Id == 377 ? (decimal?)SpentUpToDate377 :
+                                abs.Service.Id == 378 ? (decimal?)SpentUpToDate378 : abs.Service.Id == 379 ? (decimal?)SpentUpToDate379 : abs.Service.Id == 380 ? (decimal?)SpentUpToDate380 :
+                                abs.Service.Id == 381 ? (decimal?)SpentUpToDate381 : abs.Service.Id == 382 ? (decimal?)SpentUpToDate382 : abs.Service.Id == 385 ? (decimal?)SpentUpToDate385 :
+                                abs.Service.Id == 386 ? (decimal?)SpentUpToDate386 : abs.Service.Id == 388 ? (decimal?)SpentUpToDate388 : abs.Service.Id == 398 ? (decimal?)SpentUpToDate398 :
+                                abs.Service.Id == 401 ? (decimal?)SpentUpToDate401 : abs.Service.Id == 402 ? (decimal?)SpentUpToDate402 : abs.Service.Id == 403 ? (decimal?)SpentUpToDate403 :
+                                abs.Service.Id == 405 ? (decimal?)SpentUpToDate405 : abs.Service.Id == 406 ? (decimal?)SpentUpToDate406 : abs.Service.Id == 407 ? (decimal?)SpentUpToDate407 :
+                                abs.Service.Id == 408 ? (decimal?)SpentUpToDate408 : abs.Service.Id == 409 ? (decimal?)SpentUpToDate409 : abs.Service.Id == 410 ? (decimal?)SpentUpToDate410 :
+                                abs.Service.Id == 411 ? (decimal?)SpentUpToDate411 : abs.Service.Id == 412 ? (decimal?)SpentUpToDate412 : abs.Service.Id == 413 ? (decimal?)SpentUpToDate413 :
+                                abs.Service.Id == 414 ? (decimal?)SpentUpToDate414 : abs.Service.Id == 415 ? (decimal?)SpentUpToDate415 :
+                                abs.Service.Id == 416 ? (decimal?)SpentUpToDate416 : abs.Service.Id == 417 ? (decimal?)SpentUpToDate417 : abs.Service.Id == 418 ? (decimal?)SpentUpToDate418 :
+                                abs.Service.Id == 419 ? (decimal?)SpentUpToDate419 : abs.Service.Id == 420 ? (decimal?)SpentUpToDate420 : abs.Service.Id == 421 ? (decimal?)SpentUpToDate421 :
+                                abs.Service.Id == 422 ? (decimal?)SpentUpToDate422 : abs.Service.Id == 423 ? (decimal?)SpentUpToDate423 :
+                                abs.Service.Id == 426 ? (decimal?)SpentUpToDate426 : abs.Service.Id == 428 ? (decimal?)SpentUpToDate428 :
+                                abs.Service.Id == 429 ? (decimal?)SpentUpToDate429 : abs.Service.Id == 430 ? (decimal?)SpentUpToDate430 : abs.Service.Id == 431 ? (decimal?)SpentUpToDate431 :
+                                abs.Service.Id == 432 ? (decimal?)SpentUpToDate432 : abs.Service.Id == 433 ? (decimal?)SpentUpToDate433 : abs.Service.Id == 434 ? (decimal?)SpentUpToDate434 :
+                                abs.Service.Id == 435 ? (decimal?)SpentUpToDate435 : abs.Service.Id == 436 ? (decimal?)SpentUpToDate436 : abs.Service.Id == 437 ? (decimal?)SpentUpToDate437 :
+                                abs.Service.Id == 438 ? (decimal?)SpentUpToDate438 : abs.Service.Id == 439 ? (decimal?)SpentUpToDate439 :
+                                abs.Service.Id == 440 ? (decimal?)SpentUpToDate440 : abs.Service.Id == 441 ? (decimal?)SpentUpToDate441 : abs.Service.Id == 442 ? (decimal?)SpentUpToDate442 :
+                                abs.Service.Id == 443 ? (decimal?)SpentUpToDate443 : abs.Service.Id == 444 ? (decimal?)SpentUpToDate444 : abs.Service.Id == 445 ? (decimal?)SpentUpToDate445 :
+                                abs.Service.Id == 446 ? (decimal?)SpentUpToDate446 : abs.Service.Id == 447 ? (decimal?)SpentUpToDate447 : abs.Service.Id == 448 ? (decimal?)SpentUpToDate448 :
+                                abs.Service.Id == 449 ? (decimal?)SpentUpToDate449 : abs.Service.Id == 450 ? (decimal?)SpentUpToDate450 : abs.Service.Id == 451 ? (decimal?)SpentUpToDate451 :
+                                abs.Service.Id == 454 ? (decimal?)SpentUpToDate454 : abs.Service.Id == 455 ? (decimal?)SpentUpToDate455 : abs.Service.Id == 456 ? (decimal?)SpentUpToDate456 :
+                                abs.Service.Id == 457 ? (decimal?)SpentUpToDate457 : abs.Service.Id == 458 ? (decimal?)SpentUpToDate458 : abs.Service.Id == 459 ? (decimal?)SpentUpToDate459 :
+                                abs.Service.Id == 460 ? (decimal?)SpentUpToDate460 : abs.Service.Id == 461 ? (decimal?)SpentUpToDate461 : abs.Service.Id == 462 ? (decimal?)SpentUpToDate462 :
+                                abs.Service.Id == 463 ? (decimal?)SpentUpToDate463 : abs.Service.Id == 464 ? (decimal?)SpentUpToDate464 : abs.Service.Id == 465 ? (decimal?)SpentUpToDate465 :
+                                abs.Service.Id == 466 ? (decimal?)SpentUpToDate466 : abs.Service.Id == 467 ? (decimal?)SpentUpToDate467 : abs.Service.Id == 472 ? (decimal?)SpentUpToDate472 :
+                                abs.Service.Id == 473 ? (decimal?)SpentUpToDate473 : abs.Service.Id == 474 ? (decimal?)SpentUpToDate474 : abs.Service.Id == 476 ? (decimal?)SpentUpToDate476 :
+                                abs.Service.Id == 477 ? (decimal?)SpentUpToDate477 : abs.Service.Id == 478 ? (decimal?)SpentUpToDate478 : abs.Service.Id == 479 ? (decimal?)SpentUpToDate479 :
+                                abs.Service.Id == 480 ? (decimal?)SpentUpToDate480 : abs.Service.Id == 481 ? (decimal?)SpentUpToDate481 : abs.Service.Id == 482 ? (decimal?)SpentUpToDate482 :
+                                abs.Service.Id == 483 ? (decimal?)SpentUpToDate483 : abs.Service.Id == 485 ? (decimal?)SpentUpToDate485 : abs.Service.Id == 486 ? (decimal?)SpentUpToDate486 :
+                                abs.Service.Id == 487 ? (decimal?)SpentUpToDate487 : abs.Service.Id == 488 ? (decimal?)SpentUpToDate488 : abs.Service.Id == 489 ? (decimal?)SpentUpToDate489 :
+                                abs.Service.Id == 490 ? (decimal?)SpentUpToDate490 : abs.Service.Id == 491 ? (decimal?)SpentUpToDate491 : abs.Service.Id == 492 ? (decimal?)SpentUpToDate492 :
+                                abs.Service.Id == 494 ? (decimal?)SpentUpToDate494 : abs.Service.Id == 495 ? (decimal?)SpentUpToDate495 : abs.Service.Id == 496 ? (decimal?)SpentUpToDate496 :
+                                abs.Service.Id == 497 ? (decimal?)SpentUpToDate497 : abs.Service.Id == 498 ? (decimal?)SpentUpToDate498 : abs.Service.Id == 1498 ? (decimal?)SpentUpToDate1498 :
+                                abs.Service.Id == 1499 ? (decimal?)SpentUpToDate1499 : abs.Service.Id == 1513 ? (decimal?)SpentUpToDate1513 : abs.Service.Id == 1514 ? (decimal?)SpentUpToDate1514 : 
+                                abs.Service.Id == 1515 ? (decimal?)SpentUpToDate1515 : abs.Service.Id == 1511 ? (decimal?)SpentUpToDate1511 : null : (decimal?)YTFE ?? 0,
+                        //SpentUpToDate = SpentUpToDate,
+                        //YtdSpent = abs.Service.Id != 484 ? SubmitedMR.StatusId == 2 ? (decimal?)abs.SubReports.Sum(sr => ((decimal?)sr.Amount ?? 0)) : (decimal?)SpentUpToDate : (decimal?)YTFE ?? 0,
+                        //YtdSpent = abs.Service.Id != 484 ? (decimal?)abs.SubReports.Sum(sr => ((decimal?)sr.Amount ?? 0)) : (decimal?)sbr.ClientReports.Sum(cr => ((decimal?)cr.Amount ?? 0)),
+                        //// YtdSpent = abs.Service.Id != 484 ? (decimal?)abs.SubReports.Sum(sr => ((decimal?)sr.Amount ?? 0)) : ((decimal?)(cr.Amount)) + ((decimal?)(cr.Amount)) + ((decimal?)(cr.Amount)) + ((decimal?)(cr.Amount)) + ((decimal?)(cr.Amount)) ?? 0,
                         OriginalCcGrant = abs.OriginalCcGrant
-                    }).OrderBy(f => f.ServiceType).ThenBy(f => f.ServiceName).ThenBy(f => f.AgencyName)
-                                      ;
+                    }
+                    ).OrderBy(f => f.ServiceType).ThenBy(f => f.ServiceName).ThenBy(f => f.AgencyName);
         }
 
         private IQueryable<AppBudgetServiceDetailsModelForBmf> FetchServiceDetailsForBmf(int id)
         {
+
+            var YTFE = (from abs1 in db.AppBudgetServices
+                        join v in db.viewSubreportAmounts on abs1.Id equals v.AppBudgetServiceId
+                        where abs1.AppBudgetId == id && abs1.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount && abs1.Service.Id == 484
+                        //join mr in db.MainReports.Where(this.Permissions.MainReportsFilter).Where(MainReport.Submitted) on v.MainReportId equals mr.Id
+                        group v by abs1.AppBudgetId into vg
+                        select vg.Sum(f => f.Amount)
+                         ).SingleOrDefault();
+
+            var SpentUpToDate = (from a in db.AppBudgetServices
+                                 join v in db.viewSubreportAmounts on a.Id equals v.AppBudgetServiceId
+                                 where a.AppBudgetId == id
+                                 join mr in db.MainReports.Where(this.Permissions.MainReportsFilter).Where(MainReport.Submitted) on v.MainReportId equals mr.Id
+                                 group v by a.AppBudgetId into vg
+                                 select vg.Sum(f => f.Amount)
+                          ).SingleOrDefault();
+
+            var SubmitedMR = (from mr in db.MainReports.Where(this.Permissions.MainReportsFilter).Where(MainReport.Submitted)
+                              where mr.AppBudgetId == id
+                              //  join mr in db.MainReports.Where(this.Permissions.MainReportsFilter).Where(MainReport.Submitted) on sub.MainReportId equals mr.Id
+                              select new
+                              {
+                                  Id = mr.Id,
+                                  StatusId = mr.StatusId,
+                              }).ToList();
+            var NonSubmitedMR = (from mr in db.MainReports.Where(this.Permissions.MainReportsFilter)
+                                 where mr.StatusId == 4 || mr.StatusId == 16 || mr.StatusId == 64 || mr.StatusId == 1
+                                 where mr.AppBudgetId == id
+                                 //  join mr in db.MainReports.Where(this.Permissions.MainReportsFilter).Where(MainReport.Submitted) on sub.MainReportId equals mr.Id
+                                 select new
+                                 {
+                                     Id = mr.Id,
+                                     StatusId = mr.StatusId,
+                                 }).ToList();
+
+
             return (from abs in db.AppBudgetServices.Where(this.Permissions.AppBudgetServicesFilter)
+                        //join v in db.viewSubreportAmounts on abs.Id equals v.AppBudgetServiceId
+                        // where abs.AppBudgetId == id && abs.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount
+                    join v in db.viewSubreportAmounts on abs.Id equals v.AppBudgetServiceId into vsr
+                    from subvcr in vsr.DefaultIfEmpty()
+                    join mr in db.MainReports on subvcr.MainReportId equals mr.Id into mar
+                    from marsub in mar.DefaultIfEmpty()
                     where abs.AppBudgetId == id && abs.Service.ReportingMethodId != (int)Service.ReportingMethods.ClientEventsCount
                     select new AppBudgetServiceDetailsModelForBmf()
                     {
@@ -1039,7 +2435,12 @@ namespace CC.Web.Controllers
                         Remarks = abs.Remarks,
                         ServiceName = abs.Service.Name,
                         ServiceType = abs.Service.ServiceType.Name,
-                        YtdSpent = (decimal?)abs.SubReports.Sum(sr => (decimal?)sr.Amount ?? 0)
+                        // YtdSpent = (decimal?)abs.SubReports.Sum(sr => (decimal?)sr.Amount ?? 0),
+                        //YtdSpent = abs.Service.Id != 484 ? (decimal?)abs.SubReports.Sum(sr => ((decimal?)sr.Amount ?? 0)) : (decimal?)YTFE ?? 0,
+                        //YtdSpent = abs.Service.Id != 484 ? SubmitedMR.StatusId == 2 ? (decimal?)abs.SubReports.Sum(sr => ((decimal?)sr.Amount ?? 0)) : (decimal?)SpentUpToDate : (decimal?)YTFE ?? 0,
+                        //YtdSpent = abs.Service.Id != 484 ? (NonSubmitedMR.Count != 0 ? (decimal?)SpentUpToDate : (decimal?)abs.SubReports.Sum(sr => ((decimal?)sr.Amount ?? 0))) : (decimal?)YTFE ?? 0,
+                        YtdSpent = abs.Service.Id != 484 && (marsub.StatusId == 2 || marsub.StatusId == 8 || marsub.StatusId == 32 || marsub.StatusId == 128) ? subvcr.Amount : (decimal?)YTFE,
+                        OriginalCcGrant = abs.OriginalCcGrant
                     }).OrderBy(f => f.ServiceType).ThenBy(f => f.ServiceName).ThenBy(f => f.AgencyName);
         }
 
@@ -1056,7 +2457,16 @@ namespace CC.Web.Controllers
             var appbudgetServices = from ab in db.AppBudgetServices.Where(this.Permissions.AppBudgetServicesFilter)
                                     where ab.AppBudgetId == id
                                     select ab;
+            var ServiceType =  from abbnf in db.AppBudgetServices.DefaultIfEmpty()
+                                 where abbnf.AppBudgetId == id && abbnf.Service.TypeId == 23
+                                 select abbnf ;
+           // var BNFGrantTotal = 0;
+           
 
+            // instance.AppBudgetServices.Where(f => f.Service.TypeId == 23).Sum(f => f.CcGrant)
+
+
+            // var BNFGrantTotal = instance.App.BNFGrant - instance.AppBudgetServices.Where(f => f.Service.TypeId == 23).Sum(f => f.CcGrant
             //get the total sum of the services
             var model = (from ab in appbudgetServices
                          group ab by ab.AppBudgetId into abg
@@ -1064,10 +2474,25 @@ namespace CC.Web.Controllers
                          {
                              AppBudgetId = abg.Key,
                              CcGrant = (decimal?)abg.Sum(f => f.CcGrant) ?? 0,
+                             //BNFGrant =  (decimal?)abg.Sum(f => f.CcGrant) ?? 0,
                              RequiredMatch = (decimal?)abg.Sum(a => a.RequiredMatch) ?? 0,
                              AgencyContribution = (decimal?)abg.Sum(a => a.AgencyContribution) ?? 0,
 
                          }).Single();
+            //var modelBNF = (from ab in appbudgetServices
+            //                where ab.Service.TypeId == 23 //BNF
+            //             group ab by ab.AppBudgetId into abg1
+            //             select new AppBudgetTotals
+            //             {
+            //                 //AppBudgetId = abg.Key,
+            //                 BNFGrant = (decimal?)abg1.Sum(f => f.CcGrant) ?? 0
+            //                 //BNFGrant =  (decimal?)abg.Sum(f => f.CcGrant) ?? 0,
+            //                // RequiredMatch = (decimal?)abg.Sum(a => a.RequiredMatch) ?? 0,
+            //                // AgencyContribution = (decimal?)abg.Sum(a => a.AgencyContribution) ?? 0,
+
+            //             }).Single();
+
+           
 
             // values from app
             var app = (from ab in db.AppBudgets.Where(this.Permissions.AppBudgetsFilter)
@@ -1075,15 +2500,51 @@ namespace CC.Web.Controllers
                        select new
                        {
                            Id = ab.App.Id,
+                           FundId = ab.App.FundId,
                            AppAmount = (decimal?)ab.App.CcGrant ?? 0,
                            AppMatch = (decimal?)ab.App.RequiredMatch ?? 0,
                            AgencyContributionRequired = ab.App.AgencyContribution,
+                           MaxAdminAmount = (decimal ?)ab.App.MaxAdminAmount ?? 0,
+                           MaxHcCaseManagementPersonnel = (decimal?)ab.App.MaxHcCaseManagementPersonnel ?? 0,
+                           MaxServicesPersonnelOther = (decimal?)ab.App.MaxServicesPersonnelOther ?? 0,
+                           TotalBNFGrantApp = (decimal?)ab.App.BNFGrant ?? 0,
                        }).Single();
+            var Fund = (from fu in db.Funds
+                        where fu.Id == app.FundId
+                        select new
+                        {
+                            FundName = fu.Name
+                        }).Single();
+
+            if (ServiceType.Count() > 0)
+            {
+                var BNFGrantTotal = (from abs in db.AppBudgetServices
+                                     where abs.AppBudgetId == id && abs.Service.TypeId == 23
+                                     group abs by abs.AppBudgetId into abg1//BNF
+                                     select new
+                                     {
+                                         BNFGrant = (decimal?)abg1.Sum(f => f.CcGrant) ?? 0
+                                     }).Single();
+                model.BNFGrant = (decimal?)BNFGrantTotal.BNFGrant ?? 0;
+                model.TotalBNFGrantApp = app.TotalBNFGrantApp;
+                model.TotalBNFSpend = (from a in appbudgetServices
+                                       join v in db.viewSubreportAmounts on a.Id equals v.AppBudgetServiceId
+                                       join mr in db.MainReports.Where(this.Permissions.MainReportsFilter).Where(MainReport.Submitted) on v.MainReportId equals mr.Id
+                                       where a.Service.ServiceType.Id == 23
+                                       group v by a.AppBudgetId into vg
+                                       select vg.Sum(f => f.Amount)
+                         ).SingleOrDefault();
+            }
 
             model.AppAmount = app.AppAmount;
             model.AppMatch = app.AppMatch;
             model.AgencyContributionRequired = app.AgencyContributionRequired;
-
+            model.MaxAdminAmount = app.MaxAdminAmount;
+            model.MaxHcCaseManagementPersonnel = app.MaxHcCaseManagementPersonnel;
+            model.AllowableHcCapCaseManagementPersonnel = (Fund.FundName  == "GG26" || Fund.FundName == "GG27") ? (app.MaxHcCaseManagementPersonnel / 100) * 3 + app.MaxHcCaseManagementPersonnel : (app.MaxHcCaseManagementPersonnel / 100) * 2 + app.MaxHcCaseManagementPersonnel; //(app.MaxHcCaseManagementPersonnel / 100) * 2 + app.MaxHcCaseManagementPersonnel;
+            model.MaxServicesPersonnelOther = app.MaxServicesPersonnelOther;
+          //  model.BNFGrant = (decimal?)BNFGrantTotal.BNFGrant ?? 0; //BNFGrantTotal.BNFGrant;
+           // model.TotalBNFGrantApp = app.TotalBNFGrantApp;
 
             //total amount from financial repoprts
 
@@ -1093,6 +2554,13 @@ namespace CC.Web.Controllers
                            group v by a.AppBudgetId into vg
                            select vg.Sum(f => f.Amount)
                          ).SingleOrDefault();
+            //model.TotalBNFSpend = (from a in appbudgetServices
+            //                       join v in db.viewSubreportAmounts on a.Id equals v.AppBudgetServiceId
+            //                       join mr in db.MainReports.Where(this.Permissions.MainReportsFilter).Where(MainReport.Submitted) on v.MainReportId equals mr.Id
+            //                       where a.Service.ServiceType.Id == 23
+            //                       group v by a.AppBudgetId into vg
+            //                       select vg.Sum(f => f.Amount)
+            //             ).SingleOrDefault();
 
             model.isLastReport = (from a in appbudgetServices
                                   join v in db.viewSubreportAmounts on a.Id equals v.AppBudgetServiceId
@@ -1185,6 +2653,9 @@ namespace CC.Web.Controllers
                     result.AppBudgetServices.Add(r);
                 }
             }
+
+
+
             return result;
         }
 
@@ -1244,6 +2715,14 @@ namespace CC.Web.Controllers
                 var msg = string.Format("Non homecare amount {0} {2} exceeded Maximum allowed Non homecare amount {1} {2}",
                     totalsModel.CcGrant - totalsModel.HcCcGrant,
                     appbudget.App.MaxNonHcAmount,
+                    appbudget.App.CurrencyId);
+                ModelState.AddModelError(string.Empty, msg);
+            }
+            if (totalsModel.BNFGrant != totalsModel.TotalBNFGrantApp)
+            {
+                var msg = string.Format("Total BNF Grant as specified by Ser must be equal the Total BNF Grant Amount {1} {2}",
+                    totalsModel.BNFGrant,
+                    totalsModel.TotalBNFGrantApp,
                     appbudget.App.CurrencyId);
                 ModelState.AddModelError(string.Empty, msg);
             }
@@ -1340,11 +2819,12 @@ namespace CC.Web.Controllers
         [CcAuthorize(FixedRoles.RegionOfficer, FixedRoles.Admin)]
         [ConfirmPassword()]
         [ValidateInput(false)]
-        public ActionResult ApproveByRpo(AppBudget input)
+        public ActionResult ApproveByRpo(AppBudget input,bool FormASubmitted = false)
         {
             AppBudget appbudget = this.GetById(input.Id);
             if (ModelState.IsValid)
             {
+                
                 appbudget.FormASubmitted = input.FormASubmitted;
                 appbudget.PoRemarks = input.PoRemarks;
 
@@ -1518,28 +2998,31 @@ namespace CC.Web.Controllers
         [CcAuthorize(FixedRoles.GlobalOfficer, FixedRoles.Admin)]
         [ConfirmPassword()]
         [ValidateInput(false)]
-        public ActionResult ApproveByGpo(int id, string poremarks)
+        public ActionResult ApproveByGpo(AppBudget input)
         {
-            AppBudget appbudget = this.GetById(id);
-
+            AppBudget appbudget = this.GetById(input.Id);
             if (ModelState.IsValid)
             {
+               // appbudget.FormASubmitted = input.FormASubmitted;
+                appbudget.PoRemarks = input.PoRemarks;
+
                 appbudget.ApprovalStatus = AppBudgetApprovalStatuses.Approved;
-                appbudget.PoRemarks = poremarks;
                 appbudget.UpdatedAt = DateTime.Now;
                 appbudget.UpdatedById = this.CcUser.Id;
+
                 appbudget.UpdatedByGpoAt = DateTime.Now;
                 appbudget.UpdatedByGpoId = this.CcUser.Id;
+
                 TryValidateModel(appbudget);
                 if (ModelState.IsValid)
                 {
-                    this.SendGpoApprovalEmailNotification(appbudget);
                     db.SaveChanges();
+                    this.SendGpoApprovalEmailNotification(appbudget);
                     AddPdfToCteraAndFluxx(appbudget);
-                    return RedirectToAction("Details", new { id = id });
+                    return RedirectToAction("Details", new { id = appbudget.Id });
                 }
             }
-            return View("Details", appbudget);
+            return this.Details(input.Id);
         }
 
         [HttpPost]
@@ -1647,7 +3130,7 @@ namespace CC.Web.Controllers
         }
 
         [HttpPost]
-        [CcAuthorize(FixedRoles.Admin)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.SuperUser)]
         public ActionResult UpdateServices(int id)
         {
             AppBudget appbudget = this.GetById(id);
@@ -1752,7 +3235,7 @@ namespace CC.Web.Controllers
         /// Get /Create - Create new Budget
         /// </summary>
         /// <returns></returns>
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.SerAndReviewer)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.SerAndReviewer, FixedRoles.SuperUser)]
         public ActionResult Create()
         {
             var model = new CC.Web.Models.AppBudgetCreateModel();
@@ -1771,12 +3254,12 @@ namespace CC.Web.Controllers
         /// <param name="model"></param>
         /// <returns></returns>
         [HttpPost]
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.SerAndReviewer)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.SerAndReviewer, FixedRoles.SuperUser)]
         public ActionResult Create(AppBudgetCreateModel model)
         {
             var app = db.Apps.Where(this.Permissions.AppsFilter).Single(f => f.Id == model.AppId);
 
-#warning check unique constraint
+//#warning check unique constraint
 
 
             //create a new record
@@ -1940,7 +3423,7 @@ namespace CC.Web.Controllers
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        [CcAuthorize(FixedRoles.Admin, FixedRoles.AgencyUser, FixedRoles.AgencyUserAndReviewer, FixedRoles.GlobalOfficer, FixedRoles.RegionAssistant, FixedRoles.RegionOfficer, FixedRoles.Ser, FixedRoles.SerAndReviewer)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.AgencyUser, FixedRoles.AgencyUserAndReviewer, FixedRoles.GlobalOfficer, FixedRoles.RegionAssistant, FixedRoles.RegionOfficer, FixedRoles.Ser, FixedRoles.SerAndReviewer, FixedRoles.SuperUser)]
         public ActionResult Edit(int id)
         {
             AppBudget appbudget = this.GetById(id);
@@ -2008,20 +3491,20 @@ namespace CC.Web.Controllers
                 case 3:
 
                     break;
-                case 4:
-                    switch (jqdt.sSortDir_0)
-                    {
-                        case "desc": q = q.OrderByDescending(f => f.PartTimePercentage); break;
-                        default: q = q.OrderBy(f => f.PartTimePercentage); break;
-                    }
-                    break;
-                case 5:
-                    switch (jqdt.sSortDir_0)
-                    {
-                        case "desc": q = q.OrderByDescending(f => f.ServicePercentage); break;
-                        default: q = q.OrderBy(f => f.ServicePercentage); break;
-                    }
-                    break;
+                //case 4:
+                //    switch (jqdt.sSortDir_0)
+                //    {
+                //        case "desc": q = q.OrderByDescending(f => f.PartTimePercentage); break;
+                //        default: q = q.OrderBy(f => f.PartTimePercentage); break;
+                //    }
+                //    break;
+                //case 5:
+                //    switch (jqdt.sSortDir_0)
+                //    {
+                //        case "desc": q = q.OrderByDescending(f => f.ServicePercentage); break;
+                //        default: q = q.OrderBy(f => f.ServicePercentage); break;
+                //    }
+                //    break;
             }
 
 
@@ -2169,9 +3652,9 @@ namespace CC.Web.Controllers
                     {
                         Position = p.Position,
                         Currency = p.AppBudgetService.AppBudget.App.CurrencyId,
-                        CCGrant = p.Salary,
-                        TimeSpentOnCCPercentage = p.PartTimePercentage,
-                        ServiceSalaryPortionPercentage = p.ServicePercentage,
+                        CCGrant = p.Salary
+                        //TimeSpentOnCCPercentage = p.PartTimePercentage,
+                        //ServiceSalaryPortionPercentage = p.ServicePercentage,
 
                     });
 
@@ -2210,7 +3693,7 @@ namespace CC.Web.Controllers
         }
 
         [HttpPost]
-        [CcAuthorize(FixedRoles.Admin)]
+        [CcAuthorize(FixedRoles.Admin, FixedRoles.SuperUser) ]
         public ActionResult UpdateStatus(AppBudgetDetailsModel input)
         {
             var ia = input.Data;
@@ -2317,7 +3800,7 @@ namespace CC.Web.Controllers
 
                 db.AppBudgets.DeleteObject(ab);
                 var rowsUpdated = db.SaveChanges();
-                return this.RedirectToAction(f => f.Index(null, null, null, null, User.IsInRole("BMF"), null));
+                return this.RedirectToAction(f => f.Index(null, null, null, null, null, null, User.IsInRole("BMF"), null));
             }
             catch (System.Data.UpdateException)
             {

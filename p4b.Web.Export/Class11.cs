@@ -118,42 +118,46 @@ namespace p4b.Web.Export
 		/// <param name="ws"></param>
 		private void WriteSpreadsheetData(Worksheet data, WorksheetPart ws)
 		{
-			using (var wss = System.Xml.XmlWriter.Create(ws.GetStream(System.IO.FileMode.Create, System.IO.FileAccess.Write)))
-			{
+            
 
-				InitSpreadSheet(wss);
-				wss.WriteStartElement("sheetData");
+            using (var wss = System.Xml.XmlWriter.Create(ws.GetStream(System.IO.FileMode.Create, System.IO.FileAccess.Write)))
+               
+            {
 
-				if (data.ColumnHeadings != null)
-				{
-					rowCount++;
-					WriteRow(wss, data.ColumnHeadings);
-				}
-				foreach (var row in data.Rows)
-				{
-					rowCount++;
+                InitSpreadSheet(wss);
+                wss.WriteStartElement("sheetData");
 
-					WriteRow(wss, row.Cells);
+                if (data.ColumnHeadings != null)
+                {
+                    
+                    rowCount++;
+                    WriteRow(wss, data.ColumnHeadings);
+                }
+                foreach (var row in data.Rows)
+                {
+                    rowCount++;
 
-				}
+                    WriteRow(wss, row.Cells);
 
-				wss.WriteEndElement();
+                }
 
-				wss.WriteStartElement("pageMargins");
-				wss.WriteAttributeString("footer", "0.3");
-				wss.WriteAttributeString("header", "0.3");
-				wss.WriteAttributeString("bottom", "0.75");
-				wss.WriteAttributeString("top", "0.75");
-				wss.WriteAttributeString("right", "0.7");
-				wss.WriteAttributeString("left", "0.7");
-				wss.WriteEndElement();
+                wss.WriteEndElement();
+
+                wss.WriteStartElement("pageMargins");
+                wss.WriteAttributeString("footer", "0.3");
+                wss.WriteAttributeString("header", "0.3");
+                wss.WriteAttributeString("bottom", "0.75");
+                wss.WriteAttributeString("top", "0.75");
+                wss.WriteAttributeString("right", "0.7");
+                wss.WriteAttributeString("left", "0.7");
+                wss.WriteEndElement();
 
 
-				wss.WriteEndElement();
+                wss.WriteEndElement();
 
 
-				wss.WriteEndDocument();
-			}
+                wss.WriteEndDocument();
+            }
 
 
 		}

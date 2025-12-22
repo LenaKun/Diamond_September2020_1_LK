@@ -8,7 +8,7 @@ using System.Web.Mvc;
 
 namespace CC.Web.Controllers
 {
-    [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.GlobalReadOnly, FixedRoles.AuditorReadOnly)]
+    [CcAuthorize(FixedRoles.Admin, FixedRoles.GlobalOfficer, FixedRoles.GlobalReadOnly, FixedRoles.AuditorReadOnly, FixedRoles.SuperUser)]
     public class BudgetSummaryController : PrivateCcControllerBase
     {
         //

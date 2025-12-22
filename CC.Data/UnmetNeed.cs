@@ -47,6 +47,18 @@ namespace CC.Data
             get;
             set;
         }
+    
+        public virtual Nullable<System.DateTime> UpdatedAt
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<int> UpdatedBy
+        {
+            get;
+            set;
+        }
 
         #endregion
 

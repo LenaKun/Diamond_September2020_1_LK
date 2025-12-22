@@ -1,0 +1,31 @@
+﻿@model CC.Data.AgencyContacts
+<fieldset>
+    <legend>Details</legend>
+    <div class="editor-label">
+        @Html.LabelFor(model => model.ContactDate)
+    </div>
+    <div class="editor-field">
+        @Html.DisplayFor(model => model.ContactDate)
+    </div>
+       
+    <div class="editor-label">
+        @Html.LabelFor(model => model.ReasonForContact)
+    </div>
+    <div class="editor-field">
+        @Html.DisplayFor(model => model.ReasonForContact)
+    </div>
+
+    
+
+    <div class="editor-label">
+        @Html.LabelFor(model => model.Filename)
+    </div>
+    <div class="editor-field">
+        @Html.DisplayFor(f => f.Filename)
+    </div>
+
+</fieldset>
+
+<div>
+    @Html.ActionLink("Back to Client Details", "Details", "Clients", new { id = Model.ClientId }, null)
+</div>

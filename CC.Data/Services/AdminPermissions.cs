@@ -139,7 +139,9 @@ namespace CC.Data.Services
 					FixedRoles.DafReviewer,
 					FixedRoles.CfsAdmin,
 					FixedRoles.AgencyUserAndReviewer,
-					FixedRoles.SerAndReviewer
+					FixedRoles.SerAndReviewer,
+                    FixedRoles.SuperUser
+                    
 				};
 			}
 		}

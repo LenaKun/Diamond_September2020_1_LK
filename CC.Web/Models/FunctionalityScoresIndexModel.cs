@@ -9,4 +9,5 @@ namespace CC.Web.Models
     {
         public int Id { get; set; }
     }
+    
 }

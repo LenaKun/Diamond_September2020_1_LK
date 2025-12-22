@@ -57,6 +57,13 @@
             @Html.ValidationMessageFor(model => model.CcGrant)
         </div>
         <div class="editor-label">
+            @Html.LabelFor(model => model.BNFGrant)
+        </div>
+        <div class="editor-field">
+            @Html.EditorFor(model => model.BNFGrant)
+            @Html.ValidationMessageFor(model => model.BNFGrant)
+        </div>
+        <div class="editor-label">
             @Html.LabelFor(model => model.RequiredMatch)
         </div>
         <div class="editor-field">
@@ -119,13 +126,13 @@
             @Html.EditorFor(model => model.MaxNonHcAmount)
             @Html.ValidationMessageFor(model => model.MaxNonHcAmount)
         </div>
-        <div class="editor-label">
-            @Html.LabelFor(model => model.HistoricalExpenditureAmount)
-        </div>
-        <div class="editor-field">
-            @Html.EditorFor(model => model.HistoricalExpenditureAmount)
-            @Html.ValidationMessageFor(model => model.HistoricalExpenditureAmount)
-        </div>
+        @*<div class="editor-label">
+                @Html.LabelFor(model => model.HistoricalExpenditureAmount)
+            </div>*@
+        @*<div class="editor-field">
+                @Html.EditorFor(model => model.HistoricalExpenditureAmount)
+                @Html.ValidationMessageFor(model => model.HistoricalExpenditureAmount)
+            </div>*@
         <div class="editor-label">
             @Html.LabelFor(model => model.AvgReimbursementCost)
         </div>
@@ -137,6 +144,14 @@
         <div class="display-field">
             @Html.EditorFor(model => model.MaxHcCaseManagementPersonnel)
         </div>
+        if (@HttpContext.Current.User.IsInRole("admin") || @HttpContext.Current.User.IsInRole("GlobalOfficer") || @HttpContext.Current.User.IsInRole("SuperUser") || @HttpContext.Current.User.IsInRole("RegionalOfficer") || @HttpContext.Current.User.IsInRole("RegionalAssistant") || @HttpContext.Current.User.IsInRole("GlobalReadOnly"))
+        {
+            <div class="display-label">@Html.LabelFor(model => model.AllowableHcCapCaseManagementPersonnel, "Allowable Cap for Homecare – Case Management Personnel ")</div> @*102%Fluxx + 102% new field*@
+            <div class="display-field">
+                @Html.EditorFor(model => model.AllowableHcCapCaseManagementPersonnel)
+                @*@Html.DisplayFor(model => (model.MaxHcCaseManagementPersonnel/100) *2 + model.MaxHcCaseManagementPersonnel)*@
+            </div>
+        }
         <div class="display-label">@Html.LabelFor(model => model.MaxServicesPersonnelOther, "Cap for Other Services - Personnel - Other and Other Services - Personnel - Other with names")</div>
         <div class="display-field">
             @Html.EditorFor(model => model.MaxServicesPersonnelOther)

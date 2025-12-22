@@ -152,7 +152,15 @@ namespace CC.Data
 			set;
 		}
 
-		public bool HasOpenCfsRecord { get; set; }
+        public string HomeCareAllowedHours1
+        {
+            get
+            {
+                return "N/A";
+            }
+        }
+
+        public bool HasOpenCfsRecord { get; set; }
 
 		public bool IsIncomeVerificationRequired()
 		{
@@ -293,7 +301,7 @@ namespace CC.Data
                 }
 
 
-                if ((this.NationalIdTypeId != null && (this.NationalIdTypeId == 1)) || agencygroup.ForceIsraelID)
+                if ((this.NationalIdTypeId != null && this.NationalIdTypeId == 1) || agencygroup.ForceIsraelID)
                 {
                     if (this.NationalId.IsNullOrEmptyHtml())
                     {
@@ -421,9 +429,15 @@ namespace CC.Data
 
 		public static bool CanAddEligibility(Client client)
 		{
-			var isAdmin = System.Web.HttpContext.Current.User.IsInRole(FixedRoles.Admin.ToString());
-			return isAdmin || client.HomeCareEntitledPeriods.Any() && (client.ApprovalStatusId == (int)ApprovalStatusEnum.Approved || client.ApprovalStatusId == (int)ApprovalStatusEnum.ResearchinProgresswithProof);
-		}
+            var isAdmin = System.Web.HttpContext.Current.User.IsInRole(FixedRoles.Admin.ToString());
+            return isAdmin || System.Web.HttpContext.Current.User.IsInRole(FixedRoles.SuperUser.ToString()) || client.HomeCareEntitledPeriods.Any() && (client.ApprovalStatusId == (int)ApprovalStatusEnum.Approved || client.ApprovalStatusId == (int)ApprovalStatusEnum.ResearchinProgresswithProof);
+            //var isAdmin = System.Web.HttpContext.Current.User.IsInRole(FixedRoles.Admin.ToString());
+            //var isAgencySer = System.Web.HttpContext.Current.User.IsInRole(FixedRoles.AgencyUser.ToString()) || System.Web.HttpContext.Current.User.IsInRole(FixedRoles.AgencyUserAndReviewer.ToString())
+            //             || System.Web.HttpContext.Current.User.IsInRole(FixedRoles.Ser.ToString()) || System.Web.HttpContext.Current.User.IsInRole(FixedRoles.SerAndReviewer.ToString())
+            //             && (client.ApprovalStatusId == (int)ApprovalStatusEnum.Approved || client.ApprovalStatusId == (int)ApprovalStatusEnum.ResearchinProgresswithProof); 
+
+            //return isAdmin || isAgencySer ||  System.Web.HttpContext.Current.User.IsInRole(FixedRoles.SuperUser.ToString()) || client.HomeCareEntitledPeriods.Any() && (client.ApprovalStatusId == (int)ApprovalStatusEnum.Approved || client.ApprovalStatusId == (int)ApprovalStatusEnum.ResearchinProgresswithProof);
+        }
 
 		public static Expression<Func<Client, bool>> IsDuplicate(Client client)
 		{
@@ -494,11 +508,14 @@ namespace CC.Data
 			get { return c => c.FirstName + " " + c.LastName; }
 		}
 
+        public static Expression<Func<Client, int>> GGReported
+        {
+            get { return c => c.GGReportedCount.Value; }
+        }
 
 
 
-
-		public static decimal GetAllowedHours(DateTime start, DateTime end, int clientId, IQueryable<FunctionalityScore> scores, decimal? gfHours, decimal? eHours)
+        public static decimal GetAllowedHours(DateTime start, DateTime end, int clientId, IQueryable<FunctionalityScore> scores, decimal? gfHours, decimal? eHours)
 		{
 			decimal result = 0;
 			var funcs = scores
@@ -515,9 +532,9 @@ namespace CC.Data
 
 				var days = (localEnd.Date - localStart.Date).TotalDays;
 
-				var localQuantity = (decimal)(f.Quantity * days / 7);
-
-				result += Math.Max(localQuantity, Math.Max(gfHours.HasValue ? gfHours.Value : 0, eHours.HasValue ? eHours.Value : 0));
+                //var localQuantity = (decimal)(f.Quantity * days / 7);
+                var localQuantity = f.Quantity * (decimal)days / 7;
+                result += Math.Max(localQuantity, Math.Max(gfHours.HasValue ? gfHours.Value : 0, eHours.HasValue ? eHours.Value : 0));
 				localEnd = f.Start;
 
 				if (f.Start < start)
@@ -571,13 +588,20 @@ namespace CC.Data
 			return Id;
 		}
 
-		public class DuplicateLinks
+        //public virtual bool BMFViewOverride_Client
+        //{
+        //    get { return BMFViewOverride == 1; }
+        //    set { BMFViewOverride = value ? 1 : 0; }
+        //}
+
+        public class DuplicateLinks
 		{
 			public int Id { get; set; }
 			public string Name { get; set; }
 			public bool Allowed { get; set; }
+            public bool GG { get; set; }
 
-		}
+        }
 
 		public Client Clone()
 		{
@@ -587,6 +611,9 @@ namespace CC.Data
 		public static readonly string[] ccidColumnName = new string[] { "CC_ID", "CC ID", "CCID", "CLIENTID", "CLIENT ID" };
 		public static DateTime MaxEligibleBirthDate { get { return new DateTime(1946, 2, 8); } }
 		public static DateTime MinEligibleBirthDate { get { return new DateTime(1912, 1, 1); } }
+
+        public static DateTime MaxEligibleBirthDateBNFPaperRequest { get { return new DateTime(1949, 12, 31); } }
+        public static DateTime MinEligibleBirthDateBNFPaperRequest { get { return new DateTime(1905, 1, 1); } }
         public static DateTime MinEligibleJoinDate
         {
             get
@@ -596,9 +623,23 @@ namespace CC.Data
             }
         }
 
+        public static DateTime MinBNFStartDateAU
+        {
+            get
+            {
+				var min_year = DateTime.Now.Year;
+               // var min_datetime = DateTime.Now.AddYears(-1).AddDays(1);
+                return new DateTime(min_year, 1, 1);
+            }
+        }
+
         [Display(Name="Homecare Approval Status")]
 		public string CurrentHomeCareApprovalStatus { get; set; }
-	}
+
+        public IEnumerable<int> GOIBenefitTypeIds { get; set; }
+
+        public IEnumerable<int> UnmetNeedsProgramTypeIds { get; set; }
+    }
 
 	public interface IIntIdRecord
 	{

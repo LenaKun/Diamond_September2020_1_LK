@@ -38,6 +38,9 @@ select
 ,	t.PrevLastName
 ,	t.OtherFirstName
 ,	t.OtherLastName
+,	t.AuthorizedContactName
+,	t.AuthorizedContactRelation
+,	t.AuthorizedContactEmail
 ,	t.OtherDob
 ,	t.OtherId
 ,	t.OtherIdTypeId
@@ -66,6 +69,18 @@ select
 ,	t.MAF105Date
 ,   t.HAS2Date
 ,   t.UnableToSign
+,   t.NursingHome
+,   t.AssistedLiving
+,   t.KibbutzMoshav
+,   t.Email
+,   t.BNFApplicationSentDate
+,   t.BNFEligibleStartDate
+,   t.BNFEligibleEndDate
+,   t.BNFEndDateReasonId
+,   t.BNFConfirmed
+,   t.NursingStartDate
+,   t.NursingEndDate
+
 from
 (
 	Select
@@ -83,7 +98,7 @@ from
 		coalesce(i.LastName, c.LastName) as LastName,
 		coalesce(i.Phone, c.Phone) as Phone,
 		coalesce(i.BirthDate, c.BirthDate) as BirthDate,
-		coalesce(i.[Address], c.[Address]) as [Address],
+		case when i.KibbutzMoshav = 1 then 'No Address required' else coalesce(i.[Address], c.[Address]) end as [Address],
 		coalesce(i.City, c.City) as City,
 		coalesce(i.StateId, c.StateId) as StateId,
 		coalesce(i.ZIP, c.ZIP) as ZIP,
@@ -105,6 +120,9 @@ from
 		coalesce(i.PrevLastName, c.PrevLastName) as PrevLastName,
 		coalesce(i.OtherFirstName, c.OtherFirstName) as OtherFirstName,
 		coalesce(i.OtherLastName, c.OtherLastName) as OtherLastName,
+		coalesce(i.AuthorizedContactName, c.AuthorizedContactName) as AuthorizedContactName,
+		coalesce(i.AuthorizedContactRelation, c.AuthorizedContactRelation) as AuthorizedContactRelation,
+		coalesce(i.AuthorizedContactEmail, c.AuthorizedContactEmail) as AuthorizedContactEmail,
 		coalesce(i.OtherDob, c.OtherDob) as OtherDob,
 		coalesce(i.OtherId, c.OtherId) as OtherId,
 		coalesce(i.OtherIdTypeId, c.OtherIdTypeId) as OtherIdTypeId,
@@ -130,7 +148,18 @@ from
 		coalesce(i.MAFDate, c.MAFDate) as MAFDate,
 		coalesce(i.MAF105Date, c.MAF105Date) as MAF105Date,
 		coalesce(i.HAS2Date, c.HAS2Date) as  HAS2Date,
-		coalesce(i.UnableToSign, c.UnableToSign) as UnableToSign
+		coalesce(i.UnableToSign, c.UnableToSign) as UnableToSign,
+		coalesce(i.NursingHome, c.NursingHome) as NursingHome,
+		coalesce(i.AssistedLiving, c.AssistedLiving) as AssistedLiving,
+		coalesce(i.KibbutzMoshav, c.KibbutzMoshav) as KibbutzMoshav,
+		coalesce(i.Email, c.Email) as Email,
+		coalesce(i.BNFApplicationSentDate, c.BNFApplicationSentDate) as BNFApplicationSentDate,
+		coalesce(i.BNFEligibleStartDate, c.BNFEligibleStartDate) as BNFEligibleStartDate,
+		coalesce(i.BNFEligibleEndDate, c.BNFEligibleEndDate) as BNFEligibleEndDate,
+		coalesce(i.BNFEndDateReasonId, c.BNFEndDateReasonId) as BNFEndDateReasonId,
+		coalesce(i.BNFConfirmed, c.BNFConfirmed) as BNFConfirmed,
+		coalesce(i.NursingStartDate, c.NursingStartDate) as NursingStartDate,
+		coalesce(i.NursingEndDate, c.NursingEndDate) as NursingEndDate
 	from ImportClients as i
 		left outer join clients as c on i.ClientId = c.Id
 ) as t

@@ -15,23 +15,35 @@
         <script>
             $(function () {
                 var oTable = $('#FinancialSummaryOverview').dataTable({
-                	"bSort": false,
-                	"sPaginationType": "two_button",
-                	"bServerSide": true,
-                	"bInfo": false,
+                    "bSort": false,
+                    "sPaginationType": "two_button",
+                    "bServerSide": true,
+                    "Info": true,
+                    
                     "sAjaxSource": '@Url.Action(Model.ActionName + "Data")',
 
                     "fnServerParams": function (aoData) {
                         PushFinancialSummaryParameters(aoData);
                     },
+                    "fnInfoCallback": function (oSettings, iStart, iEnd, iMax, iTotal, sPre) {
+
+                        // this.recordCount = iTotal;
+                        return sPre;
+                        //if (iEnd.value > iMax.value) { return "Showing" + iStart + " to " + iMax + " of " + iMax; }
+                        //else {
+                        //    return "Showing " + iStart + " to " + iEnd + " of " + iMax;
+                        //}
+                    },
                     "fnDrawCallback": function (oSettings) {
                     },
+                   
                     "aoColumns": [
                         { "mData": "ServiceTypeName", "sTitle": "Service Type" },
                         { "mData": "ServiceName", "sTitle": "Service" },
                          
                         { "mData": "Quantity", "sTitle": "Quantity", "sClass":"dec", "mRender": function (a) { return renderDecimal(a); } },
                         { "mData": "Amount", "sTitle": "Amount", "sClass": "dec", "mRender": function (a) { return renderDecimal(a); } },
+                        { "mData": "Total", "sTitle": "Total", "sClass": "dec", "mRender": function (a) { return renderDecimal(a); } },
                         {"mData": "ClientsCount", "sTitle": "Clients", "mRender": function (a) { return a == null ? "N/A" : a; } },
                        
                         { "mData": "AverageCostPerClient", "sTitle": "Average cost per client", "sClass":"dec", "mRender": function (a) { return renderDecimal(a); } },

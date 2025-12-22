@@ -13,7 +13,7 @@ namespace CC.Web.Areas.Admin.Controllers
 {
 
    
-[CcAuthorize(CC.Data.FixedRoles.Admin)]
+[CcAuthorize(CC.Data.FixedRoles.Admin, CC.Data.FixedRoles.SuperUser)]
     public class ServicesController : AdminControllerBase
     {
 
@@ -33,7 +33,7 @@ namespace CC.Web.Areas.Admin.Controllers
         public ViewResult Details(int id)
         {
             Service service = db.Services.Single(s => s.Id == id);
-            ViewBag.IsFluxxAdmin = Fluxx_Admin_List.Any(l => l == CcUser.UserName);
+            ViewBag.IsFluxxAdmin = Fluxx_Admin_List.Any(l => l == CcUser.UserName.ToLower());
             return View(service);
         }
 
@@ -44,7 +44,7 @@ namespace CC.Web.Areas.Admin.Controllers
         {
             ViewBag.TypeId = new SelectList(db.ServiceTypes, "Id", "Name");
             ViewBag.ReportingMethodId = EnumExtensions.ToSelectList<Service.ReportingMethods>();
-            ViewBag.IsFluxxAdmin = Fluxx_Admin_List.Any(l => l == CcUser.UserName);
+            ViewBag.IsFluxxAdmin = Fluxx_Admin_List.Any(l => l == CcUser.UserName.ToLower());
             return View();
         }
 
@@ -75,7 +75,7 @@ namespace CC.Web.Areas.Admin.Controllers
 
             ViewBag.TypeId = new SelectList(db.ServiceTypes, "Id", "Name", service.TypeId);
             ViewBag.ReportingMethodId = EnumExtensions.ToSelectList<Service.ReportingMethods>(service.ReportingMethodId);
-            ViewBag.IsFluxxAdmin = Fluxx_Admin_List.Any(l => l == CcUser.UserName); 
+            ViewBag.IsFluxxAdmin = Fluxx_Admin_List.Any(l => l == CcUser.UserName.ToLower()); 
 
             return View(service);
         }
@@ -87,7 +87,7 @@ namespace CC.Web.Areas.Admin.Controllers
             service.DefaultConstraint = db.ServiceConstraints.Where(f => f.ServiceId == id && f.FundId == null).SingleOrDefault();
 
             ViewBag.TypeId = new SelectList(db.ServiceTypes, "Id", "Name", service.TypeId);
-            ViewBag.IsFluxxAdmin = Fluxx_Admin_List.Any(l => l == CcUser.UserName);
+            ViewBag.IsFluxxAdmin = Fluxx_Admin_List.Any(l => l == CcUser.UserName.ToLower());
             ViewBag.ReportingMethodId = EnumExtensions.ToSelectList<Service.ReportingMethods>(service.ReportingMethodId);
             return View(service);
         }
@@ -98,7 +98,7 @@ namespace CC.Web.Areas.Admin.Controllers
         {
             Service service = db.Services.Single(s => s.Id == input.Id);
             service.DefaultConstraint = db.ServiceConstraints.Where(f => f.ServiceId == input.Id && f.FundId == null).SingleOrDefault();
-            var IsFluxxAdmin = Fluxx_Admin_List.Any(l => l == CcUser.UserName);
+            var IsFluxxAdmin = Fluxx_Admin_List.Any(l => l == CcUser.UserName.ToLower());
 
             if (ModelState.IsValid)
             {

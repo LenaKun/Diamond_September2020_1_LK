@@ -1,6 +1,6 @@
 ﻿@model SubReportDetailsModel
 @{
-	ViewBag.Title = "Detailed Report";
+	ViewBag.Title = "Detailed Report ";
 }
 @section Header
 {
@@ -149,7 +149,7 @@
 	}
 }
 <h2>
-	Detailed Report 
+	Detailed Report  
 </h2>
 @Html.ValidationSummary()
 <p>
@@ -189,31 +189,32 @@
 <form>
 	<table class="grid">
 		<thead>
-			<tr>
-				<th>
-					Id
-				</th>
-				<th>
-					Client First Name
-				</th>
-				<th>
-					Client Last Name
-				</th>
+            <tr>
+                <th>
+                    Id
+                </th>
+               
+                <th>
+                    Client First Name
+                </th>
+                <th>
+                    Client Last Name
+                </th>
                 <th>
                     Client Approval Status
                 </th>
-				<th>
-					CC ID
-				</th>
-				<th class="edit" data-name="Discretionary" data-type="decimal">
-					Units
-				</th>
-				<th>Unique Circumstances</th>
-				@if (Model.CanBeEdited)
-				{
-					<th></th>
-				}
-			</tr>
+                <th>
+                    CC ID
+                </th>
+                <th class="edit" data-name="Discretionary" data-type="decimal">
+                    Units
+                </th>
+                <th>Unique Circumstances</th>
+                @if (Model.CanBeEdited)
+                {
+                    <th></th>
+                }
+            </tr>
 		</thead>
 		<tbody></tbody>
 	</table>

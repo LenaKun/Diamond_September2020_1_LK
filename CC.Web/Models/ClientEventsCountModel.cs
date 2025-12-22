@@ -17,6 +17,8 @@ namespace CC.Web.Models
 
 		public int? TotalCount { get; set; }
 
-		public string Remarks { get; set; }
+        public int CaregiverCount { get; set; }
+
+        public string Remarks { get; set; }
 	}
 }

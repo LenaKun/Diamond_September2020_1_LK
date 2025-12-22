@@ -285,3 +285,249 @@ D:\Current\Latest_Development\Diamond_Latest\Code\CC.Data\obj\Release\CC.Data.cs
 D:\Current\Latest_Development\Diamond_Latest\Code\CC.Data\obj\Release\CC.Data.csproj.CopyComplete
 D:\Current\Latest_Development\Diamond_Latest\Code\CC.Data\obj\Release\CC.Data.dll
 D:\Current\Latest_Development\Diamond_Latest\Code\CC.Data\obj\Release\CC.Data.pdb
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\CC.Data.dll.config
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\CC.Data.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\CC.Data.pdb
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\CC.Extensions.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\CsvHelper.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\EntityFramework.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\FluentValidation.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\itextsharp.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\Microsoft.Web.Infrastructure.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\System.Web.Helpers.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\System.Web.Mvc.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\System.Web.Razor.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\System.Web.WebPages.Deployment.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\System.Web.WebPages.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\System.Web.WebPages.Razor.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\CC.Extensions.pdb
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\CsvHelper.xml
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\EntityFramework.xml
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\FluentValidation.xml
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\itextsharp.xml
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\System.Web.Helpers.xml
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\System.Web.Mvc.xml
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\System.Web.Razor.xml
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\System.Web.WebPages.xml
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\System.Web.WebPages.Deployment.xml
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\System.Web.WebPages.Razor.xml
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\de\FluentValidation.resources.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\es\FluentValidation.resources.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\fr\FluentValidation.resources.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\it\FluentValidation.resources.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\nl\FluentValidation.resources.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\pl\FluentValidation.resources.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\pt\FluentValidation.resources.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\ru\FluentValidation.resources.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\sv\FluentValidation.resources.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\bin\Release\tr\FluentValidation.resources.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\obj\Release\CC.Data.csprojAssemblyReference.cache
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\obj\Release\CC.Data.csproj.CoreCompileInputs.cache
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\obj\Release\CC.Data.csproj.CopyComplete
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\obj\Release\CC.Data.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Data\obj\Release\CC.Data.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\CC.Data.dll.config
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\CC.Data.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\CC.Data.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\CC.Extensions.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\CsvHelper.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\EntityFramework.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\FluentValidation.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\itextsharp.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\Microsoft.Web.Infrastructure.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\System.Web.Helpers.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\System.Web.Mvc.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\System.Web.Razor.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\System.Web.WebPages.Deployment.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\System.Web.WebPages.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\System.Web.WebPages.Razor.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\CC.Extensions.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\CsvHelper.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\EntityFramework.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\FluentValidation.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\itextsharp.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\System.Web.Helpers.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\System.Web.Mvc.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\System.Web.Razor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\System.Web.WebPages.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\System.Web.WebPages.Deployment.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\System.Web.WebPages.Razor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\de\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\es\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\fr\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\it\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\nl\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\pl\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\pt\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\ru\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\sv\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\bin\Release\tr\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\obj\Release\CC.Data.csproj.AssemblyReference.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\obj\Release\CC.Data.csproj.CoreCompileInputs.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\obj\Release\CC.Data.csproj.CopyComplete
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\obj\Release\CC.Data.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Data\obj\Release\CC.Data.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\CC.Data.dll.config
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\CC.Data.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\CC.Data.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\CC.Extensions.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\CsvHelper.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\EntityFramework.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\FluentValidation.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\itextsharp.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\Microsoft.Web.Infrastructure.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\System.Web.Helpers.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\System.Web.Mvc.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\System.Web.Razor.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\System.Web.WebPages.Deployment.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\System.Web.WebPages.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\System.Web.WebPages.Razor.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\CC.Extensions.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\CsvHelper.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\EntityFramework.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\FluentValidation.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\itextsharp.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\System.Web.Helpers.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\System.Web.Mvc.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\System.Web.Razor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\System.Web.WebPages.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\System.Web.WebPages.Deployment.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\System.Web.WebPages.Razor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\de\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\es\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\fr\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\it\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\nl\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\pl\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\pt\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\ru\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\sv\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\bin\Release\tr\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\obj\Release\CC.Data.csproj.AssemblyReference.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\obj\Release\CC.Data.csproj.CoreCompileInputs.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\obj\Release\CC.Data.csproj.CopyComplete
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\obj\Release\CC.Data.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Data\obj\Release\CC.Data.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\CC.Data.dll.config
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\CC.Data.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\CC.Data.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\CC.Extensions.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\CsvHelper.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\EntityFramework.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\FluentValidation.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\itextsharp.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\Microsoft.Web.Infrastructure.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\System.Web.Helpers.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\System.Web.Mvc.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\System.Web.Razor.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\System.Web.WebPages.Deployment.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\System.Web.WebPages.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\System.Web.WebPages.Razor.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\CC.Extensions.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\CsvHelper.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\EntityFramework.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\FluentValidation.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\itextsharp.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\System.Web.Helpers.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\System.Web.Mvc.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\System.Web.Razor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\System.Web.WebPages.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\System.Web.WebPages.Deployment.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\System.Web.WebPages.Razor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\de\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\es\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\fr\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\it\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\nl\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\pl\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\pt\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\ru\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\sv\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\bin\Release\tr\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\obj\Release\CC.Data.csproj.AssemblyReference.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\obj\Release\CC.Data.csproj.CoreCompileInputs.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\obj\Release\CC.Data.csproj.CopyComplete
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\obj\Release\CC.Data.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Data\obj\Release\CC.Data.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\CC.Data.dll.config
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\CC.Data.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\CC.Data.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\CC.Extensions.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\CsvHelper.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\EntityFramework.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\FluentValidation.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\itextsharp.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\Microsoft.Web.Infrastructure.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\System.Web.Helpers.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\System.Web.Mvc.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\System.Web.Razor.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\System.Web.WebPages.Deployment.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\System.Web.WebPages.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\System.Web.WebPages.Razor.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\CC.Extensions.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\CsvHelper.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\EntityFramework.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\FluentValidation.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\itextsharp.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\System.Web.Helpers.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\System.Web.Mvc.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\System.Web.Razor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\System.Web.WebPages.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\System.Web.WebPages.Deployment.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\System.Web.WebPages.Razor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\de\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\es\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\fr\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\it\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\nl\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\pl\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\pt\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\ru\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\sv\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\bin\Release\tr\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\obj\Release\CC.Data.csproj.AssemblyReference.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\obj\Release\CC.Data.csproj.CoreCompileInputs.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\obj\Release\CC.Data.csproj.CopyComplete
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\obj\Release\CC.Data.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Data\obj\Release\CC.Data.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\CC.Data.dll.config
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\CC.Data.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\CC.Data.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\CC.Extensions.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\CsvHelper.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\EntityFramework.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\FluentValidation.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\itextsharp.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\Microsoft.Web.Infrastructure.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\System.Web.Helpers.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\System.Web.Mvc.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\System.Web.Razor.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\System.Web.WebPages.Deployment.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\System.Web.WebPages.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\System.Web.WebPages.Razor.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\CC.Extensions.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\CsvHelper.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\EntityFramework.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\FluentValidation.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\itextsharp.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\System.Web.Helpers.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\System.Web.Mvc.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\System.Web.Razor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\System.Web.WebPages.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\System.Web.WebPages.Deployment.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\System.Web.WebPages.Razor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\de\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\es\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\fr\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\it\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\nl\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\pl\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\pt\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\ru\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\sv\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\bin\Release\tr\FluentValidation.resources.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\obj\Release\CC.Data.csproj.AssemblyReference.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\obj\Release\CC.Data.csproj.CoreCompileInputs.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\obj\Release\CC.Data.csproj.CopyComplete
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\obj\Release\CC.Data.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Data\obj\Release\CC.Data.pdb

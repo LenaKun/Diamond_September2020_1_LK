@@ -210,6 +210,18 @@ namespace CC.Data
             get;
             set;
         }
+    
+        public virtual string Remarks
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<decimal> Total
+        {
+            get;
+            set;
+        }
 
         #endregion
 

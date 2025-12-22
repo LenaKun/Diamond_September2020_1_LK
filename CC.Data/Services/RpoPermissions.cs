@@ -157,14 +157,17 @@ namespace CC.Data.Services
 			{
 				return u => u.UserName == this.User.UserName
 					|| ((u.RoleId == (int)FixedRoles.AgencyUser || u.RoleId == (int)FixedRoles.AgencyUserAndReviewer) && u.Agency.AgencyGroup.PoUsers.Any(f => f.Id == this.User.Id))
-					|| ((u.RoleId == (int)FixedRoles.Ser || u.RoleId == (int)FixedRoles.SerAndReviewer) && u.AgencyGroup.PoUsers.Any(f => f.Id == this.User.Id));
+					|| ((u.RoleId == (int)FixedRoles.Ser || u.RoleId == (int)FixedRoles.SerAndReviewer) && u.AgencyGroup.PoUsers.Any(f => f.Id == this.User.Id))
+					|| ((u.RoleId == (int)FixedRoles.DafReviewer || u.RoleId == (int)FixedRoles.DafEvaluator) && u.AgencyGroup.PoUsers.Any(f => f.Id == this.User.Id) );
+                    
+                    //|| ((u.RoleId == (int)FixedRoles.DafReviewer || u.RoleId == (int)FixedRoles.DafEvaluator) && u.AgencyGroup.PoUsers.Any(f => f.Id == this.User.Id));
 			}
 		}
 		public override FixedRoles[] AllowedRoles
 		{
 			get
 			{
-				return new FixedRoles[] { FixedRoles.AgencyUser, FixedRoles.Ser, FixedRoles.AgencyUserAndReviewer, FixedRoles.SerAndReviewer };
+				return new FixedRoles[] { FixedRoles.AgencyUser, FixedRoles.Ser, FixedRoles.AgencyUserAndReviewer, FixedRoles.SerAndReviewer, FixedRoles.DafEvaluator, FixedRoles.DafReviewer };
 			}
 		}
 		public override bool CanAccessInternalRemarks

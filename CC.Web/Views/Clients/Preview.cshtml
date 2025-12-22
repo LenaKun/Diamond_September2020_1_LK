@@ -1,6 +1,6 @@
 ﻿@model ImportPreviewModel
 @{
-	ViewBag.Title = "Preview";
+    ViewBag.Title = "Preview";
 }
 
 <h2>Preview</h2>
@@ -10,9 +10,9 @@
 
 @if (ViewData.ModelState.IsValid)
 {
-	<form action="@Url.Action("Import" + Model.ImportAction, new { id = Model.Id })" method="post">
-	<button type="submit">Submit</button>
-	</form>
+    <form action="@Url.Action("Import" + Model.ImportAction, new { id = Model.Id })" method="post">
+        <button type="submit">Submit</button>
+    </form>
 }
 <p>
     <a href="@Url.Action("Upload"+ Model.ImportAction, "Clients")" class="button">Cancel</a>
@@ -114,3 +114,4 @@
 		});
 	});
 </script>
+

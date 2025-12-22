@@ -120,7 +120,8 @@ namespace CC.Web.Models
 			switch ((FixedRoles)this.User.RoleId)
 			{
 				case FixedRoles.Admin:
-					this.CanAddRemarks = true;
+                case FixedRoles.SuperUser:
+                    this.CanAddRemarks = true;
 					break;
 				case FixedRoles.AgencyUser:
 				case FixedRoles.Ser:
@@ -202,7 +203,8 @@ namespace CC.Web.Models
 				case FixedRoles.Admin:
 				case FixedRoles.RegionOfficer:
 				case FixedRoles.GlobalOfficer:
-					this.CanAddRemarks = true;
+                case FixedRoles.SuperUser:
+                    this.CanAddRemarks = true;
 					break;
 				default:
 					this.CanAddRemarks = false;
@@ -236,7 +238,18 @@ namespace CC.Web.Models
 					UserName = f.User.UserName,
 					Date = f.Date
 				}).OrderByDescending(f => f.Date).ToList();
-		}
+
+            switch ((FixedRoles)this.User.RoleId)
+            {
+                case FixedRoles.Ser:
+                case FixedRoles.SerAndReviewer:
+                case FixedRoles.AgencyOfficer:
+                case FixedRoles.AgencyUser:
+                case FixedRoles.AgencyUserAndReviewer:
+                    this.CanAddRemarks = false;
+                    break;
+            }
+            }
 
 	}
 }

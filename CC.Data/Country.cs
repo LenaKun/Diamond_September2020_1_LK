@@ -396,6 +396,38 @@ namespace CC.Data
             }
         }
         private ICollection<CfsAmount> _cfsAmounts;
+    
+        public virtual ICollection<CfsAmount> CfsAmounts1
+        {
+            get
+            {
+                if (_cfsAmounts1 == null)
+                {
+                    var newCollection = new FixupCollection<CfsAmount>();
+                    newCollection.CollectionChanged += FixupCfsAmounts1;
+                    _cfsAmounts1 = newCollection;
+                }
+                return _cfsAmounts1;
+            }
+            set
+            {
+                if (!ReferenceEquals(_cfsAmounts1, value))
+                {
+                    var previousValue = _cfsAmounts1 as FixupCollection<CfsAmount>;
+                    if (previousValue != null)
+                    {
+                        previousValue.CollectionChanged -= FixupCfsAmounts1;
+                    }
+                    _cfsAmounts1 = value;
+                    var newValue = value as FixupCollection<CfsAmount>;
+                    if (newValue != null)
+                    {
+                        newValue.CollectionChanged += FixupCfsAmounts1;
+                    }
+                }
+            }
+        }
+        private ICollection<CfsAmount> _cfsAmounts1;
 
         #endregion
 
@@ -630,6 +662,28 @@ namespace CC.Data
                     if (item.Countries.Contains(this))
                     {
                         item.Countries.Remove(this);
+                    }
+                }
+            }
+        }
+    
+        private void FixupCfsAmounts1(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.NewItems != null)
+            {
+                foreach (CfsAmount item in e.NewItems)
+                {
+                    item.Countries1 = this;
+                }
+            }
+    
+            if (e.OldItems != null)
+            {
+                foreach (CfsAmount item in e.OldItems)
+                {
+                    if (ReferenceEquals(item.Countries1, this))
+                    {
+                        item.Countries1 = null;
                     }
                 }
             }

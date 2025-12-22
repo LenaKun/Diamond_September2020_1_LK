@@ -54,22 +54,26 @@ namespace CC.Web.Models
 		}
 
 		[Required]
-		[Display(Name = "User name")]
+		[Display(Name = "User Name")]
 		[UIHint("MediumString")]
 		public string UserName { get; set; }
 
 		[Display(Name = "Last Name")]
 		public string LastName { get; set; }
-
 		[Display(Name = "First Name")]
-		public string FirstName { get; set; }
 
-		[Required]
+        public string FirstName { get; set; }
+
+        [Display(Name = "Admin Disabled Comments")]
+        public string AdminDisabledComments { get; set; }
+        
+
+        [Required]
 		[DataType(DataType.EmailAddress)]
-		[Display(Name = "Email address")]
+		[Display(Name = "Email Address")]
 		[UIHint("MediumString")]
 		public string Email { get; set; }
-
+       
         [Display(Name="Add to BCC?")]
         public bool AddToBcc { get; set; }
 
@@ -134,8 +138,24 @@ namespace CC.Web.Models
                                 case FixedRoles.BMF:                                
 								default: return false;
 							}
-
-						case FixedRoles.RegionOfficer:
+                        case FixedRoles.SuperUser:
+                            switch ((FixedRoles)this.RoleId)
+                            {
+                                case FixedRoles.AgencyUser:
+                                case FixedRoles.Ser:
+                                case FixedRoles.AgencyUserAndReviewer:
+                                case FixedRoles.SerAndReviewer:
+                                case FixedRoles.RegionReadOnly:
+                                case FixedRoles.RegionOfficer: return true;
+                                case FixedRoles.RegionAssistant: return true;
+                                case FixedRoles.GlobalOfficer:
+                                case FixedRoles.Admin:
+                                case FixedRoles.GlobalReadOnly:
+                                case FixedRoles.AuditorReadOnly:
+                                case FixedRoles.BMF:
+                                default: return false;
+                            }
+                        case FixedRoles.RegionOfficer:
 							switch ((FixedRoles)this.RoleId)
 							{
 								case FixedRoles.AgencyUser:
@@ -268,12 +288,16 @@ namespace CC.Web.Models
 			POAgencyGroups = new MultiSelectList(agencygroups, "Id", "Name", this.AgencyGroupIds);
             PAAgencyGroups = new MultiSelectList(agencygroups, "Id", "Name", this.AgencyGroupIds);
             RegionsSelectList = new SelectList(db.Regions.Where(permissions.RegionsFilter).Select(f => new { Id = f.Id, Name = f.Name }).OrderBy(f => f.Name), "Id", "Name", this.RegionId);
-			RolesSelectList = new SelectList(permissions.AllowedRoles.Select(f => new { Key = (int)f, Value = f.DisplayName() }), "Key", "Value", this.RoleId);
+			RolesSelectList = new SelectList(permissions.AllowedRoles.Select(f => new { Key = (int)f, Value = f.DisplayName() }).OrderBy(f => f.Value), "Key", "Value", this.RoleId);
 			if(this.RoleId == (int)FixedRoles.Ser || this.RoleId == (int)FixedRoles.SerAndReviewer)
 			{
 				EditRolesSelectList = new SelectList(permissions.AllowedRoles.Where(f => f == FixedRoles.Ser || f == FixedRoles.SerAndReviewer).Select(f => new { Key = (int)f, Value = f.DisplayName() }), "Key", "Value", this.RoleId);
 			}
-			else if (this.RoleId == (int)FixedRoles.AgencyUser || this.RoleId == (int)FixedRoles.AgencyUserAndReviewer)
+            else if (this.RoleId == (int)FixedRoles.SuperUser)
+            {
+                EditRolesSelectList = new SelectList(permissions.AllowedRoles.Where(f => f == FixedRoles.SuperUser).Select(f => new { Key = (int)f, Value = f.DisplayName() }), "Key", "Value", this.RoleId);
+            }
+            else if (this.RoleId == (int)FixedRoles.AgencyUser || this.RoleId == (int)FixedRoles.AgencyUserAndReviewer)
 			{
 				EditRolesSelectList = new SelectList(permissions.AllowedRoles.Where(f => f == FixedRoles.AgencyUser || f == FixedRoles.AgencyUserAndReviewer).Select(f => new { Key = (int)f, Value = f.DisplayName() }), "Key", "Value", this.RoleId);
 			}
@@ -322,12 +346,28 @@ namespace CC.Web.Models
 							yield return new ValidationResult("Please select at least one SER.");
 						}
                         break;
+                        
                     case FixedRoles.RegionAssistant:
                         if (this.AgencyGroupIds == null || !this.AgencyGroupIds.Any())
                         {
                             yield return new ValidationResult("Please select at least one SER.");
                         }
 						break;
+                        
+					case FixedRoles.DafEvaluator:
+
+                    if (this.AgencyId == null)
+                        {
+                            yield return new ValidationResult("Please select an agency.");
+                        }
+                        break;
+                    case FixedRoles.DafReviewer:
+
+                        if (this.AgencyId == null)
+                        {
+                            yield return new ValidationResult("Please select an agency.");
+                        }
+                        break;
                     case FixedRoles.RegionReadOnly:
                         if(this.RegionId == null)
                         {
@@ -363,10 +403,17 @@ namespace CC.Web.Models
 			{
 				user.MembershipUser.FailedPasswordAttemptCount = 0;
 			}
-            user.Disabled = this.Disabled;			
+            user.Disabled = this.Disabled;
+
+           // if (this.Role == FixedRoles.Admin)
+			//{
+				user.AdminDisabledComment = this.AdminDisabledComments;
 
 
-			if (this.Role != null && this.Permissions != null && this.Permissions.AllowedRoles.Contains(this.Role.Value))
+           // }
+
+
+            if (this.Role != null && this.Permissions != null && this.Permissions.AllowedRoles.Contains(this.Role.Value))
 			{
 				user.RoleId = this.RoleId.Value;
 				user.AgencyId = null;
@@ -403,6 +450,8 @@ namespace CC.Web.Models
 						break;
 					case FixedRoles.Admin:
 						break;
+                    case FixedRoles.SuperUser:
+                        break;
                     case FixedRoles.BMF:
                         break;
                     case FixedRoles.GlobalReadOnly:
@@ -428,11 +477,16 @@ namespace CC.Web.Models
 
 		[Required]
 		[DataType(DataType.Password)]
-		[Display(Name = "Confirm password")]
+		[Display(Name = "Confirm Password")]
 		[System.Web.Mvc.Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
 		public virtual string ConfirmPassword { get; set; }
 
-	}
+        //[Required]
+        //[RegularExpression(@" ^[^@\s] +@[^@\s]+\.[^@\s]+$", ErrorMessage = "Please enter a valid email.")]
+        //[DataType(DataType.EmailAddress)]
+        //[Display(Name = "Email Address")]
+        //public virtual string Email { get; set; }
+    }
 
 	public class RegEditModel : RegisterModelBase
 	{
@@ -450,7 +504,13 @@ namespace CC.Web.Models
 		[System.Web.Mvc.Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
 		public string ConfirmPassword { get; set; }
 
-		public IEnumerable<string> AgencyGroupNames { get; set; }
+        //[Required]
+        //[RegularExpression(@"\A[A-Z0-9+_.-]+@[A-Z0-9.-]+\Z", ErrorMessage = "Please enter a valid email.")]
+        //[DataType(DataType.EmailAddress)]
+        //[Display(Name = "Email Address")]
+        //public virtual string Email { get; set; }
+
+        public IEnumerable<string> AgencyGroupNames { get; set; }
 
 		public string[] AgencyGrupName { get; set; }
 
