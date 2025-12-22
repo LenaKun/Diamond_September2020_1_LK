@@ -43,20 +43,31 @@
 		</div>
     </div>
     @*row 3*@
-    <div class="row floatContainer">
-        <div class="editor-item">
-            @Html.LabelFor(model => model.BirthDate):
-            @Html.DisplayFor(model => model.BirthDate)
-        </div>
-        <div class="editor-item">
-            @Html.LabelFor(model => model.Address):
-            @Html.DisplayFor(model => model.Address)
-        </div>
-        <div class="editor-item">
-            @Html.LabelFor(model => model.City):
-            @Html.DisplayFor(model => model.City)
-        </div>
+<div class="row floatContainer">
+    <div class="editor-item">
+        @Html.LabelFor(model => model.BirthDate):
+        @Html.DisplayFor(model => model.BirthDate)
     </div>
+    <div class="editor-item">
+        @Html.LabelFor(model => model.Address):
+        @Html.DisplayFor(model => model.Address)
+    </div>
+    @if (Model.CountryId == 344)
+    {
+    <div class="editor-item">
+        
+
+            @Html.LabelFor(model => model.KibbutzMoshav)
+
+            @Html.CheckBoxFor(model => model.KibbutzMoshav_Client)
+
+        </div>
+    }
+    <div class="editor-item">
+        @Html.LabelFor(model => model.City):
+        @Html.DisplayFor(model => model.City)
+    </div>
+</div>
     @*row 4*@
     <div class="row floatContainer">
         <div class="editor-item">
@@ -80,6 +91,12 @@
             @Html.LabelFor(model => model.JoinDate):
             @Html.DisplayFor(model => model.JoinDate)
         </div>
+        @if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.GlobalOfficer) || User.IsInRole(FixedRoles.SuperUser) || User.IsInRole(FixedRoles.RegionOfficer) || User.IsInRole(FixedRoles.RegionAssistant))
+        {  <div class="editor-item">
+                @Html.LabelFor(model => model.AdministrativeLeave):
+                @Html.DisplayFor(model => model.AdministrativeLeave)
+            </div>
+            }
         <div class="editor-item">
             @Html.LabelFor(model => model.LeaveDate):
             @Html.DisplayFor(model => model.LeaveDate)
@@ -88,13 +105,13 @@
             @Html.LabelFor(model => model.LeaveReason):
             @Html.DisplayFor(model => model.LeaveReason.Name)
         </div>
-		@if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.GlobalOfficer))
-		{
-			<div class="editor-item">
-				@Html.LabelFor(model => model.AutoLeaveOverride):
-				@Html.DisplayFor(model => model.AutoLeaveOverride)
-			</div>
-		}
+        @if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.GlobalOfficer))
+        {
+            <div class="editor-item">
+                @Html.LabelFor(model => model.AutoLeaveOverride):
+                @Html.DisplayFor(model => model.AutoLeaveOverride)
+            </div>
+        }
     </div>
     <div class="row floatContainer">
         <div class="editor-item">
@@ -114,7 +131,7 @@
 <fieldset>
     <legend>Other</legend>
     <div class="row floatContainer">
-        <div> 
+        <div>
             @Html.LabelFor(model => model.NaziPersecutionDetails):
             @Html.DisplayFor(model => model.NaziPersecutionDetails)
         </div>
@@ -125,36 +142,51 @@
             @Html.DisplayFor(model => model.Remarks)
         </div>
     </div>
+
     <div class="row floatContainer">
         <div>
-            @if (ViewBag.isDccSubside==true)
+            @if (ViewBag.isDccSubside == true)
             {
 
                 @Html.LabelFor(model => model.DCC_Client)
                 @Html.CheckBoxFor(model => model.DCC_Client, new { @disabled = "disabled" })
 
                 if (Model.DCC_Client)
-                { 
-                
-                @Html.LabelFor(model => model.DCC_Subside)
-                @Html.DisplayFor(model => model.DccSubside.Name)
+                {
 
-                @Html.LabelFor(model => model.DCC_VisitCost)
-                @Html.DisplayFor(model => model.DCC_VisitCost)
+                    @Html.LabelFor(model => model.DCC_Subside)
+                    @Html.DisplayFor(model => model.DccSubside.Name)
+
+                    @Html.LabelFor(model => model.DCC_VisitCost)
+                    @Html.DisplayFor(model => model.DCC_VisitCost)
                 }
             }
             @if (ViewBag.isSC == true)
             {
 
-            @Html.LabelFor(model => model.SC_Client)
-            @Html.CheckBoxFor(model => model.SC_Client, new { @disabled = "disabled" })
-             if (Model.SC_Client)
+                @Html.LabelFor(model => model.SC_Client)
+                @Html.CheckBoxFor(model => model.SC_Client, new { @disabled = "disabled" })
+                if (Model.SC_Client)
                 {
-            @Html.LabelFor(model => model.SC_MonthlyCost)
-            @Html.DisplayFor(model => model.SC_MonthlyCost)
-             }
+                    @Html.LabelFor(model => model.SC_MonthlyCost)
+                    @Html.DisplayFor(model => model.SC_MonthlyCost)
+                }
             }
         </div>
     </div>
+
+    @if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.SuperUser))
+    {
+        <div class="row floatContainer">
+            <div>
+               
+
+                @Html.LabelFor(model => model.BMFViewOverride)
+               
+                @Html.CheckBoxFor(model => model.BMFViewOverride_Client, new { @disabled = "disabled" })
+               
+            </div>
+        </div>
+    }
 
 </fieldset>

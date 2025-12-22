@@ -53,6 +53,21 @@
         @Html.HiddenFor(model => model.OtherAddress)
     </div>
     <div class="editor-item">
+        @Html.LabelFor(model => model.AuthorizedContactName):
+        @Html.EditorFor(model => model.AuthorizedContactName)
+        @Html.HiddenFor(model => model.AuthorizedContactName)
+    </div>
+    <div class="editor-item">
+        @Html.LabelFor(model => model.AuthorizedContactRelation):
+        @Html.EditorFor(model => model.AuthorizedContactRelation)
+        @Html.HiddenFor(model => model.AuthorizedContactRelation)
+    </div>
+    <div class="editor-item">
+        @Html.LabelFor(model => model.AuthorizedContactEmail):
+        @Html.EditorFor(model => model.AuthorizedContactEmail)
+        @Html.HiddenFor(model => model.AuthorizedContactEmail)
+    </div>
+    <div class="editor-item">
         @Html.LabelFor(model => model.PreviousAddressInIsrael):
         @Html.EditorFor(model => model.PreviousAddressInIsrael)
         @Html.HiddenFor(model => model.PreviousAddressInIsrael)

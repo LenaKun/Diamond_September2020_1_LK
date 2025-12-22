@@ -62,6 +62,9 @@ namespace CC.Data
 
         [Display(Name = "FLUXX User")]
         Fluxx_User = (32768*2) | 1, // 
+
+        [Display(Name = "Super User")]
+        SuperUser = 6,
     }
 
 

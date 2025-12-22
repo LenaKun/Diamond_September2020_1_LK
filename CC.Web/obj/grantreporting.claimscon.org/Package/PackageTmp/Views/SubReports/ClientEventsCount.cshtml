@@ -79,6 +79,21 @@
 						return result;
 					}
 				},
+                {
+                    "mData": "CaregiverCount", "sTitle": "Count of Caregivers", "mRender": function (val, t, obj) {
+                        var result = val;
+                        if (t == "edit" || t == "insert") {
+							if (result == null) {
+								result = '<input name="CaregiverCount" class="decimal number" value=""/>';
+							}
+							else {
+								result = '<input name="CaregiverCount" class="decimal number" value="' + result + '"/>';
+							}
+                        }
+
+                        return result;
+                    }
+                },
 				{
 					"mData": "TotalCount", "sTitle": "Count of Total Attendees", "mRender": function (val, t, obj) {
 						var result = val;
@@ -185,6 +200,7 @@
 				Id: null,
 				EventDate: '@Model.MainReportStart.ToString("s")',
 				JNVCount: 0,
+                CaregiverCount: null,
 				TotalCount: null,
 				Remarks: ''
 			}
@@ -200,6 +216,7 @@
 
 				var htmlTr = '<tr><td><input id="eventDate" name="EventDate" class="date required" /></td>';
 				htmlTr += '<td><input name="JNVCount" class="required decimal number" /></td>';
+                htmlTr += '<td><input name="CaregiverCount" class="decimal number" /></td>';
 				htmlTr += '<td><input name="TotalCount" class="decimal number" /></td>';
 				htmlTr += '<td><input name="Remarks" /></td>';
 				htmlTr += '<td><button type="button" class="update">Update</button><button type="button" class="cancel">Cancel</button></td>'
@@ -256,6 +273,7 @@
 				SubReportId: '@Model.Id',
 				EventDate: input.EventDate,
 				JNVCount: input.JNVCount,
+				CaregiverCount: input.CaregiverCount,
 				TotalCount: input.TotalCount,
 				Remarks: input.Remarks,
 				IE: Math.random(),

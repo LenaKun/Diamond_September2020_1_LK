@@ -13,54 +13,97 @@
         <h3 id="error" class="error" hidden="hidden"></h3>
         <table id="FinancialSummaryOverview"></table>        
         <script>
-            $(function () {
-                var oTable = $('#FinancialSummaryOverview').dataTable({
-                	"bSort": false,
-                	"sPaginationType": "two_button",
-                	"bServerSide": true,
-                	"bInfo": false,
-                    "sAjaxSource": '@Url.Action(Model.ActionName + "Data")',
+            
+            //$(function () {
+            //    var tableElement = $('#FinancialSummaryOverview');
+                
+            //        tableElement.show();
+            //       // resetButton.show();
+            //       // exportContainer.show();
+            //       // blockElement.hide();
+            //        initDataTable();
+            //    })
+               $(function () {
+                   var tableElement = $('#FinancialSummaryOverview');
+                   
+                var oTable = tableElement.dataTable({
 
-                    "fnServerParams": function (aoData) {
-                        PushFinancialSummaryParameters(aoData);
-                    },
-                    "fnDrawCallback": function (oSettings) {
-                    },
-                    "aoColumns": [
-                        { "mData": "AgencyName", "sTitle": "Agency" },
-                        { "mData": "ServiceTypeName", "sTitle": "Service Type" },
-                        { "mData": "ServiceName", "sTitle": "Service" },
-                        {
-                        	"mData": "ClientsCount", "sTitle": "Clients", "mRender": function (a) { return a == null ? "N/A" : a; } },
-                        { "mData": "UniqueClientsCount", "sTitle": "Unique Clients", "mRender": function (a) { return a == null ? "N/A" : a; } },
-                        { "mData": "AvgAmountPerMaster", "sTitle": "Average Cost Per Unduplicated  Client", "sClass":"dec", "mRender": function (a) { return renderDecimal(a); } },
+                        //"bProcessing": true,
+                    "bProcessing": true,
+                    "bFilter": false,
+                    "bServerSide": true,
+                    "bJQueryUI": true,
+                    "cache": false,
+                    "sPaginationType": "full_numbers",
+                        "sAjaxSource": '@Url.Action(Model.ActionName + "Data")',
 
-                        { "mData": "FundsCount", "sTitle": "Funds" },
-                        { "mData": "MasterFundName", "sTitle": "Master Fund" },
-                        { "mData": "Amount", "sTitle": "Amount", "sClass":"dec", "mRender": function (a) { return renderDecimal(a); } },
-                        { "mData": "CcGrant", "sTitle": "CC Grant [Budget]", "sClass":"dec", "mRender": function (a) { return renderDecimal(a); } },
-                        { "mData": null, "sTitle": "CUR", "mRender": function () { return '@Model.CurId'; } },
-                        {
-                        	"mData": null, "sTitle": null, "bSortable": false, "mRender": function (a, b, c) {                      	    
-                        	    var aoData = [];
-                        	    PushFinancialSummaryParameters(aoData);
-                        	    SetFinancialSummaryValue(aoData, { name: "AgencyId", value: c.AgencyId });
-                        	    SetFinancialSummaryValue(aoData, { name: "ServiceId", value: c.ServiceId });
-                        	    var qs = $.param(aoData);
-                        	    var result = '<a href="@Url.Action("Index")?';
-                        	    result += qs;
-                        	    result += '">Summary</a>&nbsp;';
-                        	    if (c.ClientsCount > 0) {
-                        	        result += '<a href="@Url.Action("Details")?';
-                        	        result += qs;
-                        	        result += '">Details</a>';
-                        	    }
-                        	    return result;
-                            }
+                        "fnServerParams": function (aoData) {
+                            PushFinancialSummaryParameters(aoData);
+                        },
+                    "fnRowCallback": function (nRow, aData, iDisplayIndex) {
+                        /* set tr id. assume the id is in the first column of data */
+                        if (aData["Id"]) {
+                            $(nRow).attr("id", aData["Id"]);
                         }
-                    ]
-                });
+                        return nRow;
+                    },
+                        //"fnDrawCallback" : function () {
+                        //    self.FinancialSummaryOverview = this.api().page.info().recordsTotal;
+                        //},
+                         
+                    "fnInfoCallback": function (oSettings, iStart, iEnd, iMax, iTotal, sPre) {
+
+                       // this.recordCount = iTotal;
+                        return sPre;
+                        //if (iEnd.value > iMax.value) { return "Showing" + iStart + " to " + iMax + " of " + iMax; }
+                        //else {
+                        //    return "Showing " + iStart + " to " + iEnd + " of " + iMax;
+                        //}
+                        },
+                            //self.dataTable = this.api().page.info().r
+                    "fnDrawCallback": function (oSettings) {
+                        
+                        },
+                        "aoColumns": [
+                            { "mData": "AgencyName", "sTitle": "Agency" },
+                            { "mData": "ServiceTypeName", "sTitle": "Service Type" },
+                            { "mData": "ServiceName", "sTitle": "Service" },
+                            {
+                                "mData": "ClientsCount", "sTitle": "Clients", "mRender": function (a) { return a == null ? "N/A" : a; }
+                            },
+                            { "mData": "UniqueClientsCount", "sTitle": "Unique Clients", "mRender": function (a) { return a == null ? "N/A" : a; } },
+                            { "mData": "AvgAmountPerMaster", "sTitle": "Average Cost Per Unduplicated  Client", "sClass": "dec", "mRender": function (a) { return renderDecimal(a); } },
+
+                            { "mData": "FundsCount", "sTitle": "Funds" },
+                            { "mData": "MasterFundName", "sTitle": "Master Fund" },
+                            { "mData": "Amount", "sTitle": "Amount", "sClass": "dec", "mRender": function (a) { return renderDecimal(a); } },
+                            //{ "mData": "Total", "sTitle": "Total", "sClass": "dec", "mRender": function (a) { return renderDecimal(a); } },
+                            { "mData": "CcGrant", "sTitle": "CC Grant [Budget]", "sClass": "dec", "mRender": function (a) { return renderDecimal(a); } },
+                            { "mData": null, "sTitle": "CUR", "mRender": function () { return '@Model.CurId'; } },
+                            {
+                                "mData": null, "sTitle": null, "bSortable": false, "mRender": function (a, b, c) {
+                                    var aoData = [];
+                                    PushFinancialSummaryParameters(aoData);
+                                    SetFinancialSummaryValue(aoData, { name: "AgencyId", value: c.AgencyId });
+                                    SetFinancialSummaryValue(aoData, { name: "ServiceId", value: c.ServiceId });
+                                    var qs = $.param(aoData);
+                                    var result = '<a href="@Url.Action("Index")?';
+                                    result += qs;
+                                    result += '">Summary</a>&nbsp;';
+                                    if (c.ClientsCount > 0) {
+                                        result += '<a href="@Url.Action("Details")?';
+                                        result += qs;
+                                        result += '">Details</a>';
+                                    }
+                                    return result;
+                                }
+                            }
+                        ]
+                    });
             });
+
+            
+
         </script>
         </text>
     }

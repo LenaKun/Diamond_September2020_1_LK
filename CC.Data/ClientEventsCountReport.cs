@@ -65,6 +65,12 @@ namespace CC.Data
             get;
             set;
         }
+    
+        public virtual Nullable<int> CaregiverCount
+        {
+            get;
+            set;
+        }
 
         #endregion
 

@@ -5,6 +5,7 @@ using System.Web;
 using System.Web.Mvc;
 using System.ComponentModel.DataAnnotations;
 using CC.Data;
+using System.Web.UI;
 
 namespace CC.Web.Models
 {
@@ -30,11 +31,15 @@ namespace CC.Web.Models
 		public Models.jQueryDataTableResult GetJqResult(CC.Data.ccEntities db, CC.Data.Services.IPermissionsBase permissions)
 		{
 			var source = Data(db, permissions);
-			return new CC.Web.Models.jQueryDataTableResult
+            var filtered = Filter(db, permissions);
+            return new CC.Web.Models.jQueryDataTableResult
 			{
 				aaData = source.Take(this.iDisplayLength),
-				iTotalDisplayRecords = source.Count() > this.iDisplayLength ? this.iDisplayStart + this.iDisplayLength + 1 : this.iDisplayStart + 1,
-				sEcho = this.sEcho
+				iTotalDisplayRecords = filtered.Count(), //source.Count() > this.iDisplayLength ? this.iDisplayStart + this.iDisplayLength + 1 : source.Count(), //this.iDisplayStart + 1,
+                // iTotalRecords1 = Data(db, permissions).Count(),
+                iTotalRecords = db.viewFinSumDets.Count(), //source.Count(),
+                //iTotalRecords1 = this.iDisplayStart + this.iDisplayLength + 1,
+                sEcho = this.sEcho
 			};
 		}
 		public IEnumerable<OverViewDataRow> LinqData(CC.Data.ccEntities db, CC.Data.Services.IPermissionsBase permissions)
@@ -117,6 +122,7 @@ namespace CC.Web.Models
 									  select t.FundId).Distinct().Count(),
 						MasterFundName = mf.Name,
 						CcGrant = f.CcGrant,
+					//	RecordsCount = (from t in source select t.CcGrant).Distinct().Count(),
 					};
 			if (this.iDisplayLength != int.MaxValue)
 			{
@@ -132,6 +138,7 @@ namespace CC.Web.Models
 		}
 		public IEnumerable<OverViewDataRow> SpData(CC.Data.ccEntities db, CC.Data.Services.IPermissionsBase permissions)
 		{
+            db.CommandTimeout = 300;
 			var data = db.spFinancialSummaryOverview(this.CurId, this.StartDate, this.EndDate
 				, !this.IncludeNotSubmittedReports
 				, !this.HideEstimatedAmounts
@@ -160,13 +167,15 @@ namespace CC.Web.Models
 				ServiceName = f.ServiceName,
 				ServiceTypeName = f.ServiceTypeName,
 				Amount = f.Amount ?? 0,
-				ClientsCount = f.ClientsCount,
+                //Total = f. ?? 0,
+                ClientsCount = f.ClientsCount,
 				UniqueClientsCount = f.UniqueClientsCount,
 				AvgAmountPerMaster = f.AverageCostPerUnduplicatedClient ?? 0,
 				CurId = this.CurId,
 				FundsCount = f.FundsCount ?? 0,
 				MasterFundName = f.MasterFundName,
 				CcGrant = f.CcGrant,
+                
 			}).ToList();
 		}
 
@@ -221,11 +230,16 @@ namespace CC.Web.Models
 			[Display(Name = "Amount")]
 			public decimal? Amount { get; set; }
 
-			[Display(Name = "CUR")]
+            [Display(Name = "Total")]
+            public decimal? Total { get; set; }
+
+            [Display(Name = "CUR")]
 			public string CurId { get; set; }
 
 			public decimal? CcGrant { get; set; }
-		}
+
+            public int? RecordsCount { get; set; }
+        }
 
 	}
 	public class FinancialSummaryIndexModel : OverViewFilter
@@ -243,11 +257,13 @@ namespace CC.Web.Models
 		public Models.jQueryDataTableResult GetJqResult(CC.Data.ccEntities db, CC.Data.Services.IPermissionsBase permissions)
 		{
 			var source = Data(db, permissions);
-			return new CC.Web.Models.jQueryDataTableResult
+            var filtered = Filter(db, permissions);
+            return new CC.Web.Models.jQueryDataTableResult
 			{
 				aaData = source.Take(this.iDisplayLength),
-				iTotalDisplayRecords = source.Count() > this.iDisplayLength ? this.iDisplayStart + this.iDisplayLength + 1 : this.iDisplayStart + 1,
-				sEcho = this.sEcho
+				iTotalDisplayRecords = filtered.Count(), //RT Diamond-229, 03.2025 //source.Count() > this.iDisplayLength ? this.iDisplayStart + this.iDisplayLength + 1 : source.Count(), //this.iDisplayStart + 1,
+                iTotalRecords = db.viewFinSumDets.Count(), ///RT Diamond-229, 03.2025//source.Count(),
+                sEcho = this.sEcho
 			};
 
 		}
@@ -339,6 +355,7 @@ namespace CC.Web.Models
 				AppName = f.App,
 				Quantity = f.Quantity,
 				Amount = f.Amount,
+                Total = f.Total,
 				ClientsCount = f.ClientsCount,
 				AverageCostPerClient = f.AverageCostPerClient,
 				AverageCostPerUnit = f.AverageCostPerUnit,
@@ -364,7 +381,10 @@ namespace CC.Web.Models
 			[Display(Name = "Amount")]
 			public decimal? Amount { get; set; }
 
-			[Display(Name = "Clients")]
+            [Display(Name = "Total")]
+            public decimal? Total { get; set; }
+
+            [Display(Name = "Clients")]
 			public int? ClientsCount { get; set; }
 
 			[Display(Name = "Average Cost Per Client")]
@@ -379,7 +399,10 @@ namespace CC.Web.Models
 			[Display(Name = "Fund")]
 			public string FundName { get; set; }
 
-			[Display(Name = "Master Fund")]
+          //  [Display(Name = "Unique Cirqumstances")]
+         //   public string UnCirq { get; set; }
+
+            [Display(Name = "Master Fund")]
 			public string MasterFundName { get; set; }
 
 			[Display(Name = "App")]
@@ -408,12 +431,14 @@ namespace CC.Web.Models
 		public Models.jQueryDataTableResult GetJqResult(CC.Data.ccEntities db, CC.Data.Services.IPermissionsBase permissions)
 		{
 			var source = Data(db, permissions);
-
-			return new CC.Web.Models.jQueryDataTableResult
+            var filtered = Filter(db, permissions); //RT Diamond-229, 03.2025
+            return new CC.Web.Models.jQueryDataTableResult
 			{
-				aaData = source.Take(this.iDisplayLength),
-				iTotalDisplayRecords = source.Count() > this.iDisplayLength ? this.iDisplayStart + this.iDisplayLength + 1 : this.iDisplayStart + 1,
-				sEcho = this.sEcho
+				 aaData = source.Take(this.iDisplayLength),
+                 iTotalDisplayRecords = filtered.Count(),//RT Diamond-229, 03.2025 //source.Count() > this.iDisplayLength ? this.iDisplayStart + this.iDisplayLength + 1 : source.Count() ,//this.iDisplayStart + 1,
+                iTotalRecords = db.viewFinSumDets.Count(), //RT Diamond-229, 03.2025//source.Count(),
+                                                           //iTotalCount = source.Count(),
+                sEcho = this.sEcho
 			};
 		}
 
@@ -432,7 +457,7 @@ namespace CC.Web.Models
 				, this.ServiceId
 				, this.MasterFundId
 				, this.FundId
-				, this.AppId
+               	, this.AppId
 				, this.ClientId
 				, this.sSearch
 				, this.sSortCol_0
@@ -455,9 +480,12 @@ namespace CC.Web.Models
 				AppName = f.AppName,
 				Quantity = f.Quantity,
 				Amount = f.Amount,
+                Total = f.Total,
 				Cur = this.CurId,
+                Remarks = f.Remarks,
 				IsEstimated = f.IsEstimated ?? false,
                 SubReportId1 = f.SubReportId
+				//Count = (f.ClientId).
                 
             }).ToList();
 		}
@@ -491,7 +519,10 @@ namespace CC.Web.Models
 			[Display(Name = "Fund")]
 			public string FundName { get; set; }
 
-			[Display(Name = "App")]
+            [Display(Name = "Unique Circumstances")]
+            public string Remarks { get; set; }
+
+            [Display(Name = "App")]
 			public string AppName { get; set; }
 
 			[Display(Name = "Grant Amount")]
@@ -503,7 +534,10 @@ namespace CC.Web.Models
 			[Display(Name = "Amount")]
 			public decimal? Amount { get; set; }
 
-			[Display(Name = "Estimated Amount")]
+            [Display(Name = "Total")]
+            public decimal? Total { get; set; }
+
+            [Display(Name = "Estimated Amount")]
 			public bool IsEstimated { get; set; }
 
 			[Display(Name = "Amount per Unit")]
@@ -521,7 +555,9 @@ namespace CC.Web.Models
 			[Display(Name = "CUR")]
 			public string Cur { get; set; }
 
-			[NotMapped]
+           
+
+            [NotMapped]
 			public int SubReportId { get; set; }
             [NotMapped]
             public int SubReportId1 { get; set; }
@@ -614,7 +650,12 @@ namespace CC.Web.Models
 			}
 			if (this.RegionId.HasValue)
 			{
-				source = source.Where(f => f.RegionId == this.RegionId);
+				if (this.RegionId == 1) //ROW
+				{ source = source.Where(f => f.RegionId == 3 || f.RegionId == 4 || f.RegionId == 5 || f.RegionId == 6 || f.RegionId == 7); }
+				else
+				{
+					source = source.Where(f => f.RegionId == this.RegionId);
+				}
 			}
 			if (this.CountryId.HasValue)
 			{

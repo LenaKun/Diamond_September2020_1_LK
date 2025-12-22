@@ -1,0 +1,80 @@
+﻿@model CC.Data.AgencyContacts
+<form action="@Url.Action("Edit", new { id = Model.Id })" method="post" enctype="multipart/form-data">
+    @Html.ValidationSummary(true)
+    <fieldset>
+        <legend>AgencyContact</legend>
+
+        <div class="editor-label">
+            @Html.LabelFor(model => model.ContactDate)
+        </div>
+        <div class="editor-field">
+            @Html.EditorFor(model => model.ContactDate)
+            @Html.ValidationMessageFor(model => model.ContactDate)
+        </div>
+
+
+
+        <div class="editor-label">
+            @Html.LabelFor(model => model.ReasonForContact)
+        </div>
+        <div class="editor-field">
+            @Html.EditorFor(model => model.ReasonForContact)
+            @Html.ValidationMessageFor(model => model.ReasonForContact)
+        </div>
+
+
+
+        <div class="editor-label">
+            @Html.LabelFor(model => model.Filename)
+        </div>
+        <div class="editor-field">
+            <div id="ExistingFile">
+                @Html.HiddenFor(f => f.Filename)
+                @if (Model.Filename != null)
+                {
+                    <a id="FileLink" href="@Url.Action("Download", "AgencyContacts", new { id = Model.Id })">@Html.DisplayFor(f => f.Filename)</a>
+                }
+                else
+                {
+                    
+                    <div class="editor-field">
+                        <input type="file" name="file" />
+                    </div>
+                }
+
+            </div>
+            <input id="file" type="file" name="file" style="display:none" />
+            @if (Model.Filename != null)
+            {
+
+                <button type="button" id="RemoveFile">Delete File</button>
+            }
+            <script>
+			$('#RemoveFile').click(function () {
+				$('[name="@Html.FieldNameFor(f=>f.Filename)"]').val('');
+				$('#ExistingFile').hide();
+				$('#file').show();
+				$(this).hide();
+			});
+            </script>
+
+        </div>
+        @*@if (Model.Filename == null)
+        {
+            <div class="editor-label">
+                @Html.LabelFor(model => model.Filename)
+            </div>
+            <div class="editor-field">
+                <input type="file" name="file" />
+            </div>
+        }*@
+        <p>
+            <input type="submit" value="Update" />
+        </p>
+    </fieldset>
+</form>
+
+<div>
+    @Html.ActionLink("Back to Client Details", "Details", "Clients", new { id = Model.ClientId }, null)
+</div>
+

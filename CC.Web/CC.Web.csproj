@@ -212,6 +212,7 @@
     <Compile Include="Areas\Admin\Controllers\CommPrefsController.cs" />
     <Compile Include="Areas\Admin\Controllers\GeneralSettingsController.cs" />
     <Compile Include="Areas\Admin\Controllers\LandingPageSettingsController.cs" />
+    <Compile Include="Areas\Admin\Controllers\MaintenanceController.cs" />
     <Compile Include="Areas\Admin\Controllers\MissingFilesController.cs" />
     <Compile Include="Areas\Admin\Controllers\SendEmailToUsersController.cs" />
     <Compile Include="Areas\Admin\Models\GeneralSettingsModel.cs" />
@@ -219,6 +220,7 @@
     <Compile Include="Areas\Admin\Models\UsersListModel.cs" />
     <Compile Include="Areas\Admin\Models\UsersModel.cs" />
     <Compile Include="Areas\Api\Controllers\FluxxController.cs" />
+    <Compile Include="Controllers\AgencyContactsController.cs" />
     <Compile Include="Controllers\Attributes\HandleApiErrorAttribute.cs" />
     <Compile Include="Controllers\AuditSersController.cs" />
     <Compile Include="Areas\Admin\Controllers\AutomatedReportsController.cs" />
@@ -271,6 +273,7 @@
     <Compile Include="Controllers\ImportCfsCsvMap.cs" />
     <Compile Include="Controllers\ImportCfsPreviewRow.cs" />
     <Compile Include="Controllers\LandingPageController.cs" />
+    <Compile Include="Controllers\UnderMaintenanceController.cs" />
     <Compile Include="HelpersFluxx\CommandLineApp.cs" />
     <Compile Include="HelpersFluxx\MainReportDocument.cs" />
     <Compile Include="HelpersFluxx\NetworkConnection.cs" />
@@ -279,6 +282,8 @@
     <Compile Include="Helpers\FilesHelper.cs" />
     <Compile Include="Helpers\GlobalDbSettings.cs" />
     <Compile Include="Helpers\GlobalHelper.cs" />
+    <Compile Include="Helpers\MaintenanceHelper.cs" />
+    <Compile Include="Helpers\MaintenanceModeFilter.cs" />
     <Compile Include="Helpers\ReCaptchaClass.cs" />
     <Compile Include="Helpers\SmtpClientWrapper.cs" />
     <Compile Include="Jobs\AutomatedReportsJob.cs" />
@@ -295,6 +300,8 @@
     <Compile Include="Jobs\StatusChangeNotificationsJob.cs" />
     <Compile Include="Jobs\TempApprovedJob.cs" />
     <Compile Include="Models\acprow.cs" />
+    <Compile Include="Models\AgencyContacts.cs" />
+    <Compile Include="Models\AgencyIndexPortal.cs" />
     <Compile Include="Models\AgencyReportingBudgetModel.cs" />
     <Compile Include="Models\AgencyReportingDafDateRangeModel.cs" />
     <Compile Include="Models\AgencyReportingHomecareDetailsModel.cs" />
@@ -307,6 +314,7 @@
     <Compile Include="Models\ClientContact.cs" />
     <Compile Include="Models\ClientEventsCountModel.cs" />
     <Compile Include="Models\ClientGFHoursTabModel.cs" />
+    <Compile Include="Models\ClientGOIBenefitsTabModel.cs" />
     <Compile Include="Models\ClientUnmetNeedsOtherTabModel.cs" />
     <Compile Include="Models\ClientUnmetNeedsTabModel.cs">
       <SubType>Code</SubType>
@@ -415,9 +423,12 @@
     <Compile Include="Models\MainReportsListModel.cs" />
     <Compile Include="Models\MainReportStatusAuditModel.cs" />
     <Compile Include="Models\MainReportSubmissionScreenModel.cs" />
+    <Compile Include="Models\Maintenance.cs" />
     <Compile Include="Models\ModelBase.cs" />
     <Compile Include="Models\PersonnelsDetailModel.cs" />
     <Compile Include="Models\RemarksModel.cs" />
+    <Compile Include="Models\RemoveFromBNFMailingUploadModel.cs" />
+    <Compile Include="Models\ReportingCheck.cs" />
     <Compile Include="Models\Reporting\AnnualGGReportRow.cs" />
     <Compile Include="Models\Reporting\QtrReportingServiceTypePctRow.cs" />
     <Compile Include="Models\Reporting\QtrReportinServiceTypePctFilter.cs" />
@@ -454,7 +465,9 @@
     <Content Include="Content\css\select2x2.png" />
     <Content Include="Content\DdSite.css" />
     <Content Include="Content\HtmlPage1.html" />
-    <Content Include="App_Data\Agreementv1.1.xml" />
+    <Content Include="App_Data\Agreementv1.1.xml">
+      <SubType>Designer</SubType>
+    </Content>
     <Content Include="Content\img\ajax-loader.gif" />
     <Content Include="Content\img\logo-larger.png" />
     <Content Include="Content\SitePrint.css" />
@@ -488,7 +501,6 @@
     <Content Include="Content\JQuery-DataTables-Editable-1.3\media\css\themes\base\images\ui-bg_glass_75_dadada_1x400.png" />
     <Content Include="Content\JQuery-DataTables-Editable-1.3\media\css\themes\base\images\ui-bg_glass_75_e6e6e6_1x400.png" />
     <Content Include="Content\JQuery-DataTables-Editable-1.3\media\css\themes\base\images\ui-bg_glass_95_fef1ec_1x400.png" />
-    <Content Include="Content\JQuery-DataTables-Editable-1.3\media\css\themes\base\images\ui-bg_highlight-soft_75_cccccc_1x100.png" />
     <Content Include="Content\JQuery-DataTables-Editable-1.3\media\css\themes\base\images\ui-icons_222222_256x240.png" />
     <Content Include="Content\JQuery-DataTables-Editable-1.3\media\css\themes\base\images\ui-icons_2e83ff_256x240.png" />
     <Content Include="Content\JQuery-DataTables-Editable-1.3\media\css\themes\base\images\ui-icons_454545_256x240.png" />
@@ -502,7 +514,6 @@
     <Content Include="Content\JQuery-DataTables-Editable-1.3\media\css\themes\smoothness\images\ui-bg_glass_75_dadada_1x400.png" />
     <Content Include="Content\JQuery-DataTables-Editable-1.3\media\css\themes\smoothness\images\ui-bg_glass_75_e6e6e6_1x400.png" />
     <Content Include="Content\JQuery-DataTables-Editable-1.3\media\css\themes\smoothness\images\ui-bg_glass_95_fef1ec_1x400.png" />
-    <Content Include="Content\JQuery-DataTables-Editable-1.3\media\css\themes\smoothness\images\ui-bg_highlight-soft_75_cccccc_1x100.png" />
     <Content Include="Content\JQuery-DataTables-Editable-1.3\media\css\themes\smoothness\images\ui-icons_222222_256x240.png" />
     <Content Include="Content\JQuery-DataTables-Editable-1.3\media\css\themes\smoothness\images\ui-icons_2e83ff_256x240.png" />
     <Content Include="Content\JQuery-DataTables-Editable-1.3\media\css\themes\smoothness\images\ui-icons_454545_256x240.png" />
@@ -655,7 +666,6 @@
     <Content Include="Scripts\INSTALL" />
     <Content Include="Content\Upload\Web.config" />
     <Content Include="Areas\Admin\Views\DeletedClients\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\UserAgreements\Index.cshtml" />
     <Content Include="Areas\Admin\Views\UserAgreements\Details.cshtml" />
     <Content Include="Areas\Admin\Views\UserAgreements\Create.cshtml" />
     <Content Include="Areas\Admin\Views\ClientApprovalStatus\Import.cshtml" />
@@ -740,6 +750,8 @@
     <Content Include="Areas\Admin\Views\CfsAmounts\Details.cshtml" />
     <Content Include="Areas\Admin\Views\CfsAmounts\Edit.cshtml" />
     <Content Include="Areas\Admin\Views\LandingPageSettings\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\AdminPortal\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Maintenance\Index.cshtml" />
     <None Include="job_scheduling_data_2_0.xsd">
       <SubType>Designer</SubType>
     </None>
@@ -1211,12 +1223,41 @@
     <Content Include="Views\Cfs\CfsWaitingApproval.cshtml" />
     <Content Include="Views\LandingPage\Index.cshtml" />
     <Content Include="Views\SubReports\ClientAmount.cshtml" />
+    <Content Include="Views\AgencyReporting\ReportedHcClientsOver40.cshtml" />
+    <Content Include="Views\AgencyContacts\Create.cshtml" />
+    <Content Include="Views\AgencyContacts\Delete.cshtml" />
+    <Content Include="Views\AgencyContacts\Details.cshtml" />
+    <Content Include="Views\AgencyContacts\Edit.cshtml" />
+    <Content Include="Views\AgencyContacts\EditAdmin.cshtml" />
+    <Content Include="Views\AgencyContacts\Index.cshtml" />
+    <None Include="Views\Cfs\Index1.cshtml" />
+    <Content Include="Views\Clients\AgencyPortal.cshtml" />
+    <Content Include="Views\Clients\AgencyPortalProofOfLife.cshtml" />
+    <Content Include="Views\MainReports\ReportingCheck.cshtml" />
+    <Content Include="Views\UnderMaintenance\Index.cshtml" />
+    <Content Include="Views\Clients\BNFClientsCheckReport.cshtml" />
+    <Content Include="Views\Clients\BNFApplicants.cshtml" />
+    <Content Include="Views\Clients\BNFConfirmedClients.cshtml" />
+    <Content Include="Views\Clients\RemoveFromBNFMailingUpload.cshtml" />
+    <Content Include="Views\Clients\RemoveFromBNFMailingPreview.cshtml" />
+    <Content Include="Views\Clients\RemoveFromBNFMailingClients.cshtml" />
+    <Content Include="Views\Clients\PaperRequestForBNFProgram.cshtml" />
+    <Content Include="Views\Clients\PaperRequestForBNFProgramSubmit.cshtml" />
+    <Content Include="Views\Clients\BNFNewClientRequest.cshtml" />
+    <Content Include="Views\Clients\BNFNewClientREquestSubmit.cshtml" />
+    <Content Include="Views\SubReports\EAP.cshtml" />
+    <Content Include="Views\SubReports\SubReportTotals\EAP.cshtml" />
+    <Content Include="Views\Clients\PaperRequestForBNFProgramError.cshtml" />
+    <Content Include="Views\Clients\BNFNewClientRequestError.cshtml" />
+    <Content Include="Views\Clients\BNFWithEndDateClients.cshtml" />
+    <Content Include="Views\Clients\BNFPaymentConfirmed.cshtml" />
     <None Include="Web.grantreporting.claimscon.org.config">
       <DependentUpon>Web.config</DependentUpon>
       <SubType>Designer</SubType>
     </None>
     <None Include="Web.grdev.claimscon.org.config">
       <DependentUpon>Web.config</DependentUpon>
+      <SubType>Designer</SubType>
     </None>
   </ItemGroup>
   <ItemGroup>

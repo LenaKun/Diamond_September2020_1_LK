@@ -42,7 +42,7 @@
 			@Html.LabelFor(f => f.AppId)
 			@Html.TextBoxFor(f => f.AppId)
 
-			<script>
+            <script>
 				$(document).ready(function () {
 					checkCountry();
 				});
@@ -56,6 +56,8 @@
 								var id = $(element).val();
 								if (id !== "") {
 									$.getJSON('@Url.Content("~/data/dataservice.svc/MasterFunds")' + '(' + id + ')')
+									@*$.getJSON("/Scripts/cldr/supplemental/likelySubtags.json")
+									$.getJSON(@Url.Content("~/Scripts/cldr/supplemental/likelySubtags.json")),*@
 									.done(function (data) {
 										var a = data.d;
 										callback({ id: a.Id, text: a.Name });
@@ -495,7 +497,7 @@
 						$('#@Html.FieldIdFor(f => f.StateId)').attr('disabled', 'disabled');
 					}
 				}
-</script>
+            </script>
 		</div>
 		<div>
 			@Html.LabelFor(f => f.CurId)

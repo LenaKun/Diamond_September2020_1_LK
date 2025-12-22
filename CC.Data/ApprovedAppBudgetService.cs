@@ -27,21 +27,54 @@ namespace CC.Data
     
         public virtual int AppBudgetId
         {
-            get;
-            set;
+            get { return _appBudgetId; }
+            set
+            {
+                if (_appBudgetId != value)
+                {
+                    if (AppBudgets != null && AppBudgets.Id != value)
+                    {
+                        AppBudgets = null;
+                    }
+                    _appBudgetId = value;
+                }
+            }
         }
+        private int _appBudgetId;
     
         public virtual int ServiceId
         {
-            get;
-            set;
+            get { return _serviceId; }
+            set
+            {
+                if (_serviceId != value)
+                {
+                    if (Services != null && Services.Id != value)
+                    {
+                        Services = null;
+                    }
+                    _serviceId = value;
+                }
+            }
         }
+        private int _serviceId;
     
         public virtual int AgencyId
         {
-            get;
-            set;
+            get { return _agencyId; }
+            set
+            {
+                if (_agencyId != value)
+                {
+                    if (Agencies != null && Agencies.Id != value)
+                    {
+                        Agencies = null;
+                    }
+                    _agencyId = value;
+                }
+            }
         }
+        private int _agencyId;
     
         public virtual decimal CcGrant
         {
@@ -65,6 +98,122 @@ namespace CC.Data
         {
             get;
             set;
+        }
+
+        #endregion
+
+        #region Navigation Properties
+    
+    		
+    	public virtual Agency Agencies
+        {
+            get { return _agencies; }
+            set
+            {
+                if (!ReferenceEquals(_agencies, value))
+                {
+                    var previousValue = _agencies;
+                    _agencies = value;
+                    FixupAgencies(previousValue);
+                }
+            }
+        }
+        private Agency _agencies;
+    
+    		
+    	public virtual AppBudget AppBudgets
+        {
+            get { return _appBudgets; }
+            set
+            {
+                if (!ReferenceEquals(_appBudgets, value))
+                {
+                    var previousValue = _appBudgets;
+                    _appBudgets = value;
+                    FixupAppBudgets(previousValue);
+                }
+            }
+        }
+        private AppBudget _appBudgets;
+    
+    		
+    	public virtual Service Services
+        {
+            get { return _services; }
+            set
+            {
+                if (!ReferenceEquals(_services, value))
+                {
+                    var previousValue = _services;
+                    _services = value;
+                    FixupServices(previousValue);
+                }
+            }
+        }
+        private Service _services;
+
+        #endregion
+
+        #region Association Fixup
+    
+        private void FixupAgencies(Agency previousValue)
+        {
+            if (previousValue != null && previousValue.ApprovedAppBudgetServices.Contains(this))
+            {
+                previousValue.ApprovedAppBudgetServices.Remove(this);
+            }
+    
+            if (Agencies != null)
+            {
+                if (!Agencies.ApprovedAppBudgetServices.Contains(this))
+                {
+                    Agencies.ApprovedAppBudgetServices.Add(this);
+                }
+                if (AgencyId != Agencies.Id)
+                {
+                    AgencyId = Agencies.Id;
+                }
+            }
+        }
+    
+        private void FixupAppBudgets(AppBudget previousValue)
+        {
+            if (previousValue != null && previousValue.ApprovedAppBudgetServices.Contains(this))
+            {
+                previousValue.ApprovedAppBudgetServices.Remove(this);
+            }
+    
+            if (AppBudgets != null)
+            {
+                if (!AppBudgets.ApprovedAppBudgetServices.Contains(this))
+                {
+                    AppBudgets.ApprovedAppBudgetServices.Add(this);
+                }
+                if (AppBudgetId != AppBudgets.Id)
+                {
+                    AppBudgetId = AppBudgets.Id;
+                }
+            }
+        }
+    
+        private void FixupServices(Service previousValue)
+        {
+            if (previousValue != null && previousValue.ApprovedAppBudgetServices.Contains(this))
+            {
+                previousValue.ApprovedAppBudgetServices.Remove(this);
+            }
+    
+            if (Services != null)
+            {
+                if (!Services.ApprovedAppBudgetServices.Contains(this))
+                {
+                    Services.ApprovedAppBudgetServices.Add(this);
+                }
+                if (ServiceId != Services.Id)
+                {
+                    ServiceId = Services.Id;
+                }
+            }
         }
 
         #endregion

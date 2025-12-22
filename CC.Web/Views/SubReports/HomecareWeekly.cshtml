@@ -1,52 +1,53 @@
 ﻿@model SubReportDetailsModel
 @{
-	ViewBag.Title = "Detailed Report";
+    ViewBag.Title = "Detailed Report";
 }
 @section Header
 {
-	<script>
+    <script>
 		var loadTotals = function () {
 			$('div#totals').load('@Url.Action("GetTotals", new { Id = Model.Id })' + '?IE=' + Math.random(), function () {
 				$('span.totalAmount').html($('div#totals span.totalAmount').html());
 			});
 		};
-	</script>
-	<style>
-		input.decimal {
-			width: 5em;
-		}
+    </script>
+    <style>
+        input.decimal {
+            width: 5em;
+        }
 
-		table.grid ul {
-			padding: 0;
-		}
+        table.grid ul {
+            padding: 0;
+        }
 
-		table.grid ul {
-			list-style: none;
-		}
-		.ui-dialog-titlebar-close {
-			visibility: hidden;
-		}
-	</style>
-	<script>
+        table.grid ul {
+            list-style: none;
+        }
 
-		$.fn.serializeObject = function () {
-			var o = {};
-			var a = this.serializeArray();
-			$.each(a, function () {
-				if (o[this.name] !== undefined) {
-					if (!o[this.name].push) {
-						o[this.name] = [o[this.name]];
-					}
-					o[this.name].push(this.value || '');
-				} else {
-					o[this.name] = this.value || '';
-				}
-			});
-			return o;
-		};
+        .ui-dialog-titlebar-close {
+            visibility: hidden;
+        }
+    </style>
+    <script>
 
-	</script>
-	<script id="dt" type="text/javascript">
+        $.fn.serializeObject = function () {
+            var o = {};
+            var a = this.serializeArray();
+            $.each(a, function () {
+                if (o[this.name] !== undefined) {
+                    if (!o[this.name].push) {
+                        o[this.name] = [o[this.name]];
+                    }
+                    o[this.name].push(this.value || '');
+                } else {
+                    o[this.name] = this.value || '';
+                }
+            });
+            return o;
+        };
+
+    </script>
+    <script id="dt" type="text/javascript">
 	//simple datatable init
 	var editLink = '<button type="button" class="edit">Edit</button><button type="button" class="add">Add</button>';
 	var dataTable = null;
@@ -126,23 +127,45 @@
 					"mData": "HcCaps", "sTitle": '@(Model.ExceptionalHomeCareHours && @Model.CoPGovHoursValidation)' == "True" ? "Allowed Govt Hours/week" : "Allowed Hours/week", "mRender": function (a, b, c) {
 						//collapse adjustent periods with same hccap
 						if (a == null) {
-							return 'N/A';
+							return 'N/A'
 						}
 						else {
+							// return 'test'
+
 							for (var i = a.length - 1; i > 0; i--) {
+
 								if (a[i].HcCap == a[i - 1].HcCap && a[i].StartDate == a[i - 1].EndDate) {
 									a[i - 1].EndDate = a[i].EndDate;
 									a.splice(i, 1);
+									//a[0].EndDate = a[i].EndDate
+									// return a[i].HcCap
+
+									//} //return a[i].HcCap
+									//a[0].EndDate;
+									//a.splice(0, 1);
+									//a[3].EndDate;
 								}
 							}
 						}
-
                         var result;
                         var cfsDate = new Date();
+						var cfsEndDate = new Date();
+						var nursingStartDate = new Date();
                         if (c.CfsDate) {
                             cfsDate = new Date(c.CfsDate);
+                            cfsEndDate = new Date(c.CfsEndDate);
+                            cfsStartDate = new Date(c.CfsStartDate);
 						}
+
 						var mrEndDate = new Date('@Model.MainReportEnd');
+						var serviceId = '@Model.ServiceName';
+						if (c.NursingStartDate)
+						{
+                            nursingStartDate = new Date(c.NursingStartDate);
+						}
+
+
+                       // var CFSEndDate = new Date('@Model.)
 						if (a.length == 1 && (a[0].AfterReportStart || a[0].EndDate)) {
                             var endDateStr = "null";
                             var startDate = new Date(a[0].StartDate);
@@ -158,54 +181,84 @@
                                 }
                                 if (c.CfsDate && cfsDate < endDate) {
                                     endDateStr = renderDate(c.CfsDate, null, -1);
-                                    result = '<ul><li>' + renderDate(a[0].StartDate) + ' - ' + endDateStr + ' : ' + a[0].HcCap + '*</li>';
+                                   // result = '<ul><li>' + renderDate(a[0].StartDate) + ' - ' + endDateStr + ' : ' + a[0].HcCap + '*</li>';
                                     result += '<li>' + renderDate(c.CfsDate) + ' - null : 0</li></ul>';
-                                    //result = "test1";
+                                   // result = "test21";
                                 }
-                                else {
-                                    result = '<ul><li>' + renderDate(a[0].StartDate) + ' - ' + endDateStr + ' : ' + a[0].HcCap + '*</li></ul>';
-                                    //result = "test2";
-                                }
+								else {
+									//transitional
+									if ('@Model.ServiceName' == "Transitional Care" && c.NursingStartDate)
+									{
+										result = '<ul><li>' + renderDate(c.NursingStartDate) + ' - ' + endDateStr + ' : ' + a[0].HcCap + '*</li></ul>'
+										// result = "test22";
+									}
+									else if ('@Model.ServiceName' == "Transitional Care" && c.LeaveReasonId == 8 ) //transitional and leavedate and leave reason as nursing
+									{
+										result = '<ul><li>' + renderDate(c.LeaveDate) + ' - ' + endDateStr + ' : ' + a[0].HcCap + '*</li></ul>';
+										// result = "test22";
+									}
+
+
+
+									else
+									{
+                                       result = '<ul><li>' + renderDate(a[0].StartDate) + ' - ' + endDateStr + ' : ' + a[0].HcCap + '*</li></ul>';
+                                        //result = "test22";
+									}
+                                   // result = '<ul><li>' + renderDate(a[0].StartDate) + ' - ' + endDateStr + ' : ' + a[0].HcCap + '*</li></ul>';
+                                   // result = "test22";
+								}
+
 							}
 							else {
+
 								if (c.CfsDate && cfsDate >= startDate) {
                                     endDateStr = renderDate(c.CfsDate, null, -1);
                                     result = '<ul><li>' + renderDate(a[0].StartDate) + ' - ' + endDateStr + ' : ' + a[0].HcCap + '</li>';
                                     result += '<li>' + renderDate(c.CfsDate) + ' - null : 0</li></ul>';
-                                   // result = "test3";
+                                   // result = "test23";
 								}
 								else if (c.CfsDate && cfsDate < mrEndDate) {
 									result = '<ul><li>' + renderDate(c.CfsDate) + ' - null : 0</li></ul>';
-                                    //result = "test4";
+                                   // result = "test4";
 								}
                                 else {
                                     result = '<ul><li>' + renderDate(a[0].StartDate) + ' - ' + endDateStr + ' : ' + a[0].HcCap + '</li></ul>';
-                                    //result = "test5";
+                                   //result = "test5";
                                 }
 							}
 						}
-						else if (a.length == 1) {
-							var startDate = new Date(a[0].StartDate);
-							if (c.CfsDate && cfsDate >= startDate) {
+						else if (a.length == 1 ) {
+                            var startDate = new Date(a[0].StartDate);
+                            var endDate = new Date(a[0].EndDate);
+                            var cfsendDateStr = renderDate(c.CfsEndDate);
+                            if ( c.CfsDate && cfsDate >= startDate) {
                                 endDateStr = renderDate(c.CfsDate, null, -1);
                                 result = '<ul><li>' + renderDate(a[0].StartDate) + ' - ' + endDateStr + ' : ' + a[0].HcCap + '</li>';
                                 result += '<li>' + renderDate(c.CfsDate) + ' - null : 0</li></ul>';
-                                //result = "test1";
+                              // result = "test1";
 							}
-                            else if (c.CfsDate && cfsDate < mrEndDate) {
+                            else if (cfsendDateStr == null  && c.CfsDate && cfsDate < mrEndDate) {
+                                //endDateStr = renderDate(c.CfsEndDate);
+                               // var endDate = new Date(a[0].EndDate);
                                 result = '<ul><li>' + renderDate(c.CfsDate) + ' - null : 0</li></ul>';
-                                //result = "test2";
+                                //result = '<ul><li>' + endDateStr + ' </li ></ul >';
+								//result = cfsendDateStr;
+								//Lena
                             }
                             //else if (c.HAS2Date && cfsDate < mrEndDate) {
                                 //result = '<ul><li>' + renderDate(c.CfsDate) + ' - null : 0</li></ul>';
                             //}
                            // else if (a[0].HcCap == 168) {
-                                
+
                                // result = '<ul><li>' + renderDate(a[0].StartDate) + ' - ' + renderDate(a[0].EndDate) +  ' :56 '  + '</li>';
                            // }
+
                             else {
-                                result = a[0].HcCap;
-                            //result = "test";
+                                result = '<ul><li>' + renderDate(a[0].StartDate) + ' - null : ' + a[0].HcCap + '</li>';
+
+                                //result = a[0].HcCap;
+                           // result = "test3";
                                 //va//S2Date = new Date(c.HAS2Date);
                                // result = '<ul><li>' + renderDate(a[0].StartDate) + ' - ' + renderDate(c.CfsDate) + ' : ' + a[0].HcCap + '*</li></ul>';
                             }
@@ -215,17 +268,95 @@
                             for (var i = 0; i < a.length; i++) {
                                 var startDate = new Date(a[i].StartDate);
                                 var endDate = new Date(a[i].EndDate);
+                                var cfsEndDate = new Date(a[i].CfsEndDate);
+                                var cfsStartDate = new Date(a[i].CfsStartDate);
+                                var cfsendDateStr = renderDate(c.CfsEndDate);
+								endDateStr = renderDate(c.CfsDate, null, -1);
+
+								var deceasedDate = new Date(a[i].DeceasedDate);
+                             //   var deceasedDate = renderDate(c.DeceasedDate);
+                                //if (c.DeceasedDate) {
+                                  //  deceasedDate =
+									//	new Date(c.DeceasedDate);
+								//}
+
+
+                               // var nursingstartdate = new Date(a[i].NursingStartDate);
+                                var nursingnextEndDate = new Date(c.NursingEndDate);
                                 if (c.CfsDate && (cfsDate < endDate || !a[i].EndDate) && cfsDate >= startDate) {
                                     result += '<li>' + renderDate(a[i].StartDate) + ' - ' + renderDate(c.CfsDate, null, -1) + ' : ' + a[i].HcCap + ' </li>';
                                     result += '<li>' + renderDate(c.CfsDate) + ' - null : 0</li>';
-                                    //result = "test6";
+                                    // result = "test6";
                                     break;
                                 }
-								result += '<li>' + renderDate(a[i].StartDate) + ' - ' + renderDate(a[i].EndDate, null, -1) + ' : ' + a[i].HcCap + ' </li>';
-                               // result = "test7";
+                                if (c.NursingStartDate && !c.NursingEndDate) {
+                                    result += '<li>' + renderDate(c.NursingStartDate) + ' - null : 0</li>';
+                                    break;
+								}
+
+
+
+                                else if (c.NursingStartDate && c.NursingEndDate) {
+                                    result += '<li>' + renderDate(a[i].StartDate) + ' - ' + renderDate(c.NursingStartDate, null, -1) + ' : ' + a[i].HcCap + ' </li>';
+                                    result += '<li>' + renderDate(c.NursingStartDate) + ' -' + renderDate(c.NursingEndDate) + ' - null : 0</li>';
+                                    result += '<li>' + addDays(renderDate(c.NursingEndDate), 1).format('dd mmm yyyy') + ' : ' + a[i].HcCap + ' </li>';
+                                    break;
+                                }
+                                else if (cfsDate != null && cfsEndDate != null && cfsDate < startDate && c.CfsEndDate > a[0].StartDate &&  c.CfsEndDate < a[0].EndDate )// != null && c.CfsEndDate >= renderDate(a[i].StartDate ))
+                                {
+                                   // result += '<li>' + renderDate(c.CfsEndDate) renderDate(a[i].StartDate) + ' - ' + renderDate(c.CfsStartDate, null, - 1) + ' : ' + a[i].HcCap + ' </li>';
+                                   // result += '<li>' + renderDate(c.CfsDate) + ' -' + renderDate(c.CfsEndDate) + ' - null : 0</li>';
+                                    if (i == 0) { result += '<li>' + addDays(renderDate(c.CfsEndDate), 1).format('dd mmm yyyy') + ' - ' + renderDate(a[0].EndDate, null, -1) + ' : ' + a[0].HcCap + ' </li>'; }
+                                    else { result += '<li>' + renderDate(a[1].StartDate) + ' - null :' + a[1].HcCap + ' </li>'; }
+                                }
+
+                               // else if (deceasedDate != null && c.DeceasedDate > a[0].StartDate)
+                               // { result += '<li>' + renderDate(a[i].StartDate) + ' - ' + renderDate(a[i].EndDate, null, -1) + ' - null : ' + a[i].HcCap + ' </li>'; }
+//
+
+								else
+								{
+									if (deceasedDate != null && c.DeceasedDate > a[0].StartDate) {
+										if (i == 0) {
+
+											result += '<li>' + renderDate(a[i].StartDate) + ' - ' + renderDate(a[1].StartDate, null, -1) + ' - null : ' + a[i].HcCap + ' </li>';
+										}
+										else {
+											result += '<li>' + renderDate(a[i].StartDate) + ' - ' + renderDate(c.DeceasedDate) + ' - null : ' + a[i].HcCap + ' </li>';
+										}
+									}
+									else
+									{
+                                        result += '<li>' + renderDate(a[i].StartDate) + ' - ' + renderDate(a[i].EndDate, null, -1) + ' - null : ' + a[i].HcCap + ' </li>';
+									}
+                                    //var deceaseddate = renderDate(c.DeceasedDate);
+									//result += '<li>' + renderDate(a[i].StartDate) + ' - ' + renderDate(a[i].EndDate, null, -1) + ' - null : ' + a[i].HcCap + ' </li>';
+                                   // result += '<li>' + renderDate(a[i].StartDate)  + ' - ' + renderDate(c.DeceasedDate) + ' - null : ' + a[i].HcCap + ' </li>';
+                                   // result = renderDate(a[i].EndDate);
+								}
+
+                                //    result += '<li>' + renderDate(a[i].StartDate) + ' - ' + renderDate(c.NursingStartDate, null, -1) + ' : ' + a[i].HcCap + ' </li>';
+                                //    result += '<li>' + renderDate(c.NursingStartDate) + ' - null : 0</li>'
+                                //    break;
+                               // }
+
+                               // if (c.NursingStartDate && c.NursingEndDate) {
+                                  //  result += '<li>' + renderDate(a[i].StartDate) + ' - ' + renderDate(c.NursingStartDate, null, -1) + ' : ' + a[i].HcCap + ' </li>';
+                                  //  result += '<li>' + renderDate(c.NursingStartDate) + ' -' + renderDate(c.NursingEndDate) + ' - null : 0</li>';
+                                  //  break;
+                               // }
+                              //  if (nursingstartdate != null && nursingenddate == null && nursingstartdate >= startDate && nursingstartdate <= endDate)
+                              //  { result = nursingstartdate; } //result = '<ul><li>' + renderDate(a[i].NursingStartDate) + ' - null : 0</li>'; }
+                              //  else {
+                                   // result += '<li>' + renderDate(a[i].StartDate) + ' - ' + renderDate(a[i].EndDate, null, -1) + ' : ' + a[i].HcCap + ' </li>';
+                               // }
+                            //    result = "test7";
+                               // result += '<li>' + renderDate(c.NursingStartDate) + ' - null : 0</li>';
 							}
+							
 							result += '</ul>';
 						}
+
 						else {
 							result = 'N/A';
 						}
@@ -526,7 +657,7 @@
 				contentType: 'application/json; charset=utf-8',
 				data: JSON.stringify(d)
 			}).done(function (data, textStatus, jqXHR) {
-				if (data.errors) {
+				if (data.errors != 0) {
 					$('#ErrorsDialog').html("<li>" + data.errors.join('</li><li>') + '</li>');
 					$('#ErrorsDialog').dialog({
 						modal: true,
@@ -534,6 +665,8 @@
 							Ok: function () {
 								$(this).dialog("close");
 								$('table.grid tbody').find('input, button').removeAttr('disabled');
+								// $('table.grid').dataTable().fnDraw(false);
+								// loadTotals();
 
 							},
 							Cancel: function () {
@@ -544,10 +677,34 @@
 					});
 
 				}
+
 				else {
-					$('table.grid').dataTable().fnDraw(false);
-					loadTotals();
+                    if (data.alert != null) {
+					//alert("1");
+					//if (data.alert != "") {
+                        if (data.alert == "Trending") {
+							alert("The following client is trending to be reported for more than the annual cap. Please reduce the homecare provided (either hours or rate) in the next quarter or homecare services may have to be discontinued before the end of the year. Please contact your Program Assistant or Program Officer if you have any questions regarding this issue.");
+                        }
+                        if (data.alert == "CareUndecided") {
+                            alert("Please update the Care Received Via field to accurately reflect the method of homecare.");
+                        }
+						$('table.grid').dataTable().fnDraw(false);
+					}
+					//$('table.grid').dataTable().fnDraw(false);
+					//loadTotals();
+
+					//               if (data.alert == null) {
+					//                   alert("2");
+					//	//}
+					else {
+						//alert("1");
+						$('table.grid').dataTable().fnDraw(true);
+						loadTotals();
+					}
+                    //alert("1");
 				}
+                //alert("1");
+				//}
 			}).fail(function (jqXHR, textStatus) {
 				$('#ErrorsDialog').html("an error occured ... ");
 				$('#ErrorsDialog').dialog({
@@ -563,11 +720,11 @@
 			});
 		});
 
-		</text>
-   }
+</text>
+}
 
 	});
-	</script>
+    </script>
 }
 
 <h2>Detailed Report</h2>
@@ -576,71 +733,71 @@
 
 <p>
 
-	<a href="@Url.Action("Details", "MainReports", new { id = Model.MainReportId })" class="button">Go to Financial Report</a>
-	@if (Model.CanBeEdited)
-	{ <a href="@Url.Action("Create", "SubReports", new { Id = Model.Id, AppBudgetServiceId = Model.AppBudgetServiceId, MainReportId = Model.MainReportId })" class="button">Import</a>}
+    <a href="@Url.Action("Details", "MainReports", new { id = Model.MainReportId })" class="button">Go to Financial Report</a>
+    @if (Model.CanBeEdited)
+    {<a href="@Url.Action("Create", "SubReports", new { Id = Model.Id, AppBudgetServiceId = Model.AppBudgetServiceId, MainReportId = Model.MainReportId })" class="button">Import</a>}
 </p>
 
 @Html.Partial("Header", Model.DetailsHeader)
 
 <table class="filter horizontal">
-	<tr>
-		<th style="white-space: nowrap">
-			Filter By:
-		</th>
-		<td style="width: 100%">
-			<div class="display-item">
-				@Html.LabelFor(f => f.Filter.ClientName)
-				@Html.EditorFor(f => f.Filter.ClientName)
-			</div>
-			<div class="display-item">
-				@Html.LabelFor(f => f.Filter.ClientId)
-				@Html.EditorFor(f => f.Filter.ClientId)
-			</div>
-			<div class="display-item">
-				@Html.LabelFor(f => f.Filter.ReportedOnly)
-				@Html.DropDownListFor(f => f.Filter.ReportedOnly, Model.Filter.ReportedOnlySelectList)
-			</div>
-			<div class="display-item">
-				<button type="button" class="filter">
-					Go
-				</button>
-				<button type="button" class="reset">
-					Reset
-				</button>
-			</div>
-		</td>
-	</tr>
+    <tr>
+        <th style="white-space: nowrap">
+            Filter By:
+        </th>
+        <td style="width: 100%">
+            <div class="display-item">
+                @Html.LabelFor(f => f.Filter.ClientName)
+                @Html.EditorFor(f => f.Filter.ClientName)
+            </div>
+            <div class="display-item">
+                @Html.LabelFor(f => f.Filter.ClientId)
+                @Html.EditorFor(f => f.Filter.ClientId)
+            </div>
+            <div class="display-item">
+                @Html.LabelFor(f => f.Filter.ReportedOnly)
+                @Html.DropDownListFor(f => f.Filter.ReportedOnly, Model.Filter.ReportedOnlySelectList)
+            </div>
+            <div class="display-item">
+                <button type="button" class="filter">
+                    Go
+                </button>
+                <button type="button" class="reset">
+                    Reset
+                </button>
+            </div>
+        </td>
+    </tr>
 </table>
 <form>
-	<table class="grid">
-		<thead>
-			<tr></tr>
-		</thead>
-		<tbody></tbody>
-	</table>
+    <table class="grid">
+        <thead>
+            <tr></tr>
+        </thead>
+        <tbody></tbody>
+    </table>
 
 </form>
 
 <div id="totals">
-	@Html.Partial(Model.Totals.ViewName, Model.Totals)
+    @Html.Partial(Model.Totals.ViewName, Model.Totals)
 </div>
 <div>
-	<a href="@Url.Action("Export", new { id = Model.Id })" class="button">Export</a>
+    <a href="@Url.Action("Export", new { id = Model.Id })" class="button">Export</a>
 </div>
 <p>
-	<a href="@Url.Action("Details", "MainReports", new { id = Model.MainReportId })" class="button">
-		Go to Financial Report
-	</a>
+    <a href="@Url.Action("Details", "MainReports", new { id = Model.MainReportId })" class="button">
+        Go to Financial Report
+    </a>
 
-	@if (Model.CanBeEdited)
-	{ <a href="@Url.Action("Create", "SubReports", new { Id = Model.Id, AppBudgetServiceId = Model.AppBudgetServiceId, MainReportId = Model.MainReportId })" class="button">Import</a>}
-	@if (Model.CanBeEdited)
-	{
-		<button type="button" class="button" onclick="setToDef()">
-			Set To Default
-		</button>
-		<script>
+    @if (Model.CanBeEdited)
+    {<a href="@Url.Action("Create", "SubReports", new { Id = Model.Id, AppBudgetServiceId = Model.AppBudgetServiceId, MainReportId = Model.MainReportId })" class="button">Import</a>}
+    @if (Model.CanBeEdited)
+    {
+        <button type="button" class="button" onclick="setToDef()">
+            Set To Default
+        </button>
+        <script>
 			function setToDef() {
 				dalert(function () {
 					var d = {
@@ -678,8 +835,14 @@
 
 				});
 			}
-		</script>
+        </script>
 
-	}
+    }
 </p>
 <div id="ErrorsDialog"></div>
+
+
+
+
+
+

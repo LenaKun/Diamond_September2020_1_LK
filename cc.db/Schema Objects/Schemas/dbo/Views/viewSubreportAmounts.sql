@@ -8,14 +8,18 @@
 		sr.AppBudgetServiceId as AppBudgetServiceId,
 		sr.MatchingSum as MatchingSum,
 		sr.AgencyContribution as AgencyContribution,
-		case when s.ReportingMethodId in (2,3,8,15) and s.Name <> 'Funeral Expenses'
-			then isnull(sr.amount,0)
-		when s.ReportingMethodId = 2 and s.Name = 'Funeral Expenses' then isnull(a1.amount,0)
+		case 
+		when s.ReportingMethodId in (2,3,8,15)  and s.Name <> 'Funeral Expenses'  then isnull(sr.amount,0)
+		--when s.ReportingMethodId = 2 and s.Name = 'Funeral Expenses' then isnull(a1.amount,0)	
+		--else isnull(a1.amount,0) end as Amount,	
+		--case when s.ReportingMethodId in (2,3,8,15)
+			--then isnull(sr.amount,0)
 			else isnull(a1.amount,0)
 		end as Amount,
 		a1.Quantity,
 		ClientReportsCount,
-		case when ClientReportsCount = 0 then null else isnull(sr.amount,0) / ClientReportsCount end as EstAmountPerClient
+		case when ClientReportsCount = 0 then null else isnull(sr.amount,0) / ClientReportsCount end as EstAmountPerClient,
+		bs.ServiceId as ServiceId
 	from SubReports as sr
 	left outer join
 	(

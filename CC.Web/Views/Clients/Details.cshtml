@@ -10,49 +10,74 @@
 @if (Model.Duplicates.Any())
 {
 
-	<div class="error" style="border: solid Red; padding: 1em; float: right; margin: 1em;">
-		@if (((CC.Data.Services.IPermissionsBase)ViewBag.Permissions).ShowDuplicatesNavigation)
-		{
-			<div>@Model.Duplicates.Count() Duplicate/s Found - Open Duplicate Client's Details</div>
-			<select id="duplicates">
-				<option></option>
-				@foreach (var d in Model.Duplicates)
-				{
-					<option value="@d.Id">CC ID: @d.Id</option>
-				}
-			</select>
-			<script>
-				$(function () {
+    <div class="error" style="border: solid Red; padding: 1em; float: right; margin: 1em;">
+        @if (((CC.Data.Services.IPermissionsBase)ViewBag.Permissions).ShowDuplicatesNavigation )
+        {
+
+            <div>@Model.Duplicates.Count() Duplicate/s Found - Open Duplicate Client's Details</div>
+            <select id="duplicates">
+
+                <option></option>
+                @foreach (var d in Model.Duplicates)
+
+                {
+
+                    <option value="@d.Id">CC ID: @d.Id</option>
+
+                }
+
+            </select>
+
+            <script>
+                      				$(function () {
 					$('#duplicates').change(function () {
-						var ccid = $(this).val();
-						if (!isNaN(ccid) && ccid) {
-							window.location.href = '@Url.Action("Details", new { id = string.Empty })/' + ccid;
-						}
-					});
-				});
-			</script>
-		}
-		else
-		{
-			<p>This client may be receiving services from another agency, please consult with the client.</p>
-		}
-	</div>
+                                    var ccid = $(this).val();
+                                    if (!isNaN(ccid) && ccid) {
+                                        window.location.href = '@Url.Action("Details", new { id = string.Empty })/' + ccid;
+                                    }
+                                });
+                            });
+
+            </script>
+
+        }
+        else 
+        {
+
+            <p>This client may be receiving services from another agency, please consult with the client.</p>
+           
+
+        }
+
+    </div>
 }
 <div id="messageDiv">
-	<h3>
-		@ViewBag.Message
-	</h3>
-	@Html.ValidationSummary()
+
+    <h3>
+        @ViewBag.Message
+    </h3>
+    @Html.ValidationSummary()
 </div>
 <div class="controlsContainer">
-	@if ((ViewBag.Permissions as CC.Data.Services.IPermissionsBase).CanUpdateExistingClient)
-	{
-		<a href='@Url.Action("Edit", new { id = Model.Id })' class="button">Edit</a> <a href="#" #eligibility
-																					  class="button" onclick="window.print();">Print</a>
-	}
+    @if ((ViewBag.Permissions as CC.Data.Services.IPermissionsBase).CanUpdateExistingClient)
+    { 
+    if ((FixedRoles.GlobalOfficer | FixedRoles.GlobalReadOnly | FixedRoles.AuditorReadOnly | FixedRoles.RegionReadOnly).HasFlag((FixedRoles)(ViewBag.Permissions as CC.Data.Services.IPermissionsBase).User.RoleId))
+    {
+            <a href="#"
+               class="button" onclick="window.print();">Print</a>
+            }
+        else
+        {
+            <a href='@Url.Action("Edit", new { id = Model.Id })' class="button">Edit</a>
+            <a href="#"
+               class="button" onclick="window.print();">Print</a>
+        }
+    
+    
+    }
 </div>
 <div>
-	@Html.DisplayFor(model => model)
+    @Html.DisplayFor(model => model)
 </div>
 <div id="tabs">
     <ul>
@@ -64,8 +89,8 @@
             <li><a href="#cfs">CFS</a></li>
         }
         <li><a href="#govHcHours">Gov HC Hours</a></li>
-        <li><a href="#gfHours">Grandfather Hours</a></li>
-        @if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.GlobalOfficer) || User.IsInRole(FixedRoles.AuditorReadOnly))
+        <li><a href="#gfHours">Legacy Hours</a></li>
+        @if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.GlobalOfficer) || User.IsInRole(FixedRoles.AuditorReadOnly) || User.IsInRole(FixedRoles.SuperUser))
         {
             <li><a href="#hcStatuses">HC Approval Statuses</a></li>
         }
@@ -77,13 +102,35 @@
         <li><a href="#homeCare">Homecare</a></li>
         <li><a href="#emergencies">EAP</a></li>
         <li><a href="#otherServices">Non HC/EAP</a></li>
-        @if ((FixedRoles.Admin | FixedRoles.GlobalOfficer | FixedRoles.RegionOfficer | FixedRoles.AgencyUser | FixedRoles.AgencyUserAndReviewer | FixedRoles.RegionAssistant | FixedRoles.Ser | FixedRoles.SerAndReviewer | FixedRoles.RegionReadOnly | FixedRoles.CfsAdmin).HasFlag((FixedRoles)(ViewBag.Permissions as CC.Data.Services.IPermissionsBase).User.RoleId))
+        <li><a href="#nursingHome">Nursing Home</a></li>
+        @*@if (!(FixedRoles.BMF).HasFlag((FixedRoles)(ViewBag.Permissions as CC.Data.Services.IPermissionsBase).User.RoleId))
+            {
+                if (Model.Agency.AgencyGroup.IsraelCaseManagement == true)
+                {
+                    <li><a href="#israelcasemanagement">Israel Case Management</a></li>
+                }
+            }*@
+        @if ((FixedRoles.Admin | FixedRoles.GlobalOfficer | FixedRoles.RegionOfficer | FixedRoles.AgencyUser | FixedRoles.AgencyUserAndReviewer | FixedRoles.RegionAssistant | FixedRoles.Ser | FixedRoles.SerAndReviewer | FixedRoles.RegionReadOnly | FixedRoles.CfsAdmin | FixedRoles.SuperUser).HasFlag((FixedRoles)(ViewBag.Permissions as CC.Data.Services.IPermissionsBase).User.RoleId))
         {
             <li><a href="#history">Modifications History</a></li>
         }
-        @if ((FixedRoles.Admin | FixedRoles.GlobalOfficer | FixedRoles.RegionOfficer).HasFlag((FixedRoles)(ViewBag.Permissions as CC.Data.Services.IPermissionsBase).User.RoleId))
+        @if ((FixedRoles.Admin | FixedRoles.GlobalOfficer | FixedRoles.RegionOfficer | FixedRoles.SuperUser).HasFlag((FixedRoles)(ViewBag.Permissions as CC.Data.Services.IPermissionsBase).User.RoleId))
         {
-            <li><a href="@Url.Action("Index","ClientContacts", new{ClientId = Model.Id})">Contacts</a></li>
+            if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.GlobalOfficer) || User.IsInRole(FixedRoles.RegionOfficer) || User.IsInRole(FixedRoles.SuperUser))
+            {
+                <li><a href="@Url.Action("Index", "ClientContacts", new { ClientId = Model.Id })">Contacts</a></li>
+            }
+        }
+        @if ((FixedRoles.Admin | FixedRoles.AgencyUser | FixedRoles.AgencyUserAndReviewer | FixedRoles.Ser | FixedRoles.SerAndReviewer | FixedRoles.SuperUser | FixedRoles.CfsAdmin | FixedRoles.DafReviewer | FixedRoles.DafEvaluator | FixedRoles.SuperUser | FixedRoles.AuditorReadOnly | FixedRoles.RegionReadOnly | FixedRoles.GlobalReadOnly | FixedRoles.RegionOfficer | FixedRoles.RegionAssistant | FixedRoles.GlobalOfficer).HasFlag((FixedRoles)(ViewBag.Permissions as CC.Data.Services.IPermissionsBase).User.RoleId))
+        {
+            if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.AgencyUser) || User.IsInRole(FixedRoles.AgencyUserAndReviewer) || User.IsInRole(FixedRoles.Ser) || User.IsInRole(FixedRoles.SerAndReviewer) || User.IsInRole(FixedRoles.SuperUser) || User.IsInRole(FixedRoles.CfsAdmin) || User.IsInRole(FixedRoles.DafReviewer) || User.IsInRole(FixedRoles.DafEvaluator) || User.IsInRole(FixedRoles.AuditorReadOnly) || User.IsInRole(FixedRoles.RegionReadOnly) || User.IsInRole(FixedRoles.GlobalReadOnly) || User.IsInRole(FixedRoles.RegionOfficer) || User.IsInRole(FixedRoles.GlobalOfficer) || User.IsInRole(FixedRoles.RegionAssistant))
+            {
+                <li><a href="@Url.Action("Index", "AgencyContacts", new { ClientId = Model.Id })">Agency Contacts</a></li>
+            }
+        }
+        @if (ViewBag.isBnfFunded)
+        {
+            <li><a href="#bnfFunded">BNF Eligibility</a></li>
         }
     </ul>
     <div id="personalDetails">
@@ -131,9 +178,25 @@
                         @Html.LabelFor(modle => modle.UnableToSign)
                         @Html.DisplayFor(modle => modle.UnableToSign)
                     </div>
+                    @*<@<div class="editor-item">
+                            @Html.LabelFor(modle => modle.NursingHome)
+                            @Html.DisplayFor(modle => modle.NursingHome)
+                        </div>*@
+                    <div class="editor-item">
+                        @Html.LabelFor(modle => modle.AssistedLiving)
+                        @Html.DisplayFor(modle => modle.AssistedLiving)
+                    </div>
+                    @*@if (Model.Agency.AgencyGroup.IsraelCaseManagement == true)
+                        {
+                            <div class="editor-item">
 
+                                @Html.LabelFor(modle => modle.IsraelCaseManagement)
+
+                                @Html.DisplayFor(modle => modle.Agency.AgencyGroup.IsraelCaseManagement)
+                            </div>
+                        }*@
                 </div>
-               
+
             }
         </div>
     </div>
@@ -161,17 +224,18 @@
                 @Html.LabelFor(model => model.ApprovalStatus):
                 @Html.DisplayFor(model => model.ApprovalStatus.Name)
             </div>
+            @if (!User.IsInRole("BMF"))
+            {
+                <div class="editor-item">
+                    @Html.LabelFor(model => model.AustrianEligible):
+                    @Html.DisplayFor(model => model.AustrianEligible)
+                </div>
 
-            <div class="editor-item">
-                @Html.LabelFor(model => model.AustrianEligible):
-                @Html.DisplayFor(model => model.AustrianEligible)
-            </div>
-
-            <div class="editor-item">
-                @Html.LabelFor(model => model.RomanianEligible):
-                @Html.DisplayFor(model => model.RomanianEligible)
-            </div>
-
+                <div class="editor-item">
+                    @Html.LabelFor(model => model.RomanianEligible):
+                    @Html.DisplayFor(model => model.RomanianEligible)
+                </div>
+            }
             <div id="hcepContainer" class="clear">
                 @Html.Action("Index", "HomeCareEntitledPeriods", new { ClientId = Model.Id })
             </div>
@@ -188,7 +252,7 @@
         </div>
     </div>
     <div id="disability">
-        @if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.AgencyUser) || User.IsInRole(FixedRoles.Ser) || User.IsInRole(FixedRoles.DafEvaluator) || User.IsInRole(FixedRoles.DafReviewer) || User.IsInRole(FixedRoles.AgencyUserAndReviewer) || User.IsInRole(FixedRoles.SerAndReviewer))
+        @if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.AgencyUser) || User.IsInRole(FixedRoles.Ser) || User.IsInRole(FixedRoles.DafEvaluator) || User.IsInRole(FixedRoles.DafReviewer) || User.IsInRole(FixedRoles.AgencyUserAndReviewer) || User.IsInRole(FixedRoles.SerAndReviewer) || User.IsInRole(FixedRoles.SuperUser))
         {
             <div>
                 <a href="@Url.Action("Index", "Daf", new { id = Model.Id})" target="_blank">Full DAF List</a>
@@ -208,11 +272,24 @@
         </div>
         <div class="editor-item">
             @Html.LabelFor(model => model.HomeCareAllowedHours):
-            @Html.DisplayFor(model => model.HomeCareAllowedHours)
+            {
+
+            <a class="description" href="#" title="HAS2 clients whose diagnostic scores put them in Level 4 are eligible for up to 56 hours per week through 31 Dec 2021. HAS2 clients whose diagnostic scores put them in level 5 or 6 are eligible for 105 hours per week through 31 Dec 2021. Beginning 01 Jan 2022, these clients are all eligible for up to 84 hours per week.”  ">?</a>
+            }
+            @if (Model.DeceasedDate == null && Model.HomeCareEntitled == true)
+            {
+                @Html.DisplayFor(model => model.HomeCareAllowedHours)
+            }
+            else
+            {
+                @Html.DisplayFor(model => model.HomeCareAllowedHours1)
+            }
+
             @if (Model.HasOpenCfsRecord)
             {
                 @Html.DescriptionFor(model => model.HomeCareAllowedHours)
             }
+
         </div>
         <div class="editor-item">
             @Html.LabelFor(model => model.MAFDate):
@@ -223,164 +300,376 @@
             @Html.DisplayFor(model => model.MAF105Date)
         </div>
 
-        <div class="editor-item">
-            @Html.LabelFor(model => model.HAS2Date):
-            @Html.DisplayFor(model => model.HAS2Date)
-        </div>
+        @* <div class="editor-item">
+                @Html.LabelFor(model => model.HAS2Date):
+                @Html.DisplayFor(model => model.HAS2Date)
+            </div>*@
 
         @Html.Action("Index", "FunctionalityScores", new { ClientId = Model.Id })
     </div>
     @if (ViewBag.IsCfsActive)
     {
         <div id="cfs">
-            @Html.Action("Index", "Cfs", new { clientId = Model.Id })
+            @Html.Action("Index", "Cfs", new { clientId = Model.Id, leavereasonid = Model.LeaveReasonId })
         </div>
     }
+
     <div id="govHcHours">
         @Html.Action("GovHcHours", new { clientId = Model.Id })
     </div>
     <div id="gfHours">
         @Html.Action("GFHours", new { clientId = Model.Id })
     </div>
-    @if ((FixedRoles.Admin | FixedRoles.GlobalOfficer | FixedRoles.AuditorReadOnly).HasFlag((FixedRoles)(ViewBag.Permissions as CC.Data.Services.IPermissionsBase).User.RoleId))
+    @if ((FixedRoles.Admin | FixedRoles.GlobalOfficer | FixedRoles.AuditorReadOnly | FixedRoles.SuperUser).HasFlag((FixedRoles)(ViewBag.Permissions as CC.Data.Services.IPermissionsBase).User.RoleId))
+
     {
-        <div id="hcStatuses">
-            @Html.Action("Index", "ClientHcApprovalStatuses", new { clientId = Model.Id })
+        if (!(FixedRoles.AgencyUser).HasFlag((FixedRoles)(ViewBag.Permissions as CC.Data.Services.IPermissionsBase).User.RoleId))
+        {
+            <div id="hcStatuses">
+                @Html.Action("Index", "ClientHcApprovalStatuses", new { clientId = Model.Id })
+            </div>
+        }
+    }
+    <div id="UnmetNeeds">
+        @Html.Action("UnmetNeeds", new { clientId = Model.Id })
+    </div>
+    @if (!(FixedRoles.BMF).HasFlag((FixedRoles)(ViewBag.Permissions as CC.Data.Services.IPermissionsBase).User.RoleId))
+    {
+        <div id="UnmetNeedsOther">
+            @Html.Action("UnmetNeedsOther", new { clientId = Model.Id })
         </div>
     }
-        <div id="UnmetNeeds">
-            @Html.Action("UnmetNeeds", new { clientId = Model.Id })
-        </div>
-        @if (!(FixedRoles.BMF).HasFlag((FixedRoles)(ViewBag.Permissions as CC.Data.Services.IPermissionsBase).User.RoleId))
-        {
-            <div id="UnmetNeedsOther">
-                @Html.Action("UnmetNeedsOther", new { clientId = Model.Id })
-            </div>
-        }
 
-        <div id="homeCare">
-            @Html.Action("HomeCareTab", new { id = Model.Id })
-        </div>
-
-        <div id="emergencies">
-            @Html.Action("EmergenciesTab", new { id = Model.Id })
-        </div>
-        <div id="otherServices">
-            @Html.Action("OtherServicesTab", new { id = Model.Id })
-        </div>
-        @if ((FixedRoles.Admin | FixedRoles.GlobalOfficer | FixedRoles.RegionOfficer | FixedRoles.AgencyUser | FixedRoles.AgencyUserAndReviewer | FixedRoles.RegionAssistant | FixedRoles.Ser | FixedRoles.SerAndReviewer | FixedRoles.RegionReadOnly | FixedRoles.CfsAdmin).HasFlag((FixedRoles)(ViewBag.Permissions as CC.Data.Services.IPermissionsBase).User.RoleId))
-        {
-            <div id="history">
-                @Html.Partial("~/Views/Clients/Audit.cshtml", Model.Id)
-            </div>
-        }
+    <div id="homeCare">
+        @Html.Action("HomeCareTab", new { id = Model.Id })
     </div>
-<script type="text/javascript">
-	$(function () {
-		$('#tabs').tabs({
-			cookie: {
-				expires: 30,
-				name: "tabset1"
-			},
-			beforeLoad: function (event, ui) {
-			},
-			beforeActivate: function (event, ui) {
-			}
-		});
-	});
-</script>
-<div class="controlsContainer">
-	@if ((ViewBag.Permissions as CC.Data.Services.IPermissionsBase).CanUpdateExistingClient)
-	{
-		<a href='@Url.Action("Edit", new { id = Model.Id })' class="button">Edit</a> <a href="#"
-																					  class="button" onclick="window.print();">Print</a>
-	}
+
+    <div id="emergencies">
+        @Html.Action("EmergenciesTab", new { id = Model.Id })
+    </div>
+    <div id="otherServices">
+
+
+        @Html.Action("OtherServicesTab", new { id = Model.Id })
+    </div>
+    <div id="nursingHome">
+        <div class="floatContainer">
+
+
+            <div class="editor-item">
+                @Html.LabelFor(model => model.NursingStartDate):
+                @Html.DisplayFor(model => model.NursingStartDate)
+            </div>
+            <div class="editor-item">
+                @Html.LabelFor(model => model.NursingEndDate):
+                @Html.DisplayFor(model => model.NursingEndDate)
+            </div>
+
+        </div>
+    </div>
+    <div id="bnfFunded">
+        <div class="floatContainer">
+            @if (Model.Agency.AgencyGroup.BNFFunded)
+            {
+                <div class="editor-item">
+                    @{
+                        var val = @Model.BNFApplicationSentDate.HasValue ? Model.BNFApplicationSentDate.Value.ToShortDateString() : null;
+                    }
+
+                    @{
+                        var val1 = @Model.BNFEligibleStartDate.HasValue ? Model.BNFEligibleStartDate.Value.ToShortDateString() : null;
+                    }
+                    @{
+                        var val2 = @Model.BNFEligibleEndDate.HasValue ? Model.BNFEligibleEndDate.Value.ToShortDateString() : null;
+                    }
+                    @{
+                        var val4 = @Model.BNFPaymentConfirmed.HasValue ? Model.BNFPaymentConfirmed.Value.ToShortDateString() : null;
+                    }
+
+                    @Html.LabelFor(model => model.BNFApplicationSentDate):
+                    @Html.DisplayFor(model => val)
+
+                </div>
+                <div class="editor-item">
+                    @Html.LabelFor(model => model.BNFEligibleStartDate):
+                    @Html.DisplayFor(model => val1)
+                </div>
+                <div class="editor-item">
+                    @Html.LabelFor(model => model.BNFEligibleEndDate):
+                    @Html.DisplayFor(model => val2)
+                </div>
+                <div class="editor-item">
+                    @Html.LabelFor(modle => modle.BNFConfirmed):
+                    @Html.DisplayFor(modle => modle.BNFConfirmed)
+                </div>
+
+                <div class="editor-item">
+                    @{
+                        var val3 = @Model.BNFEndDateReasonId.HasValue ? Model.BNFEndDateReasonId.Value == 1 ? "BNF received through another agency" : Model.BNFEndDateReasonId.Value == 2 ? "Not income eligible" : Model.BNFEndDateReasonId.Value == 3 ? "Receives a compensation pension" : Model.BNFEndDateReasonId.Value == 4 ? "Resides in a long-term care facility" : Model.BNFEndDateReasonId.Value == 5 ? "Deceased" : Model.BNFEndDateReasonId.Value == 6 ? "Chooses not to apply" : "No Contact" : "";
+                        var valemptyreason = "";
+                    }
+
+                    @Html.LabelFor(modle => modle.BNFEndDateReasonId):
+                    @Html.DisplayFor(modle => val3)
+                </div>
+
+                <div class="editor-item">
+                    @Html.LabelFor(model => model.BNFPaymentConfirmed):
+                    @Html.DisplayFor(model => val4)
+                </div>
+
+                if (ViewBag.isBnfSupermarket)
+                {
+                    <div class="editor-item">
+                        @Html.LabelFor(model => model.BNFPreferredSupermarket):
+                        @Html.DisplayFor(modle => modle.BNFPreferredSupermarket)
+                    </div>
+                }
+
+            }
+        </div>
+                       
+
+    </div>
+
+    @* <!--@if (!(FixedRoles.BMF).HasFlag((FixedRoles)(ViewBag.Permissions as CC.Data.Services.IPermissionsBase).User.RoleId))
+        {
+            if (Model.Agency.AgencyGroup.IsraelCaseManagement == true)
+            {
+                <div id="israelcasemanagement">-->
+
+
+                    @*<li><a href="">Compensation Rights</a></li>*@
+    <!--<fieldset>
+        <legend>Compensation Rights</legend>
+
+        <div class="editor-label">
+          @*  @Html.LabelFor(model => model.GOIBenefitTypes, "Government of Israel (GOI) Benefits")
+        </div>-->
+    @*<div class="editor-field">*@
+
+
+    <!--<div class="display-field">
+
+                <ul>
+      @*  @foreach (var ben in Model.GOIBenefitTypes)
+            {
+                <li>@ben.Name</li>
+            }
+    </ul>-->
+    @*@Html.ListBoxFor(f => f.GOIBenefitTypes, Model.GOIBenefitTypes)
+        @*@Html.ValidationMessageFor(model => model.GOIBenefitIds)*@
+    @*@Html.ListBoxFor(f => f.GOIBenefitIds, Model.GOIBenefitIds)
+        @Html.ValidationMessageFor(model => model.GOIBenefitIds)*@
+
+    @*@Html.ListBoxFor(f => f.GOIBenefitIds, Model.GOIBenefitIds, new { size = 4 })
+        @Html.ValidationMessageFor(model => model.GOIBenefitIds)*@
+    <!--</div>-->
+    @*</div>*@
+    <!--<div class="editor-item">
+                     @*       @Html.LabelFor(model => model.EuropeanGovernmentCompensation):
+                            @Html.DisplayFor(model => model.EuropeanGovernmentCompensation)
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Unmet Needs</legend>
+
+                        <div class="editor-label">
+                            @Html.LabelFor(model => model.UnmetNeedsProgramTypeId, "List of Unment Needs Programs")
+                            @Html.DisplayFor(model => model.UnmetNeedsProgramTypeId)
+                        </div>
+                        <div class="floatContainer">
+                            <div class="editor-item">
+                                @Html.LabelFor(model => model.UnmetNeedsProgramDate):
+                                @Html.DisplayFor(model => model.UnmetNeedsProgramDate)
+                            </div>
+                            </div>
+    </fieldset>
+                    <fieldset>
+                        <legend>Legacy Items</legend>
+
+                        <div class="row floatContainer 1">
+                            <div>
+
+                                @Html.LabelFor(model => model.Legacy2, "Client wishes to give video testimony"):
+                                @Html.CheckBoxFor(m => m.Legacy2, new { @disabled = "disabled" })
+
+                            </div>
+                            <div>
+                                @Html.LabelFor(model => model.Legacy3, "Client wishes to donate manuscripts of memories"):
+                                @Html.CheckBoxFor(m => m.Legacy3, new { @disabled = "disabled" })
+
+                            </div>
+                            <div>
+                                @Html.LabelFor(model => model.Legacy4, "Client wishes to donate tangible items (eg yellow star)"):
+                                @Html.CheckBoxFor(m => m.Legacy4, new { @disabled = "disabled" })
+
+                            </div>
+                            <div>
+                                @Html.LabelFor(model => model.Legacy5, "Client wishes to provide photos of murdered relatives"):
+                                @Html.CheckBoxFor(m => m.Legacy5, new { @disabled = "disabled" })
+
+                            </div>
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Bear Witness</legend>
+                        <div class="row floatContainer 1">
+                            <div>
+
+                                @Html.LabelFor(model => model.Legacy1, "Client is able (based on memory and ability to share stories) and willing to tell their story"):
+                                @Html.CheckBoxFor(m => m.Legacy1,  new { @disabled = "disabled" })
+
+                              @if (Model.Legacy1)
+                                {
+                                @Html.LabelFor(model => model.BearWitness)
+                                @Html.DisplayFor(model => model.BearWitness);
+                                }
+
+                            </div>
+                        </div>-->
+    @*<script>
+            $(function () {
+                $("#Legacy1").click(function () {
+                    if ($(this).is(':checked')) {
+                        $("#BearWitness").show();
+                    }
+                    else {
+                        $("#BearWitness").hide();
+                    }
+                });
+            });
+        </script>*@
+    <!--</fieldset>
+            </div>
+        }
+    }-->
+    @if ((FixedRoles.Admin | FixedRoles.GlobalOfficer | FixedRoles.RegionOfficer | FixedRoles.AgencyUser | FixedRoles.AgencyUserAndReviewer | FixedRoles.RegionAssistant | FixedRoles.Ser | FixedRoles.SerAndReviewer | FixedRoles.RegionReadOnly | FixedRoles.CfsAdmin | FixedRoles.SuperUser).HasFlag((FixedRoles)(ViewBag.Permissions as CC.Data.Services.IPermissionsBase).User.RoleId))
+    {
+        <div id="history">
+            @Html.Partial("~/Views/Clients/Audit.cshtml", Model.Id)
+        </div>
+    }
 </div>
+            <script type="text/javascript">
+                $(function () {
+                    $('#tabs').tabs({
+                        cookie: {
+                            expires: 30,
+                            name: "tabset1"
+                        },
+                        beforeLoad: function (event, ui) {
+                        },
+                        beforeActivate: function (event, ui) {
+                        }
+                    });
+                });
+            </script>
+            <div class="controlsContainer">
+                @if ((ViewBag.Permissions as CC.Data.Services.IPermissionsBase).CanUpdateExistingClient)
+                {
+                    if ((FixedRoles.GlobalOfficer | FixedRoles.GlobalReadOnly | FixedRoles.AuditorReadOnly | FixedRoles.RegionReadOnly).HasFlag((FixedRoles)(ViewBag.Permissions as CC.Data.Services.IPermissionsBase).User.RoleId))
+                    {
+                        <a href="#"
+                           class="button" onclick="window.print();">Print</a>
+                    }
+                    else
+                    {
+                        <a href='@Url.Action("Edit", new { id = Model.Id })' class="button">Edit</a>
+                        <a href="#"
+                           class="button" onclick="window.print();">Print</a>
+                    }
 
-<div class="controlsContainer">
-	@if ((ViewBag.Permissions as CC.Data.Services.IPermissionsBase).CanUpdateExistingClient)
-	{
-		<a href="@Url.Action("Delete", "Clients", new { area = string.Empty, id = Model.Id })" class="button">Delete</a>
-	}
-</div>
+                }
+            </div>
 
-@if ((ViewBag.Permissions as CC.Data.Services.IPermissionsBase).CanUpdateExistingClient)
-{
-	<script type="text/javascript">
+            <div class="controlsContainer">
+                @if ((ViewBag.Permissions as CC.Data.Services.IPermissionsBase).CanUpdateExistingClient)
+                {
+                    if (!(FixedRoles.GlobalOfficer | FixedRoles.GlobalReadOnly | FixedRoles.AuditorReadOnly | FixedRoles.RegionReadOnly).HasFlag((FixedRoles)(ViewBag.Permissions as CC.Data.Services.IPermissionsBase).User.RoleId))
+                    {
+                        <a href="@Url.Action("Delete", "Clients", new { area = string.Empty, id = Model.Id })" class="button">Delete</a>
+                    }
+                }
+            </div>
 
-		/*
-		 * Datepicker for Jeditable
-		 *
-		 * Copyright (c) 2011 Piotr 'Qertoip' Włodarek
-		 *
-		 * Licensed under the MIT license:
-		 *   http://www.opensource.org/licenses/mit-license.php
-		 *
-		 * Depends on jQuery UI Datepicker
-		 *
-		 * Project home:
-		 *   http://github.com/qertoip/jeditable-datepicker
-		 *
-		 */
+            @if ((ViewBag.Permissions as CC.Data.Services.IPermissionsBase).CanUpdateExistingClient)
+            {
+                <script type="text/javascript">
 
-		// add :focus selector
-		jQuery.expr[':'].focus = function (elem) {
-			return elem === document.activeElement && (elem.type || elem.href);
-		};
+                    /*
+                     * Datepicker for Jeditable
+                     *
+                     * Copyright (c) 2011 Piotr 'Qertoip' Włodarek
+                     *
+                     * Licensed under the MIT license:
+                     *   http://www.opensource.org/licenses/mit-license.php
+                     *
+                     * Depends on jQuery UI Datepicker
+                     *
+                     * Project home:
+                     *   http://github.com/qertoip/jeditable-datepicker
+                     *
+                     */
 
-		$.editable.addInputType('datepicker', {
+                    // add :focus selector
+                    jQuery.expr[':'].focus = function (elem) {
+                        return elem === document.activeElement && (elem.type || elem.href);
+                    };
 
-			/* create input element */
-			element: function (settings, original) {
-				var form = $(this),
-					input = $('<input />');
-				input.attr('autocomplete', 'off');
-				form.append(input);
-				return input;
-			},
+                    $.editable.addInputType('datepicker', {
 
-			/* attach jquery.ui.datepicker to the input element */
-			plugin: function (settings, original) {
-				var form = this,
-					input = form.find("input");
+                        /* create input element */
+                        element: function (settings, original) {
+                            var form = $(this),
+                                input = $('<input />');
+                            input.attr('autocomplete', 'off');
+                            form.append(input);
+                            return input;
+                        },
 
-				// Don't cancel inline editing onblur to allow clicking datepicker
-				settings.onblur = 'nothing';
+                        /* attach jquery.ui.datepicker to the input element */
+                        plugin: function (settings, original) {
+                            var form = this,
+                                input = form.find("input");
 
-				input.datepicker({
-					onSelect: function () {
-						// clicking specific day in the calendar should
-						// submit the form and close the input field
-						form.submit();
-					},
+                            // Don't cancel inline editing onblur to allow clicking datepicker
+                            settings.onblur = 'nothing';
 
-					onClose: function () {
-						setTimeout(function () {
-							if (!input.is(':focus')) {
-								// input has NO focus after 150ms which means
-								// calendar was closed due to click outside of it
-								// so let's close the input field without saving
-								if ($(input).val()) {
-									form.submit();
-								}
-								else {
-									original.reset(form);
-								}
-							} else {
-								// input still HAS focus after 150ms which means
-								// calendar was closed due to Enter in the input field
-								// so lets submit the form and close the input field
-								form.submit();
-							}
+                            input.datepicker({
+                                onSelect: function () {
+                                    // clicking specific day in the calendar should
+                                    // submit the form and close the input field
+                                    form.submit();
+                                },
 
-							// the delay is necessary; calendar must be already
-							// closed for the above :focus checking to work properly;
-							// without a delay the form is submitted in all scenarios, which is wrong
-						}, 150);
-					}
-				});
-			}
-		});
+                                onClose: function () {
+                                    setTimeout(function () {
+                                        if (!input.is(':focus')) {
+                                            // input has NO focus after 150ms which means
+                                            // calendar was closed due to click outside of it
+                                            // so let's close the input field without saving
+                                            if ($(input).val()) {
+                                                form.submit();
+                                            }
+                                            else {
+                                                original.reset(form);
+                                            }
+                                        } else {
+                                            // input still HAS focus after 150ms which means
+                                            // calendar was closed due to Enter in the input field
+                                            // so lets submit the form and close the input field
+                                            form.submit();
+                                        }
 
-	</script>
-}
+                                        // the delay is necessary; calendar must be already
+                                        // closed for the above :focus checking to work properly;
+                                        // without a delay the form is submitted in all scenarios, which is wrong
+                                    }, 150);
+                                }
+                            });
+                        }
+                    });
+
+                </script>
+            }

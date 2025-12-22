@@ -74,7 +74,82 @@ namespace CC.Data
 				return result.First();
 			}
 		}
-		[EdmFunction("ccModel.Store", "GovHcCapLeaveDate")]
+
+        [EdmFunction("ccModel.Store", "HcCapLeaveDate_2021")]
+        public static decimal? HcCapLeaveDate_2021(int clientId, DateTime? checkPeriodStart, DateTime? checkPeriodEnd)
+        {
+            using (var db = new ccEntities())
+            {
+                var queryText = "SELECT ccModel.Store.HcCapLeaveDate_2021(@clientId, @checkPeriodStart, @checkPeriodEnd) FROM {1}";
+                var result = db.CreateQuery<decimal?>(queryText
+                    , new ObjectParameter("clientId", clientId)
+                    , new ObjectParameter("checkPeriodStart", checkPeriodStart)
+                    , new ObjectParameter("checkPeriodEnd", checkPeriodEnd));
+                return result.First();
+            }
+        }
+
+        [EdmFunction("ccModel.Store", "HcCapLeaveDate_2024")]
+        public static decimal? HcCapLeaveDate_2024(int clientId, DateTime? checkPeriodStart, DateTime? checkPeriodEnd)
+        {
+            using (var db = new ccEntities())
+            {
+                var queryText = "SELECT ccModel.Store.HcCapLeaveDate_2024(@clientId, @checkPeriodStart, @checkPeriodEnd) FROM {1}";
+                var result = db.CreateQuery<decimal?>(queryText
+                    , new ObjectParameter("clientId", clientId)
+                    , new ObjectParameter("checkPeriodStart", checkPeriodStart)
+                    , new ObjectParameter("checkPeriodEnd", checkPeriodEnd));
+                return result.First();
+            }
+        }
+
+        [EdmFunction("ccModel.Store", "HcCapLeaveDate_Transitional")]
+        public static decimal? HcCapLeaveDate_Transitional(int clientId, DateTime? checkPeriodStart, DateTime? checkPeriodEnd, DateTime? nursingStartDate)
+        {
+            using (var db = new ccEntities())
+            {
+                var queryText = "SELECT ccModel.Store.HcCapLeaveDate_Transitional(@clientId, @checkPeriodStart, @checkPeriodEnd, @nursingStartDate) FROM {1}";
+                var result = db.CreateQuery<decimal?>(queryText
+                    , new ObjectParameter("clientId", clientId)
+                    , new ObjectParameter("checkPeriodStart", checkPeriodStart)
+                    , new ObjectParameter("checkPeriodEnd", checkPeriodEnd)
+                    , new ObjectParameter("nursingStartDate", nursingStartDate));
+                return result.First();
+            }
+        }
+
+
+        [EdmFunction("ccModel.Store", "HcCapLeaveDate_Temporary")]
+        public static decimal? HcCapLeaveDate_Temporary(int clientId, DateTime? checkPeriodStart, DateTime? checkPeriodEnd)
+        {
+            using (var db = new ccEntities())
+            {
+                var queryText = "SELECT ccModel.Store.HcCapLeaveDate_Temporary(@clientId, @checkPeriodStart, @checkPeriodEnd) FROM {1}";
+                var result = db.CreateQuery<decimal?>(queryText
+                    , new ObjectParameter("clientId", clientId)
+                    , new ObjectParameter("checkPeriodStart", checkPeriodStart)
+                    , new ObjectParameter("checkPeriodEnd", checkPeriodEnd)
+                    );
+                return result.First();
+            }
+        }
+
+        [EdmFunction("ccModel.Store", "HcCapLeaveDate_Temporary1")]
+        public static decimal? HcCapLeaveDate_Temporary1(int clientId, DateTime? checkPeriodStart, DateTime? checkPeriodEnd)
+        {
+            using (var db = new ccEntities())
+            {
+                var queryText = "SELECT ccModel.Store.HcCapLeaveDate_Temporary1(@clientId, @checkPeriodStart, @checkPeriodEnd) FROM {1}";
+                var result = db.CreateQuery<decimal?>(queryText
+                    , new ObjectParameter("clientId", clientId)
+                    , new ObjectParameter("checkPeriodStart", checkPeriodStart)
+                    , new ObjectParameter("checkPeriodEnd", checkPeriodEnd)
+                    );
+                return result.First();
+            }
+        }
+
+        [EdmFunction("ccModel.Store", "GovHcCapLeaveDate")]
 		public static decimal? GovHcCapLeaveDate(int clientId, DateTime? checkPeriodStart, DateTime? checkPeriodEnd)
 		{
 			using (var db = new ccEntities())
@@ -87,7 +162,35 @@ namespace CC.Data
 				return result.First();
 			}
 		}
-		[EdmFunction("ccModel.Store", "GetWeekNumber")]
+
+        [EdmFunction("ccModel.Store", "GovHcCapLeaveDate_2024")]
+        public static decimal? GovHcCapLeaveDate_2024(int clientId, DateTime? checkPeriodStart, DateTime? checkPeriodEnd)
+        {
+            using (var db = new ccEntities())
+            {
+                var queryText = "SELECT ccModel.Store.GovHcCapLeaveDate_2024(@clientId, @checkPeriodStart, @checkPeriodEnd) FROM {1}";
+                var result = db.CreateQuery<decimal?>(queryText
+                    , new ObjectParameter("clientId", clientId)
+                    , new ObjectParameter("checkPeriodStart", checkPeriodStart)
+                    , new ObjectParameter("checkPeriodEnd", checkPeriodEnd));
+                return result.First();
+            }
+        }
+
+        [EdmFunction("ccModel.Store", "GovHcCapLeaveDate_2021")]
+        public static decimal? GovHcCapLeaveDate_2021(int clientId, DateTime? checkPeriodStart, DateTime? checkPeriodEnd)
+        {
+            using (var db = new ccEntities())
+            {
+                var queryText = "SELECT ccModel.Store.GovHcCapLeaveDate_2021(@clientId, @checkPeriodStart, @checkPeriodEnd) FROM {1}";
+                var result = db.CreateQuery<decimal?>(queryText
+                    , new ObjectParameter("clientId", clientId)
+                    , new ObjectParameter("checkPeriodStart", checkPeriodStart)
+                    , new ObjectParameter("checkPeriodEnd", checkPeriodEnd));
+                return result.First();
+            }
+        }
+        [EdmFunction("ccModel.Store", "GetWeekNumber")]
 		public static int GetWeekNumber(DateTime ReportDate, int WeekStartDay)
 		{
 			using (var db = new ccEntities())

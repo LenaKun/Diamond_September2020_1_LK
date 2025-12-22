@@ -13,9 +13,9 @@ AS
 	
 	with cc as
 	( 
-		select clients.* from clients
-		join Agencies on clients.AgencyId = Agencies.id
-		where coalesce(@agencyid, agencies.Id)= clients.AgencyId and coalesce(@agencygroupid, agencies.GroupId) = Agencies.Groupid 
+		select Clients.* from Clients
+		join Agencies on Clients.AgencyId = Agencies.id
+		where coalesce(@agencyid, agencies.Id)= Clients.AgencyId and coalesce(@agencygroupid, agencies.GroupId) = Agencies.Groupid 
 	)
 	merge cc as target
 	using 
@@ -41,8 +41,10 @@ AS
 		--GfHours, 
 		ExceptionalHours,
 		MatchFlag, New_Client, 
-		UpdatedById, UpdatedAt, CreatedAt,Gender, AdministrativeLeave, HomecareWaitlist, OtherServicesWaitlist, CommPrefsId, CareReceivedId, MAFDate, MAF105Date, HAS2Date, UnableToSign)
-	values (source.InternalId, source.MasterId, source.AgencyId, source.NationalId, source.NationalIdTypeId, source.FirstName, source.MiddleName, source.LastName, source.Phone, source.BirthDate, source.[Address], source.City, source.StateId, source.ZIP,
+		UpdatedById, UpdatedAt, CreatedAt,Gender, AdministrativeLeave, HomecareWaitlist, OtherServicesWaitlist, CommPrefsId, CareReceivedId, MAFDate, MAF105Date, HAS2Date, UnableToSign, KibbutzMoshav)
+	values (source.InternalId, source.MasterId, source.AgencyId, source.NationalId, source.NationalIdTypeId, source.FirstName, source.MiddleName, source.LastName, source.Phone, source.BirthDate, 
+	case when source.KibbutzMoshav = 1 then 'No Address required' else  source.[Address] end, --LK ITHD-59548, 
+	source.City, source.StateId, source.ZIP,
 		source.JoinDate, source.LeaveDate, source.LeaveReasonId, source.LeaveRemarks, source.DeceasedDate,
 		source.ApprovalStatusId, source.FundStatusId, coalesce(source.IncomeCriteriaComplied,0), coalesce(source.IncomeVerificationRequired,0),
 		source.NaziPersecutionDetails, source.Remarks, source.PobCity, source.BirthCountryId, source.CountryId, source.PrevFirstName, source.PrevLastName,
@@ -53,18 +55,18 @@ AS
 		source.ExceptionalHours,
 		source.MatchFlag, source.New_Client,
 		source.UpdatedById, source.UpdatedAt, source.CreatedAt, source.Gender, case when source.LeaveReasonId = 13 then 1 else 0 end /*Not Eligible*/, coalesce(source.HomecareWaitlist, 0), coalesce(source.OtherServicesWaitlist, 0),
-		source.CommPrefsId, source.CareReceivedId, source.MAFDate, source.MAF105Date, source.HAS2Date, coalesce(source.UnableToSign, 0))
+		source.CommPrefsId, source.CareReceivedId, source.MAFDate, source.MAF105Date, source.HAS2Date, coalesce(source.UnableToSign, 0), source.KibbutzMoshav)
 	output inserted.id, inserted.NationalId, inserted.CareReceivedId into @t;
 
 
 	--insert new clients w/ccids
-	set identity_insert clients on;
+	set identity_insert Clients on;
 
 	with cc as
 	( 
-		select clients.* from clients
-		join Agencies on clients.AgencyId = Agencies.id
-		where coalesce(@agencyid, agencies.Id)= clients.AgencyId and coalesce(@agencygroupid, agencies.GroupId) = Agencies.Groupid 
+		select Clients.* from Clients
+		join Agencies on Clients.AgencyId = Agencies.id
+		where coalesce(@agencyid, agencies.Id)= Clients.AgencyId and coalesce(@agencygroupid, agencies.GroupId) = Agencies.Groupid 
 	)
 	merge cc as target
 	using 
@@ -90,7 +92,7 @@ AS
 		--GfHours, 
 		ExceptionalHours,
 		MatchFlag, New_Client, 
-		UpdatedById, UpdatedAt, CreatedAt, Gender, AdministrativeLeave, CommPrefsId, CareReceivedId, MAFDate, MAF105Date)
+		UpdatedById, UpdatedAt, CreatedAt, Gender, AdministrativeLeave, CommPrefsId, CareReceivedId, MAFDate, MAF105Date, KibbutzMoshav)
 	values (source.ClientId, source.InternalId, source.MasterId, source.AgencyId, source.NationalId, source.FirstName, source.MiddleName, source.LastName, source.Phone, source.BirthDate, source.[Address], source.City, source.StateId, source.ZIP,
 		source.JoinDate, source.LeaveDate, source.LeaveReasonId, source.LeaveRemarks, source.DeceasedDate,
 		source.ApprovalStatusId, source.FundStatusId, coalesce(source.IncomeCriteriaComplied,0), coalesce(source.IncomeVerificationRequired,0),
@@ -101,14 +103,15 @@ AS
 		--source.GfHours, 
 		source.ExceptionalHours,
 		source.MatchFlag, source.New_Client,
-		source.UpdatedById, source.UpdatedAt, source.CreatedAt, source.Gender, case when source.LeaveReasonId = 13 then 1 else 0 end /*Not Eligible*/, source.CommPrefsId, source.CareReceivedId, source.MAFDate, source.MAF105Date)
+		source.UpdatedById, source.UpdatedAt, source.CreatedAt, source.Gender, case when source.LeaveReasonId = 13 then 1 else 0 end /*Not Eligible*/, 
+		source.CommPrefsId, source.CareReceivedId, source.MAFDate, source.MAF105Date, source.KibbutzMoshav)
 	output inserted.id, inserted.NationalId, inserted.CareReceivedId into @t;
 
-	set identity_insert clients off;
+	set identity_insert Clients off;
 
 	--cleanup
 	delete i 
-		from importclients as i join @t as t on  i.id = t.id
+		from ImportClients as i join @t as t on  i.id = t.id
 		where i.ImportId = @id;
 
 

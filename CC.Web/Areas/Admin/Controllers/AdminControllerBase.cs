@@ -7,7 +7,7 @@ using System.Web.Mvc;
 namespace CC.Web.Areas.Admin.Controllers
 {
 
-	[CcAuthorize(CC.Data.FixedRoles.Admin, CC.Data.FixedRoles.GlobalOfficer, CC.Data.FixedRoles.CfsAdmin)]
+	[CcAuthorize(CC.Data.FixedRoles.Admin, CC.Data.FixedRoles.GlobalOfficer, CC.Data.FixedRoles.CfsAdmin, CC.Data.FixedRoles.SuperUser)]
     public class AdminControllerBase: CC.Web.Controllers.PrivateCcControllerBase
     {
         //

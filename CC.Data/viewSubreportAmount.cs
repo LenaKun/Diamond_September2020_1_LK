@@ -72,6 +72,12 @@ namespace CC.Data
             get;
             set;
         }
+    
+        public virtual int ServiceId
+        {
+            get;
+            set;
+        }
 
         #endregion
 

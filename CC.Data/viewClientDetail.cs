@@ -480,6 +480,72 @@ namespace CC.Data
             get;
             set;
         }
+    
+        public virtual bool NursingHome
+        {
+            get;
+            set;
+        }
+    
+        public virtual bool AssistedLiving
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<System.DateTime> NursingStartDate
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<System.DateTime> NursingEndDate
+        {
+            get;
+            set;
+        }
+    
+        public virtual string AuthorizedContactName
+        {
+            get;
+            set;
+        }
+    
+        public virtual string AuthorizedContactRelation
+        {
+            get;
+            set;
+        }
+    
+        public virtual string AuthorizedContactEmail
+        {
+            get;
+            set;
+        }
+    
+        public virtual bool IsraelCaseManagement
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<System.DateTime> BNFApplicationSentDate
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<System.DateTime> BNFEligibleStartDate
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<System.DateTime> BNFEligibleEndDate
+        {
+            get;
+            set;
+        }
 
         #endregion
 

@@ -10,5 +10,7 @@ namespace CC.Web.Controllers
 		public bool Expired { get; set; }
 
 		public double ExpiresIn { get; set; }
+       
+
 	}
 }

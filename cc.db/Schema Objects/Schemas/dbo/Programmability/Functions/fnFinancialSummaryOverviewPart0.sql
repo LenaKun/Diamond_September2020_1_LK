@@ -25,7 +25,8 @@ RETURNS TABLE AS RETURN
 	select t.MasterFundId, t.AgencyId, t.ServiceId,
 			count(distinct t.clientid) as ClientsCount,
 			count(distinct t.masterid) as UniqueClientsCount,
-			sum(t.Amount) as Amount
+			sum(t.Amount) as Amount,
+			sum(t.Total) as Total
 		from rep.viewFinSumDet as t --with (noexpand)
 		where 
 				--filter 

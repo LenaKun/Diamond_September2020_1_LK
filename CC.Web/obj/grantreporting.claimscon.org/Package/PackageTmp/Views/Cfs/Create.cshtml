@@ -20,7 +20,7 @@
 		@Html.LabelFor(model => model.ClientResponseIsYes)
 	</div>
 	<div class="editor-field">
-		@if (!ViewBag.IsPrivatePay || !Model.ClientResponseIsYes || User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.CfsAdmin))
+		@if (!ViewBag.IsPrivatePay || !Model.ClientResponseIsYes || User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.CfsAdmin) || User.IsInRole(FixedRoles.SuperUser))
 		{
 			@Html.EditorFor(model => model.ClientResponseIsYes)
 			@Html.ValidationMessageFor(model => model.ClientResponseIsYes)
@@ -36,7 +36,7 @@
 		@Html.LabelFor(model => model.AgencyOverRide)
 	</div>
 	<div class="editor-field">
-		@if (!Model.CfsApproved.HasValue || User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.CfsAdmin))
+		@if (!Model.CfsApproved.HasValue || User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.CfsAdmin) || User.IsInRole(FixedRoles.SuperUser))
 		{
 			@Html.EditorFor(model => model.AgencyOverRide)
 			@Html.ValidationMessageFor(model => model.AgencyOverRide)
@@ -52,7 +52,7 @@
 			@Html.LabelFor(model => model.OverRideReasonIds)
 		</div>
 		<div class="editor-field">
-			@if (!Model.CfsApproved.HasValue || User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.CfsAdmin))
+			@if (!Model.CfsApproved.HasValue || User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.CfsAdmin) || User.IsInRole(FixedRoles.SuperUser))
 			{
 				@Html.EditorFor(model => model.OverRideReasonIds)
 				@Html.ValidationMessageFor(model => model.OverRideReasonIds)
@@ -114,7 +114,7 @@
 			@Html.LabelFor(model => model.OverRideDetails)
 		</div>
 		<div class="editor-field">
-			@if (!Model.CfsApproved.HasValue || User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.CfsAdmin))
+			@if (!Model.CfsApproved.HasValue || User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.CfsAdmin) || User.IsInRole(FixedRoles.SuperUser))
 			{
 				@Html.EditorFor(model => model.OverRideDetails)
 				@Html.ValidationMessageFor(model => model.OverRideDetails)
@@ -129,7 +129,7 @@
 			@Html.LabelFor(model => model.OverrideAgencyFirstName)
 		</div>
 		<div class="editor-field">
-			@if (!Model.CfsApproved.HasValue || User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.CfsAdmin))
+			@if (!Model.CfsApproved.HasValue || User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.CfsAdmin) || User.IsInRole(FixedRoles.SuperUser))
 			{
 				@Html.EditorFor(model => model.OverrideAgencyFirstName)
 				@Html.ValidationMessageFor(model => model.OverrideAgencyFirstName)
@@ -144,7 +144,7 @@
 			@Html.LabelFor(model => model.OverrideAgencyLastName)
 		</div>
 		<div class="editor-field">
-			@if (!Model.CfsApproved.HasValue || User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.CfsAdmin))
+			@if (!Model.CfsApproved.HasValue || User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.CfsAdmin) || User.IsInRole(FixedRoles.SuperUser))
 			{
 				@Html.EditorFor(model => model.OverrideAgencyLastName)
 				@Html.ValidationMessageFor(model => model.OverrideAgencyLastName)
@@ -159,7 +159,7 @@
 			@Html.LabelFor(model => model.OverrideAgencyTitle)
 		</div>
 		<div class="editor-field">
-			@if (!Model.CfsApproved.HasValue || User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.CfsAdmin))
+			@if (!Model.CfsApproved.HasValue || User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.CfsAdmin) || User.IsInRole(FixedRoles.SuperUser))
 			{
 				@Html.EditorFor(model => model.OverrideAgencyTitle)
 				@Html.ValidationMessageFor(model => model.OverrideAgencyTitle)
@@ -171,7 +171,7 @@
 			}
 		</div>
 	</div>
-	if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.CfsAdmin))
+	if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.CfsAdmin) || User.IsInRole(FixedRoles.SuperUser))
 	{
 		<h4>CC decision:</h4>
 		<div class="editor-label">

@@ -43,8 +43,15 @@ namespace CC.Web.Models
 					DCC = f.AppBudget.App.AgencyGroup.DayCenter,
 					ProgramOverviewFileName = f.ProgramOverviewFileName,
 					MhsaFileName = f.MhsaFileName,
-					AppAvgReimbursementCost = f.AppBudget.App.AvgReimbursementCost
-				}).SingleOrDefault(f => f.Id == this.Id);
+					AppAvgReimbursementCost = f.AppBudget.App.AvgReimbursementCost,
+                    OtherServiceMax = (decimal?)(f.AppBudget.App.OtherServicesMax ?? f.AppBudget.App.Fund.OtherServicesMax)/100,
+                    HomecareMin = (decimal?)(f.AppBudget.App.HomecareMin ?? f.AppBudget.App.Fund.HomecareMin)/100,
+                    //AdminMax = (decimal?)(f.AppBudget.App.AdminMax ?? f.AppBudget.App.Fund.AdminMax)/100,
+                    MaxAdminAmount = f.AppBudget.App.MaxAdminAmount,
+                    MaxHcCaseManagementPersonnel = (decimal?)(f.AppBudget.App.MaxHcCaseManagementPersonnel),
+                    MaxServicesPersonnelOther = (decimal?)(f.AppBudget.App.MaxServicesPersonnelOther),
+                    FuneralExpenses = (int?)(f.AppBudget.App.FuneralExpenses)
+                }).SingleOrDefault(f => f.Id == this.Id);
 			if (mainReport == null)
 			{
 				throw new InvalidOperationException("Main report not found");
@@ -70,6 +77,13 @@ namespace CC.Web.Models
 			this.ProgramOverviewFileName = mainReport.ProgramOverviewFileName;
 			this.MhsaFileName = mainReport.MhsaFileName;
 			this.AppAvgReimbursementCost = mainReport.AppAvgReimbursementCost;
+            this.OtherServiceMax = mainReport.OtherServiceMax;
+            this.HomecareMin = mainReport.HomecareMin;
+            //this.AdminMax = mainReport.AdminMax;
+            this.MaxAdminAmount = mainReport.MaxAdminAmount;
+            this.MaxHcCaseManagementPersonnel = mainReport.MaxHcCaseManagementPersonnel;
+            this.MaxServicesPersonnelOther = mainReport.MaxServicesPersonnelOther;
+            this.FuneralExpenses = mainReport.FuneralExpenses;
 			using (var db = new ccEntities())
 			{
 
@@ -96,7 +110,19 @@ namespace CC.Web.Models
 									   Date = c.Date
 								   }).ToList();
 
-				this.InternalComments = (from mr in db.MainReports
+               // foreach (var item in this.PoComments)
+                //{
+                //  if(item.Content.Contains("rejected") && this.ProgramOverviewFileName != null)
+                   // {
+                     //   item.Content = item.Content + "***" + this.ProgramOverviewFileName;
+                     //   item.IsFile = true;
+                  //  }
+
+               // }
+
+                   
+
+                this.InternalComments = (from mr in db.MainReports
 										 where mr.Id == this.Id
 										 from c in mr.InternalComments
 										 select new CommentView
@@ -130,9 +156,9 @@ namespace CC.Web.Models
 			this.Revised = mainReport.Revised;
 			this.RequiresAdminApproval = mainReport.RequiresAdminApproval;
 
-			this.CanSubmit = (FixedRoles.Admin | FixedRoles.Ser | FixedRoles.SerAndReviewer).HasFlag((FixedRoles)this.User.RoleId) && MainReport.EditableStatuses.Contains(this.Status);
+			this.CanSubmit = (FixedRoles.Admin | FixedRoles.Ser | FixedRoles.SerAndReviewer | FixedRoles.SuperUser).HasFlag((FixedRoles)this.User.RoleId) && MainReport.EditableStatuses.Contains(this.Status);
 
-			if ((FixedRoles.RegionOfficer | FixedRoles.GlobalOfficer | FixedRoles.Admin).HasFlag((FixedRoles)this.User.RoleId) 
+			if ((FixedRoles.RegionOfficer | FixedRoles.GlobalOfficer | FixedRoles.Admin | FixedRoles.SuperUser).HasFlag((FixedRoles)this.User.RoleId) 
 					&& (this.Status == MainReport.Statuses.AwaitingProgramOfficerApproval || this.Status == MainReport.Statuses.AwaitingAgencyResponse))
 			{
 				this.PoApprovalModel = new MainReportApproveModel()
@@ -147,7 +173,7 @@ namespace CC.Web.Models
 				};
 			}
 
-			if ((FixedRoles.RegionOfficer | FixedRoles.RegionAssistant | FixedRoles.GlobalOfficer | FixedRoles.Admin).HasFlag((FixedRoles)this.User.RoleId) 
+			if ((FixedRoles.RegionOfficer | FixedRoles.RegionAssistant | FixedRoles.GlobalOfficer | FixedRoles.Admin | FixedRoles.SuperUser).HasFlag((FixedRoles)this.User.RoleId) 
 					&& (this.Status == MainReport.Statuses.AwaitingProgramAssistantApproval || this.Status == MainReport.Statuses.AwaitingAgencyResponse))
             {
                 this.PaApprovalModel = new MainReportApproveModel()
@@ -158,7 +184,8 @@ namespace CC.Web.Models
                     UserRole = (FixedRoles)this.Permissions.User.RoleId,
                     MainReportStatus = this.Status,
                     UserName = this.Permissions.User.UserName,
-					AgencyGroupIsAudit = this.AgencyGroupIsAudit
+					AgencyGroupIsAudit = this.AgencyGroupIsAudit,
+					AgencyName = this.AgencyGroupId
                 };
             }
 		}
@@ -172,7 +199,9 @@ namespace CC.Web.Models
 		public int AppBudgetId { get; set; }
 		public int AppId { get; set; }
 		public int AgencyGroupId { get; set; }
-		public bool AgencyGroupIsAudit { get; set; }
+
+        //public int StatusId { get; set; }
+        public bool AgencyGroupIsAudit { get; set; }
 		public int RegionId { get; set; }
 
 		/// <summary>
@@ -243,8 +272,19 @@ namespace CC.Web.Models
 		public bool RequiresAdminApproval { get; set; }
 
 		public decimal? AppMatch { get; set; }
+        public decimal? OtherServiceMax { get; set; }
 
-		public bool SC { get; set; }
+        public decimal? HomecareMin { get; set; }
+
+        //public decimal? AdminMax { get; set; }
+        public decimal? MaxAdminAmount { get; set; }
+        public decimal? MaxHcCaseManagementPersonnel { get; set; }
+
+        public decimal? MaxServicesPersonnelOther { get; set; }
+
+        public int? FuneralExpenses { get; set; }
+
+        public bool SC { get; set; }
 
 		public bool DCC { get; set; }
 

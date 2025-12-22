@@ -1,0 +1,54 @@
+﻿@{
+    ViewBag.Title = "Maintenance";
+}
+
+<style>
+    .maintenance-container {
+        background-color: #fff;
+        White background border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        Subtle shadow padding: 20px;
+        text-align: center;
+        max-width: 600px;
+        margin: auto;
+    }
+
+        .maintenance-container h1 {
+            color: #dc3545;
+            Red color font-size: 24px;
+            font-weight: bold;
+        }
+
+        .maintenance-container p {
+            color: #6c757d;
+            Grey text font-size: 16px;
+            margin-top: 10px;
+        }
+</style>
+
+<h2>Maintenance Mode</h2>
+
+<form method="post" action="@Url.Action("ToggleMaintenance")">
+    <input type="checkbox" name="enableMaintenance" id="toggleSwitch" value="true" @(ViewBag.MaintenanceMode ? "checked" : "") />
+    <label id="maintenanceLabel" for="enableMaintenance">
+        @(ViewBag.MaintenanceMode ? "Disable Maintenance Mode" : "Enable Maintenance Mode")
+    </label>
+    <button type="submit" id="save">Save</button>
+</form>
+
+<h3>WARNING: Do you want to turn on Maintenance Mode? This will disable Diamond access for all users other than admins.</h3>
+<h3>Users without access will see the following message:</h3>
+
+<div class="maintenance-container">
+    <h1>Diamond Site Under Maintenance</h1>
+    <p>We apologize for the inconvenience, but our website is currently undergoing scheduled maintenance.</p>
+    <p>Please check back later. Thank you for your patience!</p>
+</div>
+
+<h3>NOTE: When normal mode is re-enabled, Admins and Super-Users will have 30 minutes of access to test before access is re-enabled for all users.</h3>
+
+
+
+
+
+

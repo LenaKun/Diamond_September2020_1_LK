@@ -1,0 +1,305 @@
+﻿@model CC.Web.Areas.Admin.Models.ClientsIndexModel
+@{
+    ViewBag.Title = "Agency Portal: Remove From BNF Mailing Clients";
+}
+
+
+
+<h2>@ViewBag.Title</h2>
+
+@*<fieldset>
+    <div id="divTable">
+        <div id="filter">
+            <fieldset style="overflow: auto">
+                <div class="editor-item">
+                    <button type="button" class="filter">Go</button>
+                </div>
+                <div class="editor-item">
+                    <button type="button" id="go" class="button">
+                        Go
+                    </button>
+                    <button type="button" id="reset" class="button">
+                        Reset
+                    </button>
+                </div>
+            </fieldset>
+
+
+        </div>
+    </div>*@
+<div id="divTable">
+    <div id="filter">
+        <fieldset style="overflow: auto">
+            <div class="editor-item">
+                <label>
+                    CC ID:
+                </label>
+                <input id="filterCcId" type="number" />
+            </div>
+            <div class="editor-item">
+                <button type="button" id="go" class="button">
+                    Go
+                </button>
+                <button type="button" id="reset" class="button">
+                    Reset
+                </button>
+            </div>
+        </fieldset>
+    </div>
+</div>
+@*<input type="text" id="globalSearch" placeholder="Search all columns">
+
+<div class="editor-item">
+    <button type="button" class="filter" id="go">Go</button>
+    <a href="@Request.Url.GetLeftPart(UriPartial.Path)" class="button">Reset</a>
+
+</div>*@
+
+<div class="editor-item">
+    <button type="button" id="exportBtn">
+        <i class="fa fa-folder-open-o"></i> Export
+    </button>
+    <script type="text/javascript">
+						$(function () {
+						$('#exportBtn').click(function () {
+							var location = '@Url.Action("ExportRemoveFromBNFMailingClients", "Clients")?';
+							window.location = location;
+						});
+                        });
+
+                        @*$(function () {
+						$('#go').click(function () {
+							var location = '@Url.Action("RemoveFromBNFMailingClientsDataTables", "Clients")?';
+							window.location = location;
+						});
+					});*@
+    </script>
+
+    @*@Html.LabelFor(model => model.NeedProofOfLifeClientsCount)
+        @Html.DisplayFor(model => model.NeedProofOfLifeClientsCount)
+        <a href="@Url.Action("Index")" style="color:red"><i class="fa fa-refresh"></i></a>*@
+</div>
+
+<table id="removefrombnfmailingclientsTable"></table>
+
+
+
+<script>
+
+
+
+
+	$(function () {
+        var oTable = $('#removefrombnfmailingclientsTable').dataTable({
+			"aaSorting": [[0, "desc"]],
+           // "bSearching": true,
+            "bProcessing": true,
+            // "bFilter": true,
+            "bServerSide": true,
+       //     "bJQueryUI": true,sSearch
+      //      "cache": false,
+	//		"sPaginationType": "full_numbers",
+
+			//"bProcessing": true,
+			//"bServerSide": true,
+			//"bJQueryUI": true,
+   //         "pageLength": 50,
+			//"bFilter": false,
+            "language": {
+                "info": "Showing page _PAGE_ of _PAGES_"
+            },
+
+            // "bAutoWidth": false,
+
+			//"sPaginationType": "full_numbers",
+			"sAjaxSource": '@Url.Action("RemoveFromBNFMailingClientsData")',
+            "fnServerParams": function (aoData) {
+
+                aoData.push({ name: "clientId", value: $('#filterCcId').val() });
+
+
+            },
+            
+            //"fnServerParams": function (aoData) {
+            //    var filterValues = getFilterValues();
+            //    filterValues.forEach(function (value) {
+            //        aoData.push(value);
+            //    });
+            //},
+            "fnInfoCallback": function (oSettings, iStart, iEnd, iMax, iTotal, sPre) {
+
+                // this.recordCount = iTotal;
+               // return sPre;
+                //if (iEnd.value > iMax.value) { return "Showing" + iStart + " to " + iMax + " of " + iMax; }
+                //else {
+				return "Showing " + iStart + " to " + iEnd  + " of " + iTotal + " entries" ; //+ " of " + iMax;
+                //}
+			},
+
+		//	"fnRowCallback": function (nRow, aData, iDisplayIndex) {
+		//	},
+			"aoColumns": [{
+				"mData": "ClientId",
+				"sTitle": "CC ID",
+				"mRender": function (val) {
+					return '<a href="@Url.Action("Details", "Clients")/' + val + '">' + val + '</a>'
+				}
+			}, {
+				"mData": "LastName",
+				"sTitle": "Last Name"
+			}, {
+				"mData": "FirstName",
+				"sTitle": "First Name"
+			}, {
+                "mData": "BirthDate",
+				"sTitle": "Birth Date"
+   //             }, {
+   //               "mData": "PaneemPostCode",
+   //               "sTitle": "Paneem Post Code"
+			//},// {
+				//"mData": "ClaimType",
+				//"sTitle": "Claim Type"
+
+			},
+                {
+                    "mData": "AgencyName",
+                    "sTitle": "Agency Name"
+				}
+
+				]
+        });
+
+        $('#go').click(function () {
+            oTable.fnDraw();
+        });
+        $('#reset').click(function () {
+            $('#filter :input').not(':button').not(':checkbox').val('');
+            $('#filter :input').not(':button').not(':checkbox').select2('val', '');
+            oTable.fnDraw();
+        });
+    });
+	//});
+
+
+        //var table = new DataTable('#removefrombnfmailingclientsTable');
+        //let table = new DataTable('#removefrombnfmailingclientsTable');
+
+       // $('#globalSearch').on('keyup', function () {
+           // alert("test");
+          //  var table = new DataTable('#removefrombnfmailingclientsTable');
+          // var DataView dv = new DataView(table);
+           // dv.RowFilter = "clientId = 727566"; // query example = "id = 10"
+            //table.bSearching = true;
+            //table.bFilter = true;
+           // table.search($(this).val()).draw();
+            //table.Select("ClientId = '727566'");
+
+             //   });
+
+            //table.search('727566').draw();
+           // table.search($(this).val()).draw();
+           // alert("test");
+           // var table = new DataTable('#removefrombnfmailingclientsTable');
+          //  $('#clientId').on('keyup', function () {
+            //table
+            //        .columns(1)
+            //        .search(this.value)
+            //        .draw();
+         //   });
+
+            // Apply a global search term
+           //table.search(727566).draw();
+       // $('#oTable').DataTable().search($(this).val()).draw();
+           // table.fnServerParams.aoData.push({ name: "clientId", value: $('#globalSearch').val() });
+      //  });
+
+       // let table = new DataTable('#removefrombnfmailingclientsTable');
+
+        // Find any row with data in column index 3 greater than 50
+
+
+        //$(document).ready(function () {
+        //    $('#removefrombnfmailingclientsTable').DataTable();
+        //});
+
+
+     @*$(function () {
+            function initDataTable() {
+                var getFitlerParams = function () {
+                    var result = [];
+                    result.push({ "name": "SearchString", "value": $("#@Html.FieldIdFor(model => model.SearchString)").val() });
+
+                    return result;
+                };
+                var oTable = $('#removefrombnfmailingclientsTable').dataTable({
+                    "aaSorting": [[0, "asc"]],
+                    "bServerSide": true,
+                    "bSortable": false,
+                    "bFilter": false,
+                    "bRetrieve":true,
+                    "sAjaxSource": '@Url.Action("RemoveFromBNFMailingClientsDataTables")',
+                    "fnServerParams": function (aoData) {
+                        var filter = getFitlerParams();
+                        for (var i = 0; i < filter.length; i++) {
+                            aoData.push(filter[i]);
+                        }
+                    },
+                    "aoColumns": [{
+                        "mData": "ClientId",
+                        "sTitle": "CC_ID",
+                    	"bSortable": false
+                    }, {
+                    	"mData": "LastName",
+                    	"sTitle": "Last Name",
+                    	"bSortable": false
+
+                        },
+                        {
+                            "mData": "FirstName",
+                            "sTitle": "First Name",
+                            "bSortable": false
+
+                        },
+                        {
+                            "mData": "BirthDate",
+                            "sTitle": "Birth Date",
+                            "bSortable": false,
+                            "mRender": function (val) { return renderDecimal(val); }
+                        }, {
+                        "mData": "AgencyId",
+                        "sTitle": "Agency Name",
+                        "bSortable": false
+
+                    }]
+                });
+                $('.filter,.reset').click(function () {
+                    oTable.fnDraw();
+                });
+
+                goButton.click(function () {
+                    otable.fnDraw();
+                });
+            }
+            $('.filter').one('click', function () {
+                initDataTable();
+            })
+        });*@
+
+ //   $(document).ready(function () {
+ //       $('#needsubmitproofoflifeTable').dataTable({
+ //           "pageLength": 50
+ //       });
+	//});
+
+ //   $.extend(true, DataTable.defaults, {
+ //       lengthMenu: [
+ //           [50, 100, 250],
+ //           [50 + ' entries', 100 + ' entries', 250 + ' entries'] // change per page values here
+ //       ],
+ //       pageLength: 50, //required to set default from lengthMenu above
+ //       renderer: "bootstrap"
+ //   });
+
+</script>
+
+        </fieldset>

@@ -48,7 +48,6 @@
           <ScalarProperty Name="FunctionalityLevelId" ColumnName="FunctionalityLevelId" />
           <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
           <ScalarProperty Name="UpdatedBy" ColumnName="UpdatedBy" />
-          <ScalarProperty Name="Errors" ColumnName="Errors" />
         </MappingFragment>
       </EntityTypeMapping>
     </EntitySetMapping>
@@ -343,6 +342,7 @@
     <EntitySetMapping Name="AgencyGroups">
       <EntityTypeMapping TypeName="ccModel.AgencyGroup">
         <MappingFragment StoreEntitySet="AgencyGroups">
+          <ScalarProperty Name="FluxxId" ColumnName="FluxxId" />
           <ScalarProperty Name="FluxxOrganizationName" ColumnName="FluxxOrganizationName" />
           <ScalarProperty Name="FluxxOrganizationId" ColumnName="FluxxOrganizationId" />
           <ScalarProperty Name="CfsDate" ColumnName="CfsDate" />
@@ -373,13 +373,13 @@
     <EntitySetMapping Name="AppBudgets">
       <EntityTypeMapping TypeName="ccModel.AppBudget">
         <MappingFragment StoreEntitySet="AppBudgets">
+          <ScalarProperty Name="TotalCcGrant" ColumnName="TotalCcGrant" />
           <ScalarProperty Name="FluxxModelDocumentError" ColumnName="FluxxModelDocumentError" />
           <ScalarProperty Name="FluxxModelDocumentId" ColumnName="FluxxModelDocumentId" />
           <ScalarProperty Name="FluxxGrantRequestError" ColumnName="FluxxGrantRequestError" />
           <ScalarProperty Name="FluxxStateUpdatedAt" ColumnName="FluxxStateUpdatedAt" />
           <ScalarProperty Name="FormASubmitted" ColumnName="FormASubmitted" />
           <ScalarProperty Name="RequiredMatch" ColumnName="RequiredMatch" />
-          <ScalarProperty Name="TotalCcGrant" ColumnName="TotalCcGrant" />
           <ScalarProperty Name="StatusId" ColumnName="StatusId" />
           <ScalarProperty Name="ValidRemarks" ColumnName="ValidRemarks" />
           <ScalarProperty Name="ValidUntill" ColumnName="ValidUntill" />
@@ -647,6 +647,10 @@
     <EntitySetMapping Name="Clients">
       <EntityTypeMapping TypeName="IsTypeOf(ccModel.Client)">
         <MappingFragment StoreEntitySet="Clients">
+          <ScalarProperty Name="NursingEndDate" ColumnName="NursingEndDate" />
+          <ScalarProperty Name="NursingStartDate" ColumnName="NursingStartDate" />
+          <ScalarProperty Name="AssistedLiving" ColumnName="AssistedLiving" />
+          <ScalarProperty Name="NursingHome" ColumnName="NursingHome" />
           <ScalarProperty Name="UnableToSign" ColumnName="UnableToSign" />
           <ScalarProperty Name="HAS2Date" ColumnName="HAS2Date" />
           <ScalarProperty Name="MAF105Date" ColumnName="MAF105Date" />
@@ -981,6 +985,10 @@
     <EntitySetMapping Name="ImportClients">
       <EntityTypeMapping TypeName="ccModel.ImportClient">
         <MappingFragment StoreEntitySet="ImportClients">
+          <ScalarProperty Name="NursingEndDate" ColumnName="NursingEndDate" />
+          <ScalarProperty Name="NursingStartDate" ColumnName="NursingStartDate" />
+          <ScalarProperty Name="AssistedLiving" ColumnName="AssistedLiving" />
+          <ScalarProperty Name="NursingHome" ColumnName="NursingHome" />
           <ScalarProperty Name="HAS2Date" ColumnName="HAS2Date" />
           <ScalarProperty Name="UnableToSign" ColumnName="UnableToSign" />
           <ScalarProperty Name="MAF105Date" ColumnName="MAF105Date" />
@@ -1265,6 +1273,8 @@
     <EntitySetMapping Name="ValidClientViews">
       <EntityTypeMapping TypeName="ccModel.ValidClientView">
         <MappingFragment StoreEntitySet="ValidClientView">
+          <ScalarProperty Name="AssistedLiving" ColumnName="AssistedLiving" />
+          <ScalarProperty Name="NursingHome" ColumnName="NursingHome" />
           <ScalarProperty Name="HAS2Date" ColumnName="HAS2Date" />
           <ScalarProperty Name="UnableToSign" ColumnName="UnableToSign" />
           <ScalarProperty Name="MAF105Date" ColumnName="MAF105Date" />
@@ -1909,6 +1919,8 @@
     <EntitySetMapping Name="HcCapsMonthlyTableRaws">
       <EntityTypeMapping TypeName="ccModel.HcCapsMonthlyTableRaw">
         <MappingFragment StoreEntitySet="HcCapsMonthlyTableRaw">
+          <ScalarProperty Name="SubstractGovHours" ColumnName="SubstractGovHours" />
+          <ScalarProperty Name="HcHours" ColumnName="HcHours" />
           <ScalarProperty Name="GovHcHours" ColumnName="GovHcHours" />
           <ScalarProperty Name="HcCap" ColumnName="HcCap" />
           <ScalarProperty Name="DeceasedDate" ColumnName="DeceasedDate" />
@@ -1936,6 +1948,7 @@
     <EntitySetMapping Name="viewSubreportAmounts">
       <EntityTypeMapping TypeName="IsTypeOf(ccModel.viewSubreportAmount)">
         <MappingFragment StoreEntitySet="viewSubreportAmounts">
+          <ScalarProperty Name="ServiceId" ColumnName="ServiceId" />
           <ScalarProperty Name="Quantity" ColumnName="Quantity" />
           <ScalarProperty Name="EstAmountPerClient" ColumnName="EstAmountPerClient" />
           <ScalarProperty Name="ClientReportsCount" ColumnName="ClientReportsCount" />
@@ -1965,6 +1978,7 @@
           <ScalarProperty Name="CcGrant" ColumnName="CcGrant" />
           <ScalarProperty Name="ServiceId" ColumnName="ServiceId" />
           <ScalarProperty Name="AppId" ColumnName="AppId" />
+          <ScalarProperty Name="Total" ColumnName="Total" />
         </ComplexTypeMapping>
       </ResultMapping>
     </FunctionImportMapping>
@@ -2045,12 +2059,15 @@
           <ScalarProperty Name="MasterFundName" ColumnName="MasterFundName" />
           <ScalarProperty Name="CcGrant" ColumnName="CcGrant" />
           <ScalarProperty Name="AverageCostPerUnduplicatedClient" ColumnName="AverageCostPerUnduplicatedClient" />
+          <ScalarProperty Name="Total" ColumnName="Total" />
         </ComplexTypeMapping>
       </ResultMapping>
     </FunctionImportMapping>
     <EntitySetMapping Name="viewFinSumDets">
       <EntityTypeMapping TypeName="ccModel.viewFinSumDet">
         <MappingFragment StoreEntitySet="viewFinSumDet">
+          <ScalarProperty Name="Total" ColumnName="Total" />
+          <ScalarProperty Name="Remarks" ColumnName="Remarks" />
           <ScalarProperty Name="MasterId" ColumnName="MasterId" />
           <ScalarProperty Name="LastName" ColumnName="LastName" />
           <ScalarProperty Name="FirstName" ColumnName="FirstName" />
@@ -2089,6 +2106,10 @@
     <EntitySetMapping Name="viewClientDetails">
       <EntityTypeMapping TypeName="ccModel.viewClientDetail">
         <MappingFragment StoreEntitySet="viewClientDetails">
+          <ScalarProperty Name="NursingEndDate" ColumnName="NursingEndDate" />
+          <ScalarProperty Name="NursingStartDate" ColumnName="NursingStartDate" />
+          <ScalarProperty Name="AssistedLiving" ColumnName="AssistedLiving" />
+          <ScalarProperty Name="NursingHome" ColumnName="NursingHome" />
           <ScalarProperty Name="Has2Date" ColumnName="Has2Date" />
           <ScalarProperty Name="UnableToSign" ColumnName="UnableToSign" />
           <ScalarProperty Name="CareReceivedId" ColumnName="CareReceivedId" />
@@ -2274,6 +2295,7 @@
     <EntitySetMapping Name="Files">
       <EntityTypeMapping TypeName="ccModel.File">
         <MappingFragment StoreEntitySet="Files">
+          <ScalarProperty Name="IsHelpPage" ColumnName="IsHelpPage" />
           <ScalarProperty Name="Order" ColumnName="Order" />
           <ScalarProperty Name="FileEnding" ColumnName="FileEnding" />
           <ScalarProperty Name="IsLandingPage" ColumnName="IsLandingPage" />
@@ -2311,6 +2333,8 @@
     <EntitySetMapping Name="ValidExistingClientsView">
       <EntityTypeMapping TypeName="ccModel.ValidExistingClientsView">
         <MappingFragment StoreEntitySet="ValidExistingClientsView">
+          <ScalarProperty Name="AssistedLiving" ColumnName="AssistedLiving" />
+          <ScalarProperty Name="NursingHome" ColumnName="NursingHome" />
           <ScalarProperty Name="UnableToSign" ColumnName="UnableToSign" />
           <ScalarProperty Name="HAS2Date" ColumnName="HAS2Date" />
           <ScalarProperty Name="MAF105Date" ColumnName="MAF105Date" />
@@ -2495,6 +2519,7 @@
           <ScalarProperty Name="CountryName" ColumnName="CountryName" />
           <ScalarProperty Name="BirthCountryName" ColumnName="BirthCountryName" />
           <ScalarProperty Name="AgencyId" ColumnName="AgencyId" />
+          <ScalarProperty Name="DeceasedDate" ColumnName="DeceasedDate" />
         </ComplexTypeMapping>
       </ResultMapping>
     </FunctionImportMapping>
@@ -2816,6 +2841,8 @@
           <ScalarProperty Name="IsEstimated" ColumnName="IsEstimated" />
           <ScalarProperty Name="CcGrant" ColumnName="CcGrant" />
           <ScalarProperty Name="AppCur" ColumnName="AppCur" />
+          <ScalarProperty Name="Remarks" ColumnName="Remarks" />
+          <ScalarProperty Name="Total" ColumnName="Total" />
         </ComplexTypeMapping>
       </ResultMapping>
     </FunctionImportMapping>
@@ -2844,6 +2871,52 @@
     <FunctionImportMapping FunctionImportName="spHcCapsTableRawBefore2021" FunctionName="ccModel.Store.spHcCapsTableRawBefore2021">
       <ResultMapping>
         <ComplexTypeMapping TypeName="ccModel.spHcCapsTableRawBefore2021_Result">
+          <ScalarProperty Name="ClientId" ColumnName="ClientId" />
+          <ScalarProperty Name="AgencyGroupId" ColumnName="AgencyGroupId" />
+          <ScalarProperty Name="StartDate" ColumnName="StartDate" />
+          <ScalarProperty Name="EndDate" ColumnName="EndDate" />
+          <ScalarProperty Name="JoinDate" ColumnName="JoinDate" />
+          <ScalarProperty Name="LeaveDate" ColumnName="LeaveDate" />
+          <ScalarProperty Name="DeceasedDate" ColumnName="DeceasedDate" />
+          <ScalarProperty Name="HcCap" ColumnName="HcCap" />
+          <ScalarProperty Name="HospiceCareCap" ColumnName="HospiceCareCap" />
+          <ScalarProperty Name="GovHcHours" ColumnName="GovHcHours" />
+          <ScalarProperty Name="HasStatusId" ColumnName="HasStatusId" />
+          <ScalarProperty Name="FunctionalityLevelId" ColumnName="FunctionalityLevelId" />
+          <ScalarProperty Name="gfhours" ColumnName="gfhours" />
+          <ScalarProperty Name="Has2" ColumnName="Has2" />
+          <ScalarProperty Name="Maf" ColumnName="Maf" />
+          <ScalarProperty Name="Maf105" ColumnName="Maf105" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <EntitySetMapping Name="HcCapsTableRaw_2022">
+      <EntityTypeMapping TypeName="ccModel.HcCapsTableRaw_2022">
+        <MappingFragment StoreEntitySet="HcCapsTableRaw_2022">
+          <ScalarProperty Name="gfenddate" ColumnName="gfenddate" />
+          <ScalarProperty Name="gfstartdate" ColumnName="gfstartdate" />
+          <ScalarProperty Name="Maf105" ColumnName="Maf105" />
+          <ScalarProperty Name="Maf" ColumnName="Maf" />
+          <ScalarProperty Name="Has2" ColumnName="Has2" />
+          <ScalarProperty Name="gfhours" ColumnName="gfhours" />
+          <ScalarProperty Name="FunctionalityLevelId" ColumnName="FunctionalityLevelId" />
+          <ScalarProperty Name="HasStatusId" ColumnName="HasStatusId" />
+          <ScalarProperty Name="GovHcHours" ColumnName="GovHcHours" />
+          <ScalarProperty Name="HospiceCareCap" ColumnName="HospiceCareCap" />
+          <ScalarProperty Name="HcCap" ColumnName="HcCap" />
+          <ScalarProperty Name="DeceasedDate" ColumnName="DeceasedDate" />
+          <ScalarProperty Name="LeaveDate" ColumnName="LeaveDate" />
+          <ScalarProperty Name="JoinDate" ColumnName="JoinDate" />
+          <ScalarProperty Name="EndDate" ColumnName="EndDate" />
+          <ScalarProperty Name="StartDate" ColumnName="StartDate" />
+          <ScalarProperty Name="AgencyGroupId" ColumnName="AgencyGroupId" />
+          <ScalarProperty Name="ClientId" ColumnName="ClientId" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <FunctionImportMapping FunctionImportName="spHcCapsTableRaw_2022" FunctionName="ccModel.Store.spHcCapsTableRaw_2022">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="ccModel.spHcCapsTableRaw_2022_Result">
           <ScalarProperty Name="ClientId" ColumnName="ClientId" />
           <ScalarProperty Name="AgencyGroupId" ColumnName="AgencyGroupId" />
           <ScalarProperty Name="StartDate" ColumnName="StartDate" />

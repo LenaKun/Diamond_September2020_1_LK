@@ -93,7 +93,7 @@ namespace CC.Web.Controllers
 		// POST: /HomeCareEntitledPeriods/Create
 
 		[HttpPost]
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer, FixedRoles.SuperUser)]
 		public ActionResult Create(HomeCareEntitledPeriod model)
 		{
 			if (!this.Permissions.CanUpdateExistingClient) throw new InvalidOperationException();
@@ -148,7 +148,7 @@ namespace CC.Web.Controllers
 
 		//
 		// GET: /HomeCareEntitledPeriods/Delete/5
-		[CcAuthorize(FixedRoles.Admin)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.SuperUser)]
 		public ActionResult Delete(int id)
 		{
 			return View();
@@ -158,7 +158,7 @@ namespace CC.Web.Controllers
 		// POST: /HomeCareEntitledPeriods/Delete/5
 
 		[HttpPost]
-		[CcAuthorize(FixedRoles.Admin)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.SuperUser)]
 		public ActionResult Delete(int id, FormCollection collection)
 		{
 			try
@@ -168,17 +168,17 @@ namespace CC.Web.Controllers
 				Repo.HomeCareEntitledPeriods.Remove(model);
 				Repo.SaveChanges();
 
-				return Content("ok");
+				return Content("Ok");
 			}
 			catch
 			{
 
-				return Content("oh dear, oh dear!");
+				return Content("There was an error over delete procedure, please try again.");
 			}
 		}
 
 		[HttpPost]
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer, FixedRoles.SuperUser)]
 		public ActionResult Update(Models.EditableDataTableUpdateModel input)
 		{
 
@@ -246,14 +246,14 @@ namespace CC.Web.Controllers
 		}
 
 		#region import
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer, FixedRoles.SuperUser)]
 		public ActionResult Upload()
 		{
 			var csvColumnNames = CsvHelper.CsvHelperExtenstions.ColumnHeaderNames<ImportHcepCsvMap>();
 			return View(csvColumnNames);
 		}
 		[HttpPost]
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer, FixedRoles.SuperUser)]
 		public ActionResult Upload(HttpPostedFileWrapper file)
 		{
 			if (file == null)
@@ -330,7 +330,7 @@ namespace CC.Web.Controllers
 			return this.RedirectToAction(f => f.Preview(ImportId));
 		}
 
-		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer)]
+		[CcAuthorize(FixedRoles.Admin, FixedRoles.Ser, FixedRoles.AgencyUser, FixedRoles.SerAndReviewer, FixedRoles.AgencyUserAndReviewer, FixedRoles.SuperUser)]
 		public ActionResult Preview(Guid id)
 		{
 			CheckImportIdPermissions(id);

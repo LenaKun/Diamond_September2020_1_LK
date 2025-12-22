@@ -1,0 +1,37 @@
+﻿@{
+    ViewBag.Title = "Reporting Check";
+}
+
+<h2>@ViewBag.Title</h2>
+
+<table id="reportingCheck"></table>
+<script>
+	$(function () {
+        var oTable = $('#reportingCheck').dataTable({
+			"bJQueryUI": true,
+			"sPaginationType": "full_numbers",
+			"bServerSide": true,
+			"aaSorting": [[0, "asc"]],
+			"sAjaxSource": '@Url.Action("ReportingCheckDetailedData", new { Id = Model })',
+			"aoColumns": [
+				{
+					"mData": "ClientId", "sTitle": "ClientId",
+				"mRender": function (a) {
+							return '<a href="@Url.Action("Details","Clients")/' + a + '">' + a + '</a>';
+					}
+				},
+				{"mData": "Result", "sTitle": "Result"}
+
+			]
+		});
+	});
+</script>
+<div>
+    <a href="@Url.Action("ReportingCheckExport", new { id = Model })" class="button">Export</a>
+    <a href="@Url.Action("Details", new { id = Model })">Back to Details</a>
+</div>
+@*<p>
+    <a href="@Url.Action("Details", new { id = Model.Id })">Back to Details</a>
+
+
+</p>*@

@@ -521,7 +521,7 @@ namespace CC.Web.Helpers
             }
         }
 
-		public static void SendHCYTDExceedingNotification(List<CC.Data.Queries.HCWeeklyCapValidationResult> source, int mainReportId, int appId, decimal percentage)
+		public static void SendHCYTDExceedingNotification(List<CC.Data.Queries.HCWeeklyCapValidationResult> source, int mainReportId, int appId, decimal percentage, string appName, string quarter)
 		{
 			using (var smtpClient = new System.Net.Mail.SmtpClient())
 			{
@@ -531,7 +531,7 @@ namespace CC.Web.Helpers
                     {
                         var msg = new System.Net.Mail.MailMessage();
                         msg.IsBodyHtml = true;
-                        msg.Subject = string.Format("Homecare Reporting Trending Above Yearly Maximum Reporting Amount - {0}", a.FirstOrDefault().AgencyName);
+                        msg.Subject = string.Format("Homecare Reporting Trending Above Yearly Maximum Reporting Amount - {0} -" + quarter + " " + "App# " + appName, a.FirstOrDefault().AgencyName);
                         msg.Body = YTDExceedingMsgBody(source, appId, percentage);
 
                         AddRecipeintsForHcYTDExceeding(msg, mainReportId, a.Key);

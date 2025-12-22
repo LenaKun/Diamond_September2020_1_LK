@@ -6,6 +6,7 @@ using System.Text;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Data.Objects;
+using Org.BouncyCastle.Asn1.Ocsp;
 
 namespace CC.Data
 {
@@ -116,11 +117,22 @@ namespace CC.Data
 				//validate total cc grant
 				using (var db = new ccEntities())
 				{
-					var ccGrant = db.AppBudgetServices.Where(f => f.AppBudgetId == this.Id).Sum(f => (decimal?)f.CcGrant);
+					 var ccGrant = db.AppBudgetServices.Where(f => f.AppBudgetId == this.Id).Sum(f => (decimal?)f.CcGrant);
+					 var FundId = db.AppBudgets.Where(f => f.Id == this.Id).Select(f => f.App.FundId).SingleOrDefault();
+                     var FundName = db.Funds.Where(f => f.Id == FundId).Select(f => f.Name).SingleOrDefault();
+                    //var Fund = (from fu in db.Funds
+                    //            where fu.Id == app.FundId
+                    //            select new
+                    //            {
+                    //                FundName = fu.Name
+                    //            }).Single();
                     if (ccGrant.HasValue)
                     {
                         var appgrant = db.AppBudgets.Where(f => f.Id == this.Id).Select(f => f.App.CcGrant).SingleOrDefault();
-												if (CCDecimals.Truncate(ccGrant - appgrant, CCDecimals.CompareDigits) > 0)
+
+						appgrant =( FundName == "GG26" || FundName == "GG27") ? (appgrant / 100) * 3 + appgrant : (appgrant / 100) * 2 + appgrant;//(appgrant / 100) * 2 + appgrant; //allowable
+
+                        if (CCDecimals.Truncate(ccGrant - appgrant, CCDecimals.CompareDigits) > 0)
                         {
                             yield return new ValidationResult("Total CC Grant requested exceeded CC Grant for this budget.");
                         }
@@ -177,14 +189,25 @@ namespace CC.Data
                                      AgencyContribution = (decimal?)abg.Sum(a => a.AgencyContribution) ?? 0,
 
                                  }).Single();
+                    //get the total sum of BNF
+                    //var BNFGrantTotal = (from abs in db.AppBudgetServices
+                    //                     where abs.AppBudgetId == this.Id && abs.Service.ServiceType.Id == 23
+                    //                     group abs by abs.AppBudgetId into abg1//BNF
+                    //                     select new
+                    //                     {
+                    //                         BNFGrant = (decimal?)abg1.Sum(f => f.CcGrant) ?? 0
+                    //                     }).Single();
+                   
+                        //total amount from financial repoprts
 
-                    //total amount from financial repoprts
-
-                    var HcCcGrant = (appbudgetServices.Where(f => f.Service.ServiceType.Name == "HomeCare").Sum(f => (decimal?)f.CcGrant) ?? 0);
+                        var HcCcGrant = (appbudgetServices.Where(f => f.Service.ServiceType.Name == "HomeCare").Sum(f => (decimal?)f.CcGrant) ?? 0);
                     var AdminCcGrant = (appbudgetServices.Where(f => f.Service.ServiceType.Name == "Administrative Overhead").Sum(f => (decimal?)f.CcGrant) ?? 0);
                     var OtherGrant = (appbudgetServices.Where(f => f.Service.ServiceType.Name != "HomeCare" && f.Service.ServiceType.Name != "Administrative Overhead").Sum(f => (decimal?)f.CcGrant) ?? 0);
 
-                    var AdminPercentage = model.CcGrant != 0 ? AdminCcGrant / model.CcGrant : 0;
+					var AdminPercentage = model.CcGrant != 0 ? AdminCcGrant / model.CcGrant : 0;
+
+					//var LenamodelCC = model.CcGrant;
+                   // var LenaadminCC = AdminCcGrant;
                     var HcPercentage = model.CcGrant != 0 ? HcCcGrant / model.CcGrant : 0;
                     var OtherPercentage = OtherGrant > 0 ? 1 - HcPercentage - AdminPercentage : 0;
 
@@ -194,10 +217,17 @@ namespace CC.Data
                              {
                                  OtherServicesMax = (a.OtherServicesMax ?? fund.OtherServicesMax ?? 100) / 100,
                                  HomecareMin = (a.HomecareMin ?? fund.HomecareMin ?? 0) / 100,
-                                 AdminMax = (a.AdminMax ?? fund.AdminMax ?? 100) / 100
+                                 AdminMax = (a.AdminMax ?? fund.AdminMax ?? 100) / 100,
+								 BNFGrantFromApp = a.BNFGrant
                              }).Single();
 
-                    if(AdminPercentage > q.AdminMax)
+                    //if(BNFGrantTotal.BNFGrant != q.BNFGrantFromApp)
+                    //if (CCDecimals.Truncate(instance.App.BNFGrant - instance.AppBudgetServices.Where(f => f.Service.TypeId == 23).Sum(f => f.CcGrant), CCDecimals.CompareDigits) != 0)
+                    //{
+                    //    yield return new ValidationResult(string.Format("CC Grant requested for \"BNF\" services must be equal to total BNF Grant for this budget.",
+                    //        (q.BNFGrantFromApp)));
+                    //}
+                    if (AdminPercentage > q.AdminMax)
                     {
                         yield return new ValidationResult(string.Format("CC Grant requested for \"Administrative Overhead\" services exceeded maximum {0} of total CC Grant for this budget.",
                             (q.AdminMax).FormatPercentage()));
@@ -249,8 +279,11 @@ namespace CC.Data
 							const int hcCaseManagementPersonnelServiceId = 442;
 							var x = ValidateServiceCaps(appbudgetServices
 									, new[] { hcCaseManagementPersonnelServiceId }
-									, app.MaxHcCaseManagementPersonnel.Value
-									, "Agency {0} exceeded Cap for Homecare - Case Management Personnel.");
+									//,(app.MaxHcCaseManagementPersonnel.Value / 100) * 2 + app.MaxHcCaseManagementPersonnel
+                                   // (app.MaxHcCaseManagementPersonnel / 100) * 2 + app.MaxHcCaseManagementPersonnel
+                                    //, (app.MaxHcCaseManagementPersonnel.Value / 100) * 2 + app.MaxHcCaseManagementPersonnel.Value
+									, (app.Fund.Name == "GG26" || app.Fund.Name == "GG27") ? Math.Round(((app.MaxHcCaseManagementPersonnel.Value / 100) * 3 + app.MaxHcCaseManagementPersonnel.Value), 3) : Math.Round(((app.MaxHcCaseManagementPersonnel.Value / 100) * 2 + app.MaxHcCaseManagementPersonnel.Value), 3)
+                                    , "Agency {0} exceeded Cap for Homecare - Case Management Personnel.");
 							foreach (var item in x) { yield return item; }
 						}
 						if (app.MaxServicesPersonnelOther.HasValue)
@@ -283,8 +316,11 @@ namespace CC.Data
 					 select ag;
 			foreach(var item in y)
 			{
-				var resultMessage = string.Format(msg, item.AgencyName, item.Amount, cap);
-				yield return new ValidationResult(resultMessage);
+				//if (item.Amount > cap)
+				//{
+					var resultMessage = string.Format(msg, item.AgencyName, item.Amount, cap);
+					yield return new ValidationResult(resultMessage);
+				//}
 			}
 		}
 		public static int? ValidateInterlineTranfer(int id)
@@ -346,7 +382,12 @@ namespace CC.Data
 				{
 					yield return new ValidationResult("\"Total Grant as specified by agency\" must be equal-or-lower than \"Total CC Grant\"");
 				}
-				if (instance.App.RequiredMatch > 0)
+
+                if (CCDecimals.Truncate(instance.App.CcGrant - instance.AppBudgetServices.Sum(f => f.CcGrant), CCDecimals.CompareDigits) != 0)
+                {
+                    yield return new ValidationResult("\"Total Grant as specified by SER\" must be equal to \"Total CC Grant(the app amount) \"");
+                }
+                if (instance.App.RequiredMatch > 0)
 				{
 					if (CCDecimals.Truncate(instance.App.RequiredMatch - instance.AppBudgetServices.Sum(f => f.RequiredMatch), CCDecimals.CompareDigits) > 0)
 					{

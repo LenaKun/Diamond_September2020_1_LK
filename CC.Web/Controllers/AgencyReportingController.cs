@@ -18,7 +18,8 @@ namespace CC.Web.Controllers
 		,FixedRoles.RegionOfficer
 		,FixedRoles.RegionReadOnly
 		,FixedRoles.Ser
-		,FixedRoles.SerAndReviewer)]
+		,FixedRoles.SerAndReviewer
+        ,FixedRoles.SuperUser)]
 	public class AgencyReportingController : CcControllerBase
 	{
 		//
@@ -43,8 +44,12 @@ namespace CC.Web.Controllers
 		{
 			return View();
 		}
-		
-		public ActionResult HomecareDetails()
+
+        public ActionResult ReportedHcClientsOver40()
+        {
+            return View();
+        }
+        public ActionResult HomecareDetails()
 		{
 			var model = new CC.Web.Models.AgencyReportingHomecareDetailsModel();
 			model.ServiceTypeId = 8;
@@ -61,7 +66,8 @@ namespace CC.Web.Controllers
         , FixedRoles.RegionOfficer
         , FixedRoles.RegionReadOnly
         , FixedRoles.Ser
-		, FixedRoles.SerAndReviewer)]
+		, FixedRoles.SerAndReviewer
+        , FixedRoles.SuperUser)]
         public ActionResult SocializationClientsCountReport()
         {
             return View();
@@ -174,7 +180,26 @@ namespace CC.Web.Controllers
 			return MyJsonResult(data);
 		}
 
-		public ActionResult ExportHcClients(CC.Web.Models.AgencyReportingHomecareModel model)
+        public JsonResult ReportedHcClientsDataTable40(CC.Web.Models.AgencyReportingHomecareModel model)
+        {
+
+            var all = model.GetAgencyReportingData40(db, Permissions);
+            if (User.IsInRole("RegionReadOnly"))
+            {
+                model.SelectedRegionId = db.Users.Where(f => f.UserName == User.Identity.Name).Select(f => f.RegionId).SingleOrDefault();
+            }
+
+            var data = new CC.Web.Models.jQueryDataTableResult()
+            {
+                sEcho = model.sEcho,
+                iTotalDisplayRecords = all.Count() > model.iDisplayLength ? model.iDisplayStart + model.iDisplayLength + 1 : model.iDisplayStart + 1,
+                aaData = all.Take(model.iDisplayLength)
+            };
+
+            return MyJsonResult(data);
+        }
+
+        public ActionResult ExportHcClients(CC.Web.Models.AgencyReportingHomecareModel model)
 		{
 			model.iDisplayLength = int.MaxValue;
 			var all = model.GetAgencyReportingData(db, Permissions);
@@ -182,33 +207,72 @@ namespace CC.Web.Controllers
 			{
 				model.SelectedRegionId = db.Users.Where(f => f.UserName == User.Identity.Name).Select(f => f.RegionId).SingleOrDefault();
 			}
-			return this.Excel("AgencyReportingReportedHcClients", "Data", all);
+			return this.Excel("AgencyReportingReportedHcClientsOver105", "Data", all);
 
 		}
 
-		public JsonResult HomecareDetailsDataTable(CC.Web.Models.AgencyReportingHomecareDetailsModel model)
-		{
-			if(model.CurId == null)
-			{
-				var empty = new CC.Web.Models.jQueryDataTableResult()
-				{
-					sEcho = model.sEcho,
-					iTotalDisplayRecords = 0,
-					aaData = new List<CC.Web.Models.AgencyReportingHomecareDetailsRow>()
-				};
-				return MyJsonResult(empty);
-			}
-			var all = model.GetAgencyReportingData(db, Permissions);
+        public ActionResult ExportHcClients40(CC.Web.Models.AgencyReportingHomecareModel model)
+        {
+            model.iDisplayLength = int.MaxValue;
+            var all = model.GetAgencyReportingData40(db, Permissions);
+            if (User.IsInRole("RegionReadOnly"))
+            {
+                model.SelectedRegionId = db.Users.Where(f => f.UserName == User.Identity.Name).Select(f => f.RegionId).SingleOrDefault();
+            }
+            return this.Excel("AgencyReportingReportedHcClientsOver40", "Data", all);
 
-			var data = new CC.Web.Models.jQueryDataTableResult()
-			{
-				sEcho = model.sEcho,
-				iTotalDisplayRecords = all.Count() > model.iDisplayLength ? model.iDisplayStart + model.iDisplayLength + 1 : model.iDisplayStart + 1,
-				aaData = all.Take(model.iDisplayLength)
-			};
+        }
 
-			return MyJsonResult(data);
-		}
+        public JsonResult HomecareDetailsDataTable(CC.Web.Models.AgencyReportingHomecareDetailsModel model)
+        {
+            if (model.CurId == null)
+            {
+                return MyJsonResult(new CC.Web.Models.jQueryDataTableResult
+                {
+                    sEcho = model.sEcho,
+                    iTotalDisplayRecords = 0,
+                    aaData = new List<CC.Web.Models.AgencyReportingHomecareDetailsRow>()
+                });
+            }
+
+            // Get filtered and total count in one go
+            int totalRecords = model.GetTotalCount(db);
+            int totalDisplayRecords = model.GetFilteredCount(db);
+
+            // Fetch paginated data
+            var all = model.GetAgencyReportingData(db, Permissions);
+
+            return MyJsonResult(new CC.Web.Models.jQueryDataTableResult
+            {
+                sEcho = model.sEcho,
+                iTotalDisplayRecords = totalDisplayRecords,
+                iTotalRecords = totalRecords,
+                aaData = all.ToList() // Apply final transformation
+            });
+        }
+  //      public JsonResult HomecareDetailsDataTable(CC.Web.Models.AgencyReportingHomecareDetailsModel model)
+		//{
+		//	if(model.CurId == null)
+		//	{
+		//		var empty = new CC.Web.Models.jQueryDataTableResult()
+		//		{
+		//			sEcho = model.sEcho,
+		//			iTotalDisplayRecords = 0,
+		//			aaData = new List<CC.Web.Models.AgencyReportingHomecareDetailsRow>()
+		//		};
+		//		return MyJsonResult(empty);
+		//	}
+		//	var all = model.GetAgencyReportingData(db, Permissions);
+
+		//	var data = new CC.Web.Models.jQueryDataTableResult()
+		//	{
+		//		sEcho = model.sEcho,
+		//		iTotalDisplayRecords = all.Count() > model.iDisplayLength ? model.iDisplayStart + model.iDisplayLength + 1 : model.iDisplayStart + 1,
+		//		aaData = all.Take(model.iDisplayLength)
+		//	};
+
+		//	return MyJsonResult(data);
+		//}
 
 		public ActionResult ExportHomecareDetails(CC.Web.Models.AgencyReportingHomecareDetailsModel model)
 		{

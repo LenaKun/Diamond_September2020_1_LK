@@ -10,8 +10,9 @@ namespace CC.Web.Models
 	{
 		public decimal AppMatch;
 		public decimal CcGrant { get; set; }
-
-		public decimal RequiredMatch { get; set; }
+        public decimal BNFGrant { get; set; }
+        public decimal TotalBNFGrantApp { get; set; }
+        public decimal RequiredMatch { get; set; }
 
 		public decimal AgencyContribution { get; set; }
 
@@ -19,7 +20,9 @@ namespace CC.Web.Models
 
 		public decimal? Spend { get; set; }
 
-		public int AppBudgetId { get; set; }
+        public decimal? TotalBNFSpend { get; set; }
+
+        public int AppBudgetId { get; set; }
 
 		public bool AgencyContributionRequired { get; set; }
 
@@ -58,7 +61,13 @@ namespace CC.Web.Models
 
 		public decimal AdminCcGrant { get; set; }
 
-		public decimal HcCcGrant { get; set; }
+        public decimal? MaxAdminAmount { get; set; }
+        public decimal? MaxHcCaseManagementPersonnel { get; set; }
+
+        public decimal? AllowableHcCapCaseManagementPersonnel { get; set; }
+        public decimal? MaxServicesPersonnelOther { get; set; }
+
+        public decimal HcCcGrant { get; set; }
 
 
 

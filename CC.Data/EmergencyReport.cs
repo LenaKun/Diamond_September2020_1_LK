@@ -30,13 +30,21 @@ namespace CC.Data
             get { return _subReportId; }
             set
             {
-                if (_subReportId != value)
+                try
                 {
-                    if (SubReport != null && SubReport.Id != value)
+                    _settingFK = true;
+                    if (_subReportId != value)
                     {
-                        SubReport = null;
+                        if (SubReport != null && SubReport.Id != value)
+                        {
+                            SubReport = null;
+                        }
+                        _subReportId = value;
                     }
-                    _subReportId = value;
+                }
+                finally
+                {
+                    _settingFK = false;
                 }
             }
         }
@@ -47,13 +55,21 @@ namespace CC.Data
             get { return _clientId; }
             set
             {
-                if (_clientId != value)
+                try
                 {
-                    if (Client != null && Client.Id != value)
+                    _settingFK = true;
+                    if (_clientId != value)
                     {
-                        Client = null;
+                        if (Client != null && Client.Id != value)
+                        {
+                            Client = null;
+                        }
+                        _clientId = value;
                     }
-                    _clientId = value;
+                }
+                finally
+                {
+                    _settingFK = false;
                 }
             }
         }
@@ -64,13 +80,21 @@ namespace CC.Data
             get { return _typeId; }
             set
             {
-                if (_typeId != value)
+                try
                 {
-                    if (EmergencyReportType != null && EmergencyReportType.Id != value)
+                    _settingFK = true;
+                    if (_typeId != value)
                     {
-                        EmergencyReportType = null;
+                        if (EmergencyReportType != null && EmergencyReportType.Id != value)
+                        {
+                            EmergencyReportType = null;
+                        }
+                        _typeId = value;
                     }
-                    _typeId = value;
+                }
+                finally
+                {
+                    _settingFK = false;
                 }
             }
         }
@@ -111,6 +135,31 @@ namespace CC.Data
             get;
             set;
         }
+    
+        public virtual Nullable<int> PurposeGrantId
+        {
+            get { return _purposeGrantId; }
+            set
+            {
+                try
+                {
+                    _settingFK = true;
+                    if (_purposeGrantId != value)
+                    {
+                        if (EmergencyReportPurposeOfGrant != null && EmergencyReportPurposeOfGrant.Id != value)
+                        {
+                            EmergencyReportPurposeOfGrant = null;
+                        }
+                        _purposeGrantId = value;
+                    }
+                }
+                finally
+                {
+                    _settingFK = false;
+                }
+            }
+        }
+        private Nullable<int> _purposeGrantId;
 
         #endregion
 
@@ -163,10 +212,28 @@ namespace CC.Data
             }
         }
         private Client _client;
+    
+    		
+    	public virtual EmergencyReportPurposeOfGrant EmergencyReportPurposeOfGrant
+        {
+            get { return _emergencyReportPurposeOfGrant; }
+            set
+            {
+                if (!ReferenceEquals(_emergencyReportPurposeOfGrant, value))
+                {
+                    var previousValue = _emergencyReportPurposeOfGrant;
+                    _emergencyReportPurposeOfGrant = value;
+                    FixupEmergencyReportPurposeOfGrant(previousValue);
+                }
+            }
+        }
+        private EmergencyReportPurposeOfGrant _emergencyReportPurposeOfGrant;
 
         #endregion
 
         #region Association Fixup
+    
+        private bool _settingFK = false;
     
         private void FixupSubReport(SubReport previousValue)
         {
@@ -225,6 +292,30 @@ namespace CC.Data
                 {
                     ClientId = Client.Id;
                 }
+            }
+        }
+    
+        private void FixupEmergencyReportPurposeOfGrant(EmergencyReportPurposeOfGrant previousValue)
+        {
+            if (previousValue != null && previousValue.EmergencyReports.Contains(this))
+            {
+                previousValue.EmergencyReports.Remove(this);
+            }
+    
+            if (EmergencyReportPurposeOfGrant != null)
+            {
+                if (!EmergencyReportPurposeOfGrant.EmergencyReports.Contains(this))
+                {
+                    EmergencyReportPurposeOfGrant.EmergencyReports.Add(this);
+                }
+                if (PurposeGrantId != EmergencyReportPurposeOfGrant.Id)
+                {
+                    PurposeGrantId = EmergencyReportPurposeOfGrant.Id;
+                }
+            }
+            else if (!_settingFK)
+            {
+                PurposeGrantId = null;
             }
         }
 

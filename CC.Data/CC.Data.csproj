@@ -106,6 +106,9 @@
     <Compile Include="AgencyApp.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Compile Include="AgencyContacts.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
     <Compile Include="AgencyGroup.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
@@ -143,6 +146,15 @@
     <Compile Include="BirthCountry.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Compile Include="BNFEndDateReasons.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="BNFNewClientRequest.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="BNF_population.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
     <Compile Include="CareReceivingOption.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
@@ -157,6 +169,9 @@
       <DependentUpon>CcDbModel.edmx</DependentUpon>
     </Compile>
     <Compile Include="ccEntitiesExtensions.cs" />
+    <Compile Include="CC_Agency_Portal_Paneem.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
     <Compile Include="CfsAmount.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
@@ -192,6 +207,12 @@
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="CommunicationsPreference.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="CompensationRights.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="ComplexType1.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="Country.cs">
@@ -265,7 +286,13 @@
     <Compile Include="EmergencyReport.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Compile Include="EmergencyReportPurposeOfGrant.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
     <Compile Include="EmergencyReportType.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="EmergencyTypePurposeOfGrant.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="Entities\ResourceEntry.cs" />
@@ -295,6 +322,9 @@
     <Compile Include="GlobalString.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Compile Include="GOIBenefitTypes.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
     <Compile Include="GovHcHour.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
@@ -314,6 +344,12 @@
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="HcCapsTableRaw.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HcCapsTableRaw_2022.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="HcCapsTableRaw_2024.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="HcCapsTableRaw_Original.cs">
@@ -359,6 +395,9 @@
     <Compile Include="ImportNewClientsProc_Result.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Compile Include="ImportRemoveFromBNFMailing.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
     <Compile Include="ImportUnmetNeed.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
@@ -374,6 +413,9 @@
     <Compile Include="LeaveReason.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Compile Include="LegacyTypes.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
     <Compile Include="Log.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
@@ -387,6 +429,9 @@
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="Maintanance.cs" />
+    <Compile Include="Maintenance.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
     <Compile Include="MasterFund.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
@@ -446,6 +491,13 @@
     <Compile Include="Over105HcHours_Result.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Compile Include="Over40HcHours_Result.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PaperRequestForBNFProgram.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Partials\AgencyContact.cs" />
     <Compile Include="Partials\AgencyGroup.cs" />
     <Compile Include="Partials\App.cs" />
     <Compile Include="Partials\AppBudget.cs" />
@@ -541,6 +593,9 @@
     <Compile Include="RelatedFunctionalityLevel.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Compile Include="RemoveFromBNFMailing.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
     <Compile Include="Repositories\AgenciesRepository.cs" />
     <Compile Include="Repositories\AgencyGroupsRepository.cs" />
     <Compile Include="Repositories\DafRepository.cs" />
@@ -569,6 +624,7 @@
     <Compile Include="Role.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Compile Include="SCSubsidy.cs" />
     <Compile Include="ScSubsidyAmount.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
@@ -600,6 +656,7 @@
     <Compile Include="Services\RpoPermissions.cs" />
     <Compile Include="Services\SerAndReviewerPermissions.cs" />
     <Compile Include="Services\SerPermissions.cs" />
+    <Compile Include="Services\SuperUserPermissions.cs" />
     <Compile Include="ServiceType.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
@@ -610,6 +667,9 @@
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="spAgencyReportingHomecareDetails_Result.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="spClientReports_Result.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="spFinancialSummaryDetails_Result.cs">
@@ -630,13 +690,31 @@
     <Compile Include="spHcCapsTableRawBefore2021_Result.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Compile Include="spHcCapsTableRaw_2022_Result.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="spHcCapsTableRaw_2024_Result.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
     <Compile Include="spHcCapsTableRaw_Result.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="spHcCapsTableRaw_Transitional_Result.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="spScRepSource_Result.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="spSrHcDetailsWeekly_Result.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="spSrHcDetails_Result.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="spSubreportAmounts_Result.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="spValidateCCGrants_Result.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="spValidateCrHc_Result.cs">
@@ -649,6 +727,9 @@
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="spValidateMrHc_Result.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="spValidateReport_Result.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="spValidateWeeklyHcCaps_Result.cs">
@@ -676,6 +757,9 @@
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="UnmetNeedsOther.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="UnmetNeedsProgramTypes.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="UpdateClientApptovalStatus_Result.cs">

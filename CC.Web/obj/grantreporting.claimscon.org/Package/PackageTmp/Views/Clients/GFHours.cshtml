@@ -7,7 +7,7 @@
 
 <table id="@dtId"></table>
 
-@if (User.IsInRole(FixedRoles.Admin))
+@if (User.IsInRole(FixedRoles.Admin) || User.IsInRole(FixedRoles.SuperUser))
 {
 	<button class="addnewGFHours">Add New</button>
 }
@@ -34,7 +34,7 @@
 				{
 					"mData": null,
 					"bSortable": false,
-					"bVisible": "@Model.Permissions.User.RoleId" == "@((int)FixedRoles.Admin)",
+					"bVisible": "@Model.Permissions.User.RoleId" == "@((int)FixedRoles.Admin)" || "@Model.Permissions.User.RoleId" == "@((int)FixedRoles.SuperUser)",
 					"mRender": function (a, b, c) {
 						return '<button class="edit" data-startdate="' + escape(c.IsoStartDate) + '">Edit</button>';
 					}
@@ -42,7 +42,7 @@
 				{
 					"mData": null,
 					"bSortable": false,
-					"bVisible": "@Model.Permissions.User.RoleId" == "@((int)FixedRoles.Admin)",
+					"bVisible": "@Model.Permissions.User.RoleId" == "@((int)FixedRoles.Admin)" || "@Model.Permissions.User.RoleId" == "@((int)FixedRoles.SuperUser)",
 					"mRender": function (a, b, c) {
 						return '<button class="delete" data-startdate="' + escape(c.IsoStartDate) + '">Delete</button>';
 					}
@@ -50,6 +50,7 @@
 			]
 		});
 		$('table.#@dtId button.edit').live('click', function () {
+		//	alert(@Model.Permissions.User.RoleId);
 			var $tr = $(this).closest('tr');
 			var tr = $tr.get(0);
 			var data = $('table.#@dtId').dataTable().fnGetData(tr);

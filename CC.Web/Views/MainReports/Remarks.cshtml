@@ -133,7 +133,7 @@
 					$(function () {
 						var filesList = $('#postApprovalFiles').on('change', ':input', function () {
 							console.debug('ccc');
-							if (this.value == "") {
+						if (this.value == "") {
 								$(this).closest('li').remove();
 							}
 							if (filesList.find(':file[value=""]').length == 0) {

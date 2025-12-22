@@ -30,6 +30,9 @@
                 "aaSorting": [[1, "asc"], [2, "asc"]],
                 "sAjaxSource": '@Url.Action("GetRows", new { Id = Model.Id })',
                 "aoColumns": [
+                @if (Model.ServiceName != "Passover Package" && Model.ServiceName != "Food Packages")
+                {
+                     <text>
                     { "mData": 0 },
                     { "mData": 1 },
                     { "mData": 2 },
@@ -39,46 +42,82 @@
                      @if (Model.ServiceName == "Funeral Expenses") //Funeral Expenses
                      {
                          <text>
-                     { "mData": 6, "mRender": function (val) { return renderDecimal(val); } },
-                     { "mData": 7 },
+                    { "mData": 6, "mRender": function (val) { return renderDecimal(val); } },
+                    { "mData": 7 },
                         </text>
                      }
-                    else
-                      {
+                     else
+                     {
                           <text>
                     { "mData": 6 },
                          </text>
-                       }
-{
-    "mData": 0,
-						"bVisible": '@Model.CanBeEdited' == 'True',
-                    	"mRender": function (a, b, c) {
-        var html = changeLink;
-        if (a) {
-            html += editLink;
-        }
+                     }
+                    {
+                        "mData": 0,
+                        "bVisible": '@Model.CanBeEdited' == 'True',
+                        "mRender": function (a, b, c) {
+                            var html = changeLink;
+                            if (a) {
+                                html += editLink;
+                            }
 
-        return html;
-    }
-}
-	            ],
+                            return html;
+                        }
+                    }
+                    </text>
+                }
+
+                else //Passover Package or Food Packages
+                {
+                 <text>
+                 { "mData": 0 },
+                 { "mData": 1 },
+                 { "mData": 2 },
+                 { "mData": 3 },
+                 { "mData": 4 },
+                 { "mData": 5, "mRender": function (a) { return '<a href="@Url.Action("Details", "Clients")/' + a + '">' + a + '</a>'; } },
+                 { "mData": 6 },
+                 { "mData": 7 },
+                  {
+                        "mData": 0,
+                        "bVisible": '@Model.CanBeEdited' == 'True',
+                        "mRender": function (a, b, c) {
+                            var html = changeLink;
+                            if (a) {
+                                html += editLink;
+                            }
+
+                            return html;
+                        }
+                    }
+                 </text>
+                }
+
+                ],
 	            "fnServerParams": function (aoData) {
-                             aoData.push({ name: "IE", value: Math.random() });
-                             aoData.push({ name: "AppBudgetServiceId", value: "@Model.AppBudgetServiceId" });
-                             aoData.push({ name: "AgencyId", value: "@Model.AgencyId" });
-                             aoData.push({ name: "@Html.FieldNameFor(f => f.Filter.ClientName)", value: $('#@Html.FieldIdFor(f => f.Filter.ClientName)').val() });
-                             aoData.push({ name: "@Html.FieldNameFor(f => f.Filter.ClientId)", value: $('#@Html.FieldIdFor(f => f.Filter.ClientId)').val() });
-                             aoData.push({ name: "@Html.FieldNameFor(f => f.Filter.ReportedOnly)", value: $('#@Html.FieldIdFor(f => f.Filter.ReportedOnly)').val() });
-                         },
+                        aoData.push({ name: "IE", value: Math.random() });
+                        aoData.push({ name: "AppBudgetServiceId", value: "@Model.AppBudgetServiceId" });
+                        aoData.push({ name: "AgencyId", value: "@Model.AgencyId" });
+                        aoData.push({ name: "@Html.FieldNameFor(f => f.Filter.ClientName)", value: $('#@Html.FieldIdFor(f => f.Filter.ClientName)').val() });
+                        aoData.push({ name: "@Html.FieldNameFor(f => f.Filter.ClientId)", value: $('#@Html.FieldIdFor(f => f.Filter.ClientId)').val() });
+                        aoData.push({ name: "@Html.FieldNameFor(f => f.Filter.ReportedOnly)", value: $('#@Html.FieldIdFor(f => f.Filter.ReportedOnly)').val() });
+                    },
 	            "fnRowCallback": function (nRow, aData, iDisplayIndex) {
 	                /* set tr id. assume the id is in the first column of data */
+                     @if (Model.ServiceName == "Passover Package" || Model.ServiceName == "Food Packages")
+                         {<text>
+	                $(nRow).attr("clientId", aData[5]);
+                      </text>   }
+                     else
+                      {<text>
 	                $(nRow).attr("clientId", aData[4]);
+                      </text>  }
 	                $(nRow).attr("id", aData[0]);
 	                $(nRow).attr("subReportId", '@Model.Id');
 
-                             return nRow;
-                         }
-                     });
+                         return nRow;
+                     }
+                });
 	        $('button.filter').click(function () {
 	            dataTable.fnDraw(false);
 
@@ -137,10 +176,10 @@
             }
 
             //LK
-            </script>
-            if (Model.ServiceName == "Funeral Expenses")
-                            { 
-        <script>
+        </script>
+        if (Model.ServiceName == "Funeral Expenses")
+        {
+            <script>
             $('table.grid button.edit').live('click', function() {
                                     tr = $(this).closest('tr');
                                     var oData = dataTable.fnGetData(tr[0]);
@@ -212,21 +251,94 @@
             });
 
             //});
-           </script> 
+            </script>
         }
+        else if (Model.ServiceName == "Passover Package" || Model.ServiceName == "Food Packages")
+        {
+            <script>
+              $('table.grid button.edit').live('click', function () {
+            tr = $(this).closest('tr');
+            var oData = dataTable.fnGetData(tr[0]);
 
+            tr.find('td:nth-child(8)').html('').append(
+                        $('<input type="text" name="UniqueCircumstances"/>').val(oData[7])
+            );
+            tr.find('td:nth-child(9)').html(updateLink + cancelLink);
+        });
+
+                $('table.grid button.cancel').live('click', function () {
+                    dataTable.fnDraw(false)
+                });
+
+                $('table.grid button.update').live('click', function () {
+                    var tr = $(this).closest('tr');
+                    var oData = $('table.grid').dataTable().fnGetData(tr.get(0));
+                    console.log("odata");
+                    console.log(oData);
+                    var d = {
+                        Id: oData[0],
+                        SubReportId: '@Model.Id',
+                        ClientId: oData[5],
+                        //Amount: tr.find('td:nth-child(7) input').val(),
+                        Remarks: tr.find('td:nth-child(8) input').val()
+                    };
+              $.ajax({
+                type: 'POST',
+                    url: '@Url.Action("SaveClientReport")',
+                    data: d,
+                    success: function (data) {
+                        showSuccess(data);
+                    },
+                    error: function () {
+                        alert('error');
+                    }
+                });
+
+
+            });
+            $('table.grid button.change').live('click', function () {
+                tr = $(this).closest('tr');
+                var d = {
+                    Id: tr.attr('id'),
+                    clientId: tr.attr('clientId'),
+                    subReportId: tr.attr('subReportId'),
+                    IE: Math.random(),
+                    data: []
+                };
+
+                $('table.grid tbody tr').find('input, button').attr('disabled', 'disabled');
+
+            var request = $.ajax({
+            url: '@Url.Action("Modify")',
+                    type: 'POST',
+                    dataType: "json",
+                    data: d
+                })
+                request.success(function (data, textStatus, jqXHR) {
+                    showSuccess(data);
+        });
+                request.done(function (msg) {
+
+                });
+                request.fail(function (jqXHR, textStatus) {
+                    showFail();
+                });
+            });
+
+            </script>
+        }
         else  //not Funeral Expenses
         {
-         <script>
+            <script>
               $('table.grid button.edit').live('click', function () {
-                    tr = $(this).closest('tr');
-                    var oData = dataTable.fnGetData(tr[0]);
+            tr = $(this).closest('tr');
+            var oData = dataTable.fnGetData(tr[0]);
 
-                    tr.find('td:nth-child(7)').html('').append(
+            tr.find('td:nth-child(7)').html('').append(
                         $('<input type="text" name="UniqueCircumstances"/>').val(oData[6])
-                    );
-                    tr.find('td:nth-child(8)').html(updateLink + cancelLink);
-                });
+            );
+            tr.find('td:nth-child(8)').html(updateLink + cancelLink);
+        });
 
                 $('table.grid button.cancel').live('click', function () {
                     dataTable.fnDraw(false)
@@ -245,22 +357,22 @@
                         Remarks: tr.find('td:nth-child(7) input').val()
                     };
               $.ajax({
-                    type: 'POST',
+                type: 'POST',
                     url: '@Url.Action("SaveClientReport")',
                     data: d,
                     success: function (data) {
-                            showSuccess(data);
-                        },
+                        showSuccess(data);
+                    },
                     error: function () {
-                            alert('error');
-                        }
-                    });
+                        alert('error');
+                    }
+                });
 
 
             });
             $('table.grid button.change').live('click', function () {
-                    tr = $(this).closest('tr');
-                    var d = {
+                tr = $(this).closest('tr');
+                var d = {
                     Id: tr.attr('id'),
                     clientId: tr.attr('clientId'),
                     subReportId: tr.attr('subReportId'),
@@ -270,15 +382,15 @@
 
                 $('table.grid tbody tr').find('input, button').attr('disabled', 'disabled');
 
-                var request = $.ajax({
-                url: '@Url.Action("Modify")',
+            var request = $.ajax({
+            url: '@Url.Action("Modify")',
                     type: 'POST',
                     dataType: "json",
                     data: d
                 })
                 request.success(function (data, textStatus, jqXHR) {
                     showSuccess(data);
-            });
+        });
                 request.done(function (msg) {
 
                 });
@@ -287,7 +399,7 @@
                 });
             });
 
-         </script>
+            </script>
 
         }
 
@@ -347,6 +459,12 @@
             <th>
                 Client Approval Status
             </th>
+            @if (Model.ServiceName == "Passover Package" || Model.ServiceName == "Food Packages")
+            {
+            <th>
+                Israel Id
+            </th>
+            }
             <th>
                 CC ID
             </th>
@@ -362,7 +480,7 @@
             }
             else
             {
-            <th class="edit" data-name="UniqueCircumstances" data-type="string">Unique Circumstances</th>
+                <th class="edit" data-name="UniqueCircumstances" data-type="string">Unique Circumstances</th>
             }
             @if (Model.CanBeEdited)
             {

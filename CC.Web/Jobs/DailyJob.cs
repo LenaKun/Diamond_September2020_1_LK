@@ -15,9 +15,9 @@ namespace CC.Web.Jobs
 		}
 		protected override void ExecuteInternal(IJobExecutionContext contex)
         {
-            CC.Data.Maintanance.NeedToApply();
-            CC.Data.Maintanance.NoContact();
-            CC.Data.Maintanance.RejectedClients();
+          //  CC.Data.Maintanance.NeedToApply();
+          //  CC.Data.Maintanance.NoContact();
+          //  CC.Data.Maintanance.RejectedClients();
         }
     }
 }

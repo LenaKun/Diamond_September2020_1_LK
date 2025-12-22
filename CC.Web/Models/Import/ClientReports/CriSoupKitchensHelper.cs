@@ -33,7 +33,8 @@ namespace CC.Web.Models.Import.ClientReports
 		}
 		protected override IQueryable<CriSoupKitchensPreview> PreviewQuery(Guid id, CC.Data.ccEntities _db)
 		{
-
+            _db.CommandTimeout = 3000;
+           
 			var objectSet = _db.CriBases.OfType<CriSoupKitchens>();
 			var Clients = this.GetClients(_db);
 			var SubReports = this.GetSubReports(_db);
@@ -93,7 +94,9 @@ namespace CC.Web.Models.Import.ClientReports
 										  DaysCount = hcg.Sum(f => SqlFunctions.DateDiff("DAY", f.StartDate, f.EndDate))
 									  }).FirstOrDefault()
 						  let daysCap = hcep.DaysCount < daysCount ? (hcep.DaysCount < 0 ? 0 : hcep.DaysCount) : (daysCount < 0 ? 0 : daysCount)
-						  select new CriSoupKitchensPreview
+                          let subreportservicetypeid = subReport.AppBudgetService.Service.TypeId
+
+                          select new CriSoupKitchensPreview
 						  {
 							  RowIndex = item.RowIndex,
 							  ClientId = item.ClientId,
@@ -103,7 +106,8 @@ namespace CC.Web.Models.Import.ClientReports
 								(
 
 								  ((item.Date == null) ? "Report Date is required. " : "") +
-								  ((item.Date < subReport.MainReport.Start || item.Date >= subReport.MainReport.End) ? "Invalid Date (report date is outside of the report period). " : "") +
+                                  ((client.ApprovalStatusId == 1024 && subreportservicetypeid != 8) ? "Approved, Homecare Only clients can only be reported for Homecare services." : "") +
+                                  ((item.Date < subReport.MainReport.Start || item.Date >= subReport.MainReport.End) ? "Invalid Date (report date is outside of the report period). " : "") +
 								  (client.JoinDate > subReport.MainReport.End ? "Client has joined after report end date. " : "") +
 								  (client.DeceasedDate == null && client.LeaveDate < subReport.MainReport.Start ? "Client has left before report start date. " : "") +
 								  (client.DeceasedDate != null && client.DeceasedDate < subReport.MainReport.Start ? "Client has DOD before report start date. " : "") +
@@ -111,8 +115,8 @@ namespace CC.Web.Models.Import.ClientReports
 								  (client.DeceasedDate == null && client.LeaveDate < item.Date ? "Client has left before report date. " : "") +
 								  (client.DeceasedDate != null && client.DeceasedDate < item.Date ? "Client has DOD before report date. " : "") +
 								  ((client == null) ? "Invalid ClientId. " : "") +
-								  ((totalReported > daysCap) ? 
-								  "CC ID " + SqlFunctions.StringConvert((decimal?)client.Id) + " has been reported for more meals than are allowed in this reporting period. Allowed meals – " + SqlFunctions.StringConvert((decimal?)daysCap) + ", Reported meals - " + SqlFunctions.StringConvert((decimal?)totalReported) + ". " 
+								  ((totalReported > daysCap + 1) ? 
+								  "CC ID " + SqlFunctions.StringConvert((decimal?)client.Id) + " has been reported for more meals than are allowed in this reporting period. Allowed meals – " + SqlFunctions.StringConvert((decimal?)daysCap) + ", Reported meals - " + SqlFunctions.StringConvert((decimal?)totalReported) + SqlFunctions.StringConvert((decimal?)hcep.DaysCount) + SqlFunctions.StringConvert((decimal?)daysCount) + SqlFunctions.StringConvert((decimal?)daysCap) + ". " 
 								  
 								  : ""
 								  ) +

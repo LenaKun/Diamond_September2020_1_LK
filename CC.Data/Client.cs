@@ -716,6 +716,210 @@ namespace CC.Data
             get;
             set;
         }
+    
+        public virtual bool NursingHome
+        {
+            get;
+            set;
+        }
+    
+        public virtual bool AssistedLiving
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<System.DateTime> NursingStartDate
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<System.DateTime> NursingEndDate
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<int> BMFViewOverride
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<int> KibbutzMoshav
+        {
+            get;
+            set;
+        }
+
+        public virtual bool BMFViewOverride_Client
+        {
+            get { return BMFViewOverride == 1; }
+            set { BMFViewOverride = value ? 1 : 0; }
+        }
+
+        public virtual bool KibbutzMoshav_Client
+        {
+            get { return KibbutzMoshav == 1; }
+            set { KibbutzMoshav = value ? 1 : 0; }
+        }
+        public virtual string AuthorizedContactName
+        {
+            get;
+            set;
+        }
+    
+        public virtual string AuthorizedContactRelation
+        {
+            get;
+            set;
+        }
+    
+        public virtual string AuthorizedContactEmail
+        {
+            get;
+            set;
+        }
+    
+        public virtual bool IsraelCaseManagement
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<int> GOIBenefitTypeId
+        {
+            get;
+            set;
+        }
+    
+        public virtual string EuropeanGovernmentCompensation
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<int> UnmetNeedsProgramTypeId
+        {
+            get { return _unmetNeedsProgramTypeId; }
+            set
+            {
+                try
+                {
+                    _settingFK = true;
+                    if (_unmetNeedsProgramTypeId != value)
+                    {
+                        if (UnmetNeedsProgramTypes != null && UnmetNeedsProgramTypes.Id != value)
+                        {
+                            UnmetNeedsProgramTypes = null;
+                        }
+                        _unmetNeedsProgramTypeId = value;
+                    }
+                }
+                finally
+                {
+                    _settingFK = false;
+                }
+            }
+        }
+        private Nullable<int> _unmetNeedsProgramTypeId;
+    
+        public virtual Nullable<System.DateTime> UnmetNeedsProgramDate
+        {
+            get;
+            set;
+        }
+    
+        public virtual string BearWitness
+        {
+            get;
+            set;
+        }
+    
+        public virtual string OtherEmail
+        {
+            get;
+            set;
+        }
+    
+        public virtual bool Legacy2
+        {
+            get;
+            set;
+        }
+    
+        public virtual bool Legacy3
+        {
+            get;
+            set;
+        }
+    
+        public virtual bool Legacy4
+        {
+            get;
+            set;
+        }
+    
+        public virtual bool Legacy5
+        {
+            get;
+            set;
+        }
+    
+        public virtual bool Legacy1
+        {
+            get;
+            set;
+        }
+    
+        public virtual string Email
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<System.DateTime> BNFApplicationSentDate
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<System.DateTime> BNFEligibleStartDate
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<System.DateTime> BNFEligibleEndDate
+        {
+            get;
+            set;
+        }
+    
+        public virtual bool BNFConfirmed
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<int> BNFEndDateReasonId
+        {
+            get;
+            set;
+        }
+    
+        public virtual string BNFPreferredSupermarket
+        {
+            get;
+            set;
+        }
+    
+        public virtual Nullable<System.DateTime> BNFPaymentConfirmed
+        {
+            get;
+            set;
+        }
 
         #endregion
 
@@ -1552,6 +1756,102 @@ namespace CC.Data
             }
         }
         private ICollection<CfsRow> _cfsRows;
+    
+        public virtual ICollection<AgencyContacts> AgencyContacts
+        {
+            get
+            {
+                if (_agencyContacts == null)
+                {
+                    var newCollection = new FixupCollection<AgencyContacts>();
+                    newCollection.CollectionChanged += FixupAgencyContacts;
+                    _agencyContacts = newCollection;
+                }
+                return _agencyContacts;
+            }
+            set
+            {
+                if (!ReferenceEquals(_agencyContacts, value))
+                {
+                    var previousValue = _agencyContacts as FixupCollection<AgencyContacts>;
+                    if (previousValue != null)
+                    {
+                        previousValue.CollectionChanged -= FixupAgencyContacts;
+                    }
+                    _agencyContacts = value;
+                    var newValue = value as FixupCollection<AgencyContacts>;
+                    if (newValue != null)
+                    {
+                        newValue.CollectionChanged += FixupAgencyContacts;
+                    }
+                }
+            }
+        }
+        private ICollection<AgencyContacts> _agencyContacts;
+    
+    	
+    	public virtual CompensationRights CompensationRights
+        {
+            get { return _compensationRights; }
+            set
+            {
+                if (!ReferenceEquals(_compensationRights, value))
+                {
+                    var previousValue = _compensationRights;
+                    _compensationRights = value;
+                    FixupCompensationRights(previousValue);
+                }
+            }
+        }
+        private CompensationRights _compensationRights;
+    
+        public virtual ICollection<GOIBenefitTypes> GOIBenefitTypes
+        {
+            get
+            {
+                if (_gOIBenefitTypes == null)
+                {
+                    var newCollection = new FixupCollection<GOIBenefitTypes>();
+                    newCollection.CollectionChanged += FixupGOIBenefitTypes;
+                    _gOIBenefitTypes = newCollection;
+                }
+                return _gOIBenefitTypes;
+            }
+            set
+            {
+                if (!ReferenceEquals(_gOIBenefitTypes, value))
+                {
+                    var previousValue = _gOIBenefitTypes as FixupCollection<GOIBenefitTypes>;
+                    if (previousValue != null)
+                    {
+                        previousValue.CollectionChanged -= FixupGOIBenefitTypes;
+                    }
+                    _gOIBenefitTypes = value;
+                    var newValue = value as FixupCollection<GOIBenefitTypes>;
+                    if (newValue != null)
+                    {
+                        newValue.CollectionChanged += FixupGOIBenefitTypes;
+                    }
+                }
+            }
+        }
+        private ICollection<GOIBenefitTypes> _gOIBenefitTypes;
+    
+    		
+    	public virtual UnmetNeedsProgramTypes UnmetNeedsProgramTypes
+        {
+            get { return _unmetNeedsProgramTypes; }
+            set
+            {
+                if (!ReferenceEquals(_unmetNeedsProgramTypes, value))
+                {
+                    var previousValue = _unmetNeedsProgramTypes;
+                    _unmetNeedsProgramTypes = value;
+                    FixupUnmetNeedsProgramTypes(previousValue);
+                }
+            }
+        }
+        private UnmetNeedsProgramTypes _unmetNeedsProgramTypes;
 
         #endregion
 
@@ -1880,6 +2180,43 @@ namespace CC.Data
             else if (!_settingFK)
             {
                 CareReceivedId = null;
+            }
+        }
+    
+        private void FixupCompensationRights(CompensationRights previousValue)
+        {
+            if (previousValue != null && ReferenceEquals(previousValue.Clients, this))
+            {
+                previousValue.Clients = null;
+            }
+    
+            if (CompensationRights != null)
+            {
+                CompensationRights.Clients = this;
+            }
+        }
+    
+        private void FixupUnmetNeedsProgramTypes(UnmetNeedsProgramTypes previousValue)
+        {
+            if (previousValue != null && previousValue.Clients.Contains(this))
+            {
+                previousValue.Clients.Remove(this);
+            }
+    
+            if (UnmetNeedsProgramTypes != null)
+            {
+                if (!UnmetNeedsProgramTypes.Clients.Contains(this))
+                {
+                    UnmetNeedsProgramTypes.Clients.Add(this);
+                }
+                if (UnmetNeedsProgramTypeId != UnmetNeedsProgramTypes.Id)
+                {
+                    UnmetNeedsProgramTypeId = UnmetNeedsProgramTypes.Id;
+                }
+            }
+            else if (!_settingFK)
+            {
+                UnmetNeedsProgramTypeId = null;
             }
         }
     
@@ -2296,6 +2633,53 @@ namespace CC.Data
                     if (ReferenceEquals(item.Client, this))
                     {
                         item.Client = null;
+                    }
+                }
+            }
+        }
+    
+        private void FixupAgencyContacts(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.NewItems != null)
+            {
+                foreach (AgencyContacts item in e.NewItems)
+                {
+                    item.Clients = this;
+                }
+            }
+    
+            if (e.OldItems != null)
+            {
+                foreach (AgencyContacts item in e.OldItems)
+                {
+                    if (ReferenceEquals(item.Clients, this))
+                    {
+                        item.Clients = null;
+                    }
+                }
+            }
+        }
+    
+        private void FixupGOIBenefitTypes(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.NewItems != null)
+            {
+                foreach (GOIBenefitTypes item in e.NewItems)
+                {
+                    if (!item.Clients1.Contains(this))
+                    {
+                        item.Clients1.Add(this);
+                    }
+                }
+            }
+    
+            if (e.OldItems != null)
+            {
+                foreach (GOIBenefitTypes item in e.OldItems)
+                {
+                    if (item.Clients1.Contains(this))
+                    {
+                        item.Clients1.Remove(this);
                     }
                 }
             }

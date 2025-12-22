@@ -1,53 +1,63 @@
 ﻿@model AgencyReportingHomecareModel
 @{
-	ViewBag.Title = "Over 105 Hours Homecare Report";
-	Layout = "~/Views/AgencyReporting/_Layout.cshtml";
+    ViewBag.Title = "Over 105 Hours Homecare Report";
+    Layout = "~/Views/AgencyReporting/_Layout.cshtml";
 }
 
 <h2>Over 105 Hours Homecare Report</h2>
 
 <fieldset>
-	<legend>Filter</legend>
-	<form action="@Url.Action("ExportHcClients")" method="get">
-		@if (!User.IsInRole("RegionReadOnly"))
-		{
-			<div class="editor-item">
-				@Html.LabelFor(model => model.SelectedRegionId)
-				@Html.EditorFor(model => model.SelectedRegionId)
-			</div>
-		}
-		<div class="editor-item">
-			@Html.LabelFor(model => model.SelectedAgencyGroupId)
-			@Html.EditorFor(model => model.SelectedAgencyGroupId)
-		</div>
-		<div class="editor-item">
-			@Html.LabelFor(model => model.SelectedYear)
-			@Html.EditorFor(model => model.SelectedYear)
-		</div>
-		<div class="editor-item">
-			<button type="button" class="filter">Go</button>
-			<button type="submit">Export</button>
-		</div>
-	</form>
-	<table id="agencyReportingTable">
-		<tbody>
-			<tr>
-				<td>
-					<h3>
-						Please select desired filter values and click the Go button
-					</h3>
-				</td>
-			</tr>
-		</tbody>
-	</table>
-	<script>
+    <legend>Filter</legend>
+    <form action="@Url.Action("ExportHcClients")" method="get">
+        @if (!User.IsInRole("RegionReadOnly"))
+        {
+            <div class="editor-item">
+                @Html.LabelFor(model => model.SelectedRegionId)
+                @Html.EditorFor(model => model.SelectedRegionId)
+            </div>
+        }
+        <div class="editor-item">
+            @Html.LabelFor(model => model.SelectedAgencyGroupId)
+            @Html.EditorFor(model => model.SelectedAgencyGroupId)
+        </div>
+       @* <div class="editor-item">
+            @Html.LabelFor(model => model.SelectedYear)
+            @Html.EditorFor(model => model.SelectedYear)
+        </div>*@
+        <div class="editor-item">
+            @Html.LabelFor(model => model.StartDate)
+            @Html.EditorFor(model => model.StartDate)
+        </div>
+        <div class="editor-item">
+            @Html.LabelFor(model => model.EndDate)
+            @Html.EditorFor(model => model.EndDate)
+        </div>
+        <div class="editor-item">
+            <button type="button" class="filter">Go</button>
+            <button type="submit">Export</button>
+        </div>
+    </form>
+    <table id="agencyReportingTable">
+        <tbody>
+            <tr>
+                <td>
+                    <h3>
+                        Please select desired filter values and click the Go button
+                    </h3>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <script>
 		$(function () {
 			function initDataTable() {
 				var getFitlerParams = function () {
 					var result = [];
 					result.push({ "name": "SelectedRegionId", "value": $("#@Html.FieldIdFor(model => model.SelectedRegionId)").val() });
 					result.push({ "name": "SelectedAgencyGroupId", "value": $("#@Html.FieldIdFor(model => model.SelectedAgencyGroupId)").val() });
-					result.push({ "name": "SelectedYear", "value": $("#@Html.FieldIdFor(model => model.SelectedYear)").val() });
+                    //result.push({ "name": "SelectedYear", "value": $("#@Html.FieldIdFor(model => model.SelectedYear)").val() });
+                    result.push({ "name": "StartDate", "value": $("#@Html.FieldIdFor(model => model.StartDate)").val() });
+			        result.push({ "name": "EndDate", "value": $("#@Html.FieldIdFor(model => model.EndDate)").val() });
 					return result;
 				};
 				var oTable = $('#agencyReportingTable').dataTable({
@@ -103,8 +113,8 @@
 				initDataTable();
 			})
 		});
-	</script>
-	<script>
+    </script>
+    <script>
 		$('#@Html.FieldIdFor(model => model.SelectedRegionId)').select2({
 			width: 300,
 			allowClear: true,
@@ -181,6 +191,6 @@
 			}
 
 		});
-	</script>
+    </script>
 
 </fieldset>

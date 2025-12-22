@@ -26,7 +26,8 @@ BEGIN
 		join clients on t1.clientid = clients.id
 		join subreports on t1.subreportid = subreports.id
 		join mainreports on subreports.mainreportid = mainreports.id
-		where t1.ImportId = @idLocal and dbo.fnRepDateValid(clients.leavedate, clients.deceaseddate, mainreports.[start], t1.remarks, iif(clients.AustrianEligible=1 or clients.RomanianEligible=1,1,0)) = 1
+		join appbudgetservices on subreports.appbudgetserviceid = appbudgetservices.id --Lena 04.2025
+		where t1.ImportId = @idLocal and dbo.fnRepDateValid(clients.leavedate, clients.deceaseddate, appbudgetservices.serviceid, mainreports.[start], t1.remarks, iif(clients.AustrianEligible=1 or clients.RomanianEligible=1,1,0)) = 1
 		
 	) as source
 				on target.SubReportId = source.SubReportId and target.ClientId = source.ClientId

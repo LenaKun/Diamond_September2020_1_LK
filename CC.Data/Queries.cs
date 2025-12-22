@@ -167,7 +167,8 @@ namespace CC.Data
 							{
 								hccId = ag.Key.hccid,
 								ClientId = ag.Key.ClientId,
-								ClientMasterId = ag.Key.ClientMasterId,
+								ClientMasterId = ag.Key.ClientMasterId
+                                
 							}
 						)
 					join dca in //gets client-hcweeklycaps for the duplicate client contribution
@@ -184,6 +185,7 @@ namespace CC.Data
 						) on new { ClientMasterId = cmr.ClientMasterId, HccId = cmr.hccId } equals new { ClientMasterId = dca.ClientMasterId, HccId = dca.hccId }
 					join hcc in HCWeeklyCaps on cmr.hccId equals hcc.Id
 					join c in Clients on cmr.ClientId equals c.Id
+                    
 					select new HCWeeklyCapValidationResult()
 					{
 						HCWeeklyCapId = cmr.hccId,
@@ -196,6 +198,7 @@ namespace CC.Data
 						CapPerPerson = hcc.CapPerPerson,
 						TotalAmount = dca.TotalAmount,
 						Cur = hcc.CurrencyId
+                        
 					};
 			}
 		}
@@ -212,7 +215,8 @@ namespace CC.Data
 			public string Cur { get; set; }
 			public int AgencyId { get; set; }
 			public string AgencyName { get; set; }
-		}
+            public string AppName { get; set; }
+        }
 		/// <summary>
 		/// homecare caps validation
 		/// intermediate query - joins clientreport with homecare caps
@@ -253,6 +257,7 @@ namespace CC.Data
 						Amount = cra.Quantity * (cr.Rate ?? 0),
 						cr = cr,
 						cra = cra
+                        
 					}
 				;
 			}
@@ -273,7 +278,8 @@ namespace CC.Data
 			public decimal Amount { get; set; }
 			public ClientReport cr { get; set; }
 			public ClientAmountReport cra { get; set; }
-		}
+           
+        }
 
 		#endregion
 

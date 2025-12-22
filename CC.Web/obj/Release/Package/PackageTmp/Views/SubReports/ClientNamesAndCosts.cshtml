@@ -342,23 +342,24 @@
 </table>
 <table class="grid">
 	<thead>
-		<tr>
-			<th>
-				Id
-			</th>
-             <th>
-				Client First Name
-			</th>
+        <tr>
             <th>
-				Client Last Name
-			</th>
-			<th>
-				Client Approval Status
-			</th>
-			<th>
-				CC ID
-			</th>
-			@if(Model.ServiceTypeId != (int)Service.ServiceTypes.MinorHomeModifications && Model.ServiceTypeId != (int)Service.ServiceTypes.MedicalProgram)
+                Id
+            </th>
+           
+                <th>
+                    Client First Name
+                </th>
+            <th>
+                Client Last Name
+            </th>
+            <th>
+                Client Approval Status
+            </th>
+            <th>
+                CC ID
+            </th>
+            @if (Model.ServiceTypeId != (int)Service.ServiceTypes.MinorHomeModifications && Model.ServiceTypeId != (int)Service.ServiceTypes.MedicalProgram)
 
             {
 
@@ -367,15 +368,15 @@
                 </th>
 
             }
-			<th class="edit" data-name="Amount" data-type="decimal">
-				Amount
-			</th>
+            <th class="edit" data-name="Amount" data-type="decimal">
+                Amount
+            </th>
             <th class="edit" data-name="Remarks" data-type="string">Unique Circumstances</th>
-			@if (Model.CanBeEdited)
-			{
-				<th></th>
-			}
-		</tr>
+            @if (Model.CanBeEdited)
+            {
+                <th></th>
+            }
+        </tr>
 	</thead>
 	<tbody>
 	</tbody>

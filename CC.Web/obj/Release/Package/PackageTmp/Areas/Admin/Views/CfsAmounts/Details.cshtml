@@ -41,11 +41,20 @@
                 @Html.DisplayFor(f => f.CurrencyId)
             </td>
         </tr>
-        <tr>
+        @*<tr>
             <th>Countries</th>
             <td>
                 @string.Join(", ", Model.Countries.Select(f => f.Name))
             </td>
+        </tr>*@
+       @*Ryan changes*@
+        <tr>
+            <th>Country</th>
+            <td><strong>@(ViewBag.CountryName as string)</strong></td>
+        </tr>
+        <tr>
+            <th>SER</th>
+            <td><strong>@(ViewBag.GroupName as string)</strong></td>
         </tr>
         <tr>
             <th>

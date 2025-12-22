@@ -122,10 +122,10 @@
 			return result;
 		};
 		var oTable = $('#agencyReportingTable').dataTable({
-			"bSort": false,
-			"sPaginationType": "two_button",
+			//"bSort": false,
+		//	"sPaginationType": "two_button",
 			"bServerSide": true,
-			"bInfo": false,
+		//	"bInfo": false,
 			"sAjaxSource": '@Url.Action("HomecareDetailsDataTable")',
 			"fnServerParams": function (aoData) {
 				var filter = getFitlerParams();
@@ -133,6 +133,18 @@
 					aoData.push(filter[i]);
 				}
 			},
+            "language": {
+                "info": "Showing page _PAGE_ of _PAGES_"
+			},
+           // "fnInfoCallback": function (oSettings, iStart, iEnd, iMax, iTotal, sPre) {
+
+                // this.recordCount = iTotal;
+                // return sPre;
+                //if (iEnd.value > iMax.value) { return "Showing" + iStart + " to " + iMax + " of " + iMax; }
+                //else {
+               // return "Showing " + iStart + " to " + iEnd + " of " + iTotal + " entries"; //+ " of " + iMax;
+                //}
+         //   },
 			"aoColumns": [
 				{ "mData": "AgencyId", "sTitle": "Org ID" },
 				{ "mData": "FundName", "sTitle": "Fund" },

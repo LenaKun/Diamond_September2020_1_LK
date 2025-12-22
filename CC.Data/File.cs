@@ -54,6 +54,12 @@ namespace CC.Data
             get;
             set;
         }
+    
+        public virtual bool IsHelpPage
+        {
+            get;
+            set;
+        }
 
         #endregion
 

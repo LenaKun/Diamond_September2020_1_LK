@@ -21,7 +21,11 @@ namespace CC.Web.Models
 		{
 			return c.ApprovalStatusId == (int)ApprovalStatusEnum.New || c.NationalIdTypeId != 1 || u.RoleId == (int)FixedRoles.Admin;
 		}
-        
+
+        public static bool IsBNFFunded(Client c, AgencyGroup a)
+        {
+			return a.BNFFunded; //c.ApprovalStatusId == (int)ApprovalStatusEnum.New || c.NationalIdTypeId != 1 || u.RoleId == (int)FixedRoles.Admin;
+        }
 
     }
 }

@@ -141,7 +141,8 @@ namespace CC.Web.Models
 					LastName = c.LastName,
 					StartDate = n.StartDate,
 					WeeklyHours = n.WeeklyHours,
-					RowErrors = new
+					UpdatedAt = DateTime.Today,
+            RowErrors = new
 					{
 						ClientNotFound = c.Id == null,
 						InvalidWeeklyHours = n.WeeklyHours < 0 || n.WeeklyHours>168,
@@ -160,6 +161,7 @@ namespace CC.Web.Models
 					LastName = item.LastName,
 					StartDate = item.StartDate,
 					WeeklyHours = item.WeeklyHours,
+					UpdatedAt = item.UpdatedAt,
 					RowErrors = new UnmetDataRow.Errors
 					{
 						ClientNotFound = item.RowErrors.ClientNotFound,
@@ -231,8 +233,9 @@ namespace CC.Web.Models
 			public string LastName { get; set; }
 
 			public DateTime? StartDate { get; set; }
+            public DateTime? UpdatedAt { get; set; }
 
-			public decimal WeeklyHours { get; set; }
+            public decimal WeeklyHours { get; set; }
 
 			public Errors RowErrors { get; set; }
 

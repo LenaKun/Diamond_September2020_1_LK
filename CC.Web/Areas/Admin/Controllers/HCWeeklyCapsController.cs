@@ -9,7 +9,7 @@ using System.Web.Mvc;
 
 namespace CC.Web.Areas.Admin.Controllers
 {
-	[CcAuthorize(CC.Data.FixedRoles.Admin)]
+	[CcAuthorize(CC.Data.FixedRoles.Admin, CC.Data.FixedRoles.SuperUser)]
 	public class HCWeeklyCapsController : AdminControllerBase
     {
 		private readonly log4net.ILog _log = log4net.LogManager.GetLogger(typeof(HCWeeklyCapsController));

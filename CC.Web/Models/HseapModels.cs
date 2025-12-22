@@ -23,7 +23,7 @@ namespace CC.Web.Models
 							 NationalId = er.Client.NationalId,
 							 Dob = er.Client.BirthDate,
 							 CatCode = er.EmergencyReportType.Name,
-							 PurposeOfGrant = er.Remarks,
+							 PurposeOfGrant = er.EmergencyReportPurposeOfGrant.Name, //er.Remarks,
 							 Amount = er.Amount,
 							 NaziPersecutionDetails = er.Client.NaziPersecutionDetails,
 							 TotalAmount = (er.Amount ?? 0) + er.Discretionary,

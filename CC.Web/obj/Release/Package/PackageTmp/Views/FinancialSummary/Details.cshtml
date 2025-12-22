@@ -10,22 +10,73 @@
     @if (ViewData.ModelState.IsValid)
     {
         <text>
-        <h3 id="error" class="error" hidden="hidden"></h3>
-        <table id="FinancialSummaryOverview"></table>
-        <script>
+            <h3 id="error" class="error" hidden="hidden"></h3>
+            <table id="FinancialSummaryOverview"></table>
+            <script>
+               
+
             $(function () {
                 var oTable = $('#FinancialSummaryOverview').dataTable({
+
+                    "bProcessing": true,
+                    "bFilter": false,
                     "bSort": false,
-                    "sPaginationType": "two_button",
+                    "bInfo": true,
+                    "bJQueryUI": true,
                 	"bServerSide": true,
-					"bInfo": false,
+                    "cache": false,
+                     "sPaginationType": "full_numbers",
                     "sAjaxSource": '@Url.Action(Model.ActionName + "Data")',
-					
+                   // "recordsFiltered": 100,
                     "fnServerParams": function (aoData) {
                         PushFinancialSummaryParameters(aoData);
                     },
                     "fnDrawCallback": function (oSettings) {
                     },
+                  //  "fnInfoCallback": function (oSettings, iStart, iEnd, iMax, iTotal, sPre) {
+                       // var info = oSettings.fnRecordsTotal();
+                       // var totalRecords = oSettings[0].fnRecordsTotal();
+                        //var info = this.oTable.page.info();
+                        //iTotal = iEnd + iStart;
+                    //    return "Showing " + iStart + " to " + iEnd + " filtered of " + iTotal;
+                       // iStart = iEnd;
+                       // iEnd = iStart;
+                       
+                       // alert(oSettings.fnRecordsTotal());
+                       // alert(oSettings.fnRecordsDisplay());
+                      //  alert(oSettings.fnDisplayEnd());
+                       // var oTable = $('#FinancialSummaryOverview').dataTable();
+                       // var table = new DataTable('#FinancialSummaryOverview');
+                     // return sPre;
+                       // var json = oSettings.ajax.json();
+                       // return (oSettings.sAjaxSource.iEnd);
+
+                        //table.search('London').draw();
+
+                       // console.log(JSON.stringify(table.page.info()));; //sPre;
+                        // Get the length
+                       // alert(oTable.fnGetData().length);
+                       //perPage = oSettings.recordsTotal;
+                       //totalRatio = iTotal / perPage;
+                       //intTotalRatio = parseInt(totalRatio, 10);
+                       // totalPages = totalRatio > intTotalRatio ? intTotalRatio + 1 : intTotalRatio;
+                       // currentRatio = iStart / perPage;
+                       // intCurrentRatio = parseInt(currentRatio, 10);
+                       // currentPage = currentRatio > intCurrentRatio ? intCurrentRatio + 1 : intCurrentRatio;
+                        //$(document).ready(function () {
+                        //    alert(sPre);
+                        //          });
+
+
+                        //return currentPage; //sPre;
+
+                        // this.recordCount = iTotal;
+                        //return oSettings.recordsTotal.iTotal; //iStart + ' to ' + iEnd;; //sPre;
+                        //if (iEnd.value > iMax.value) { return "Showing" + iStart + " to " + iMax + " of " + iMax; }
+                        //else {
+                        //    return "Showing " + iStart + " to " + iEnd + " of " + iMax;
+                        //}
+                  //  },
                     "aoColumns": [
                         { "mData": "FirstName", "sTitle": "FirstName" },
                         { "mData": "LastName", "sTitle": "LastName" },
@@ -49,27 +100,41 @@
                         { "mData": "FundName", "sTitle": "Fund" },
                         { "mData": "AppName", "sTitle": "#App" },
                         { "mData": "Quantity", "sTitle": "Quantity", "sClass":"dec", "mRender": function (a) { return renderDecimal(a); } },
-                        { "mData": "Amount", "sTitle": "Amount", "sClass":"dec", "mRender": function (a) { return renderDecimal(a); } },
+                        { "mData": "Amount", "sTitle": "Amount", "sClass": "dec", "mRender": function (a) { return renderDecimal(a); } },
+                        { "mData": "Total", "sTitle": "Total", "sClass": "dec", "mRender": function (a) { return renderDecimal(a); } },
                         { "mData": "IsEstimated", "sTitle" : "Estimated Amount?"},
                         { "mData": "AmountPerUnit", "sTitle": "AmountPerUnit", "sClass":"dec", "mRender": function (a) { return renderDecimal(a); } },
                         { "mData": null, "sTitle": "CUR", "mRender": function () { return '@Model.CurId'; } },
                         {
-                            "mData": "SubReportId",
+                                "mData": "SubReportId",
                             "bSortable": false,
 							"sTitle": "Report ID"
-                        
+
+
                         }
 
                     ]
+
                 });
+
             });
-        </script>
+                //var table = new DataTable('#FinancialSummaryOverview');
+                //var info = table.page.info();
+
+                //$('#FinancialSummaryOverview').html(
+                //    'Currently showing page ' + (info.page + 1) + ' of ' + info.pages + ' pages.'
+                //);
+            </script>
+            
+
         </text>
+
     }
     else
     {
         <text>
-        @Html.ValidationSummary()
+            @Html.ValidationSummary()
         </text>
     }
 </div>
+

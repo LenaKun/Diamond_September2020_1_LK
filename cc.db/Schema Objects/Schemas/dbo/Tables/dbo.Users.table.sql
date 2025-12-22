@@ -22,6 +22,7 @@
 	[AddToBcc] BIT NOT NULL DEFAULT (0), 
     [TemporaryPassword] BIT NOT NULL DEFAULT (0), 
     [Disabled] BIT NOT NULL DEFAULT (0), 
+    [AdminDisabledComment] NVARCHAR(256) NULL, 
     constraint CK_Users_Roleid check  
 		(
 		case when (roleid = 2 or roleid = 16384) and coalesce(agencygroupid, regionid) is not null then 1 else 0 end = 0 and

@@ -26,7 +26,7 @@ using CC.Web.Controllers;
 
 namespace CC.Web.Areas.Admin.Controllers
 {
-    [CcAuthorize(CC.Data.FixedRoles.Admin)]
+    [CcAuthorize(CC.Data.FixedRoles.Admin, CC.Data.FixedRoles.SuperUser) ]
 	public class ClientApprovalStatusController : AdminControllerBase
 	{
 		private static readonly log4net.ILog _log = log4net.LogManager.GetLogger(typeof(ClientApprovalStatusController));
@@ -397,7 +397,7 @@ namespace CC.Web.Areas.Admin.Controllers
 			}
 
 		}
-		[HttpPost]
+
 		public ActionResult Import(Guid id)
 		{
 			try
@@ -406,12 +406,17 @@ namespace CC.Web.Areas.Admin.Controllers
                 var IsraelCashSerNumber = System.Web.Configuration.WebConfigurationManager.AppSettings["IsraelCashSerNumber"].Parse<int>();
                 var cfsClients = clients.Where(c=>c.AgencyGroupId == IsraelCashSerNumber).ToList();
 				var context = System.Web.HttpContext.Current;
-                new Thread(delegate()
+
+               
+
+
+                    new Thread(delegate()
                 {
                     try
                     {
-                        var sendClients = clients.Where(c=>c.LeaveReasonId == null || c.LeaveReasonId != (int)LeaveReasonEnum.Deceased).ToList();
-						var approvalStatusSend = new List<ImportClientFundStatusProc_Result>();
+                        // var sendClients = clients.Where(c=>c.LeaveReasonId == null  ||c.LeaveReasonId != (int)LeaveReasonEnum.Deceased || c.DeceasedDate ==null).ToList();
+                        var sendClients = clients.Where(c =>  c.DeceasedDate == null).ToList();
+                        var approvalStatusSend = new List<ImportClientFundStatusProc_Result>();
 						var hcStatusSend = new List<ImportClientFundStatusProc_Result>();
 						foreach (var c in sendClients)
 						{
@@ -424,6 +429,8 @@ namespace CC.Web.Areas.Admin.Controllers
 							{
 								approvalStatusSend.Add(c);
 							}
+
+                           
 						}
 						
                         if (approvalStatusSend.Count > 0)
@@ -484,7 +491,8 @@ namespace CC.Web.Areas.Admin.Controllers
 					where h.UpdateDate <= t
 					join c in db.Clients on h.ReferenceId equals c.Id
                     //where c.LeaveReasonId == null || c.LeaveReasonId != (int)LeaveReasonEnum.Deceased
-                    where c.DeceasedDate != null //Deceased c.LeaveReasonId == null || c.LeaveReasonId != (int)LeaveReasonEnum.Deceased 
+                    // where c.DeceasedDate != null //Deceased c.LeaveReasonId == null || c.LeaveReasonId != (int)LeaveReasonEnum.Deceased 
+                    where c.DeceasedDate == null
                     select new
 					{
 						ClientId = c.Id,
@@ -544,7 +552,7 @@ namespace CC.Web.Areas.Admin.Controllers
 			var sb = new System.Text.StringBuilder();
             //sb.Append(@"<p>Dear Sir/ Madam,</p>
             sb.Append(@"
-<p>This email delivers official notice of Change of Status for ").Append(model.Clients.Count()).Append(@" of your agency's clients.  </p>
+<p>This email delivers official notice of Change for ").Append(model.Clients.Count()).Append(@" of your agency's clients.  </p>
 
 <p>See list below. </p>
 
@@ -557,7 +565,7 @@ namespace CC.Web.Areas.Admin.Controllers
             <th>Name</th>
             <th>Old JNV Approval Status</th>
             <th>New JNV Approval Status</th>
-            <th>Homecare Approval Status</th>
+            <th>Birth Country</th>
         </tr>
     </thead>");
 			foreach (var c in model.Clients)
@@ -568,22 +576,22 @@ namespace CC.Web.Areas.Admin.Controllers
                 <td>").Append(c.FirstName).Append(" ").Append(c.LastName).Append(@"</td>
                 <td>").Append(((CC.Data.ApprovalStatusEnum)c.OldApprovalStatusId).DisplayName()).Append(@"</td>
                 <td>").Append(((CC.Data.ApprovalStatusEnum)c.NewApprovalStatusId).DisplayName()).Append(@"</td>
-                <td>").Append(c.HcStatusName).Append(@"</td>
+                <td>").Append(c.BirthCountryName).Append(@"</td>
             </tr>
         </tbody>");
 			}
 			sb.Append(@"</table>
-<p>Effective January 1, 2018, Grantees can only serve new clients with Claims Conference grant funds after their confirmation as Jewish Nazi victims. The Claims Conference will no longer allow Grantees to serve clients while their compensation applications are pending. More information will follow in forthcoming Allocation Letters.</p>
+
 <h3>STATUSES REQUIRING AGENCY ACTION:</h3>
  <ul>
 <li>
-NeverAppliedToCc: Clients did not match to individual CC compensations and clients should submit an application.  Clients joining the program in 2018 cannot be served with CC funds unless Approved in Diamond. A leave date will populate if no action is taken.
+Need to Apply: Clients did not match to individual CC compensations and clients should submit an application.  Clients cannot be served with CC funds unless Approved in Diamond.
 </li>
 <li>
-Agency Action Needed: Clients are matched to rejected or incomplete claims and there is insufficient evidence to verify Jewish Nazi victim status. Clients should  contact Survivor Services. A leave date will populate if the claim is not reopened and clients cannot receive CC funded services. See Diamond Help Screen for more information.
+Agency Action Needed: Clients are matched to rejected or incomplete claims and there is insufficient evidence to verify Jewish Nazi victim status. Clients should  contact Survivor Services.
 </li>
 <li>
-Not Eligible: Clients are not eligible to receive CC funded services and must cease receiving them within 3 days of this notification for existing clients (prior to 2018).
+Not Eligible: Clients are not eligible to receive CC funded services and must cease receiving them within 3 days of this notification for existing clients.
 </li></ul><p>This is an automated message from Diamond, please do not reply to this email address.</p>");
 			return sb.ToString();
 		}
@@ -595,7 +603,8 @@ Not Eligible: Clients are not eligible to receive CC funded services and must ce
 			using (var db = new ccEntities())
 			{
 				var gpos = db.Users.Where(f => f.RoleId == (int)FixedRoles.GlobalOfficer || f.RoleId == (int)FixedRoles.GlobalReadOnly || f.RoleId == (int)FixedRoles.AuditorReadOnly);
-				var groups = from c in clients 
+				var groups = from c in clients
+                             
 							 group c by c.AgencyId into cg
 							 select cg;
 				var serUsers = (from s in db.AgencyGroups
@@ -801,7 +810,7 @@ Not Eligible: Clients are not eligible to receive CC funded services and must ce
 
 				}
 			}
-
+			
 			var sortCol = Request["mDataProp_" + jq.iSortCol_0.ToString()];
 			var sorted = filtered.OrderByField(sortCol, jq.sSortDir_0 == "asc");
 

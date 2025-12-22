@@ -94,3 +94,147 @@ D:\Current\Latest_Development\Diamond_Latest\Code\CC.Core\obj\Release\CC.Extensi
 D:\Current\Latest_Development\Diamond_Latest\Code\CC.Core\obj\Release\CC.Extensions.csproj.CopyComplete
 D:\Current\Latest_Development\Diamond_Latest\Code\CC.Core\obj\Release\CC.Extensions.dll
 D:\Current\Latest_Development\Diamond_Latest\Code\CC.Core\obj\Release\CC.Extensions.pdb
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\bin\Release\CC.Extensions.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\bin\Release\CC.Extensions.pdb
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\bin\Release\EPPlus.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\bin\Release\itextsharp.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\bin\Release\Microsoft.Web.Infrastructure.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\bin\Release\System.Web.Helpers.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\bin\Release\System.Web.Mvc.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\bin\Release\System.Web.Razor.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\bin\Release\System.Web.WebPages.Deployment.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\bin\Release\System.Web.WebPages.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\bin\Release\System.Web.WebPages.Razor.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\bin\Release\EPPlus.xml
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\bin\Release\itextsharp.xml
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\bin\Release\System.Web.Helpers.xml
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\bin\Release\System.Web.Mvc.xml
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\bin\Release\System.Web.Razor.xml
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\bin\Release\System.Web.WebPages.xml
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\bin\Release\System.Web.WebPages.Deployment.xml
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\bin\Release\System.Web.WebPages.Razor.xml
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\obj\Release\CC.Extensions.csproj.CoreCompileInputs.cache
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\obj\Release\CC.Extensions.csproj.CopyComplete
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\obj\Release\CC.Extensions.dll
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\obj\Release\CC.Extensions.pdb
+D:\Current\Latest_Development\Diamond_Latest_QA\Code\CC.Core\obj\Release\CC.Extensions.csprojAssemblyReference.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\bin\Release\CC.Extensions.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\bin\Release\CC.Extensions.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\bin\Release\EPPlus.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\bin\Release\itextsharp.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\bin\Release\Microsoft.Web.Infrastructure.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\bin\Release\System.Web.Helpers.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\bin\Release\System.Web.Mvc.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\bin\Release\System.Web.Razor.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\bin\Release\System.Web.WebPages.Deployment.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\bin\Release\System.Web.WebPages.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\bin\Release\System.Web.WebPages.Razor.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\bin\Release\EPPlus.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\bin\Release\itextsharp.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\bin\Release\System.Web.Helpers.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\bin\Release\System.Web.Mvc.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\bin\Release\System.Web.Razor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\bin\Release\System.Web.WebPages.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\bin\Release\System.Web.WebPages.Deployment.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\bin\Release\System.Web.WebPages.Razor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\obj\Release\CC.Extensions.csproj.AssemblyReference.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\obj\Release\CC.Extensions.csproj.CoreCompileInputs.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\obj\Release\CC.Extensions.csproj.CopyComplete
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\obj\Release\CC.Extensions.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\Code\CC.Core\obj\Release\CC.Extensions.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\bin\Release\CC.Extensions.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\bin\Release\CC.Extensions.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\bin\Release\EPPlus.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\bin\Release\itextsharp.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\bin\Release\Microsoft.Web.Infrastructure.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\bin\Release\System.Web.Helpers.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\bin\Release\System.Web.Mvc.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\bin\Release\System.Web.Razor.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\bin\Release\System.Web.WebPages.Deployment.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\bin\Release\System.Web.WebPages.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\bin\Release\System.Web.WebPages.Razor.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\bin\Release\EPPlus.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\bin\Release\itextsharp.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\bin\Release\System.Web.Helpers.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\bin\Release\System.Web.Mvc.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\bin\Release\System.Web.Razor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\bin\Release\System.Web.WebPages.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\bin\Release\System.Web.WebPages.Deployment.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\bin\Release\System.Web.WebPages.Razor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\obj\Release\CC.Extensions.csproj.AssemblyReference.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\obj\Release\CC.Extensions.csproj.CoreCompileInputs.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\obj\Release\CC.Extensions.csproj.CopyComplete
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\obj\Release\CC.Extensions.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\BackUp\2023\ForRelease 3.4\Code\CC.Core\obj\Release\CC.Extensions.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\bin\Release\CC.Extensions.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\bin\Release\CC.Extensions.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\bin\Release\EPPlus.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\bin\Release\itextsharp.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\bin\Release\Microsoft.Web.Infrastructure.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\bin\Release\System.Web.Helpers.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\bin\Release\System.Web.Mvc.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\bin\Release\System.Web.Razor.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\bin\Release\System.Web.WebPages.Deployment.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\bin\Release\System.Web.WebPages.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\bin\Release\System.Web.WebPages.Razor.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\bin\Release\EPPlus.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\bin\Release\itextsharp.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\bin\Release\System.Web.Helpers.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\bin\Release\System.Web.Mvc.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\bin\Release\System.Web.Razor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\bin\Release\System.Web.WebPages.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\bin\Release\System.Web.WebPages.Deployment.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\bin\Release\System.Web.WebPages.Razor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\obj\Release\CC.Extensions.csproj.AssemblyReference.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\obj\Release\CC.Extensions.csproj.CoreCompileInputs.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\obj\Release\CC.Extensions.csproj.CopyComplete
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\obj\Release\CC.Extensions.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Late_QA\ForRelease 3.4_LatestDev\Code\CC.Core\obj\Release\CC.Extensions.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\bin\Release\CC.Extensions.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\bin\Release\CC.Extensions.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\bin\Release\EPPlus.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\bin\Release\itextsharp.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\bin\Release\Microsoft.Web.Infrastructure.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\bin\Release\System.Web.Helpers.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\bin\Release\System.Web.Mvc.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\bin\Release\System.Web.Razor.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\bin\Release\System.Web.WebPages.Deployment.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\bin\Release\System.Web.WebPages.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\bin\Release\System.Web.WebPages.Razor.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\bin\Release\EPPlus.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\bin\Release\itextsharp.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\bin\Release\System.Web.Helpers.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\bin\Release\System.Web.Mvc.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\bin\Release\System.Web.Razor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\bin\Release\System.Web.WebPages.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\bin\Release\System.Web.WebPages.Deployment.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\bin\Release\System.Web.WebPages.Razor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\obj\Release\CC.Extensions.csproj.AssemblyReference.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\obj\Release\CC.Extensions.csproj.CoreCompileInputs.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\obj\Release\CC.Extensions.csproj.CopyComplete
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\obj\Release\CC.Extensions.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\Code - Copy\CC.Core\obj\Release\CC.Extensions.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\bin\Release\CC.Extensions.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\bin\Release\CC.Extensions.pdb
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\bin\Release\EPPlus.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\bin\Release\itextsharp.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\bin\Release\Microsoft.Web.Infrastructure.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\bin\Release\System.Web.Helpers.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\bin\Release\System.Web.Mvc.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\bin\Release\System.Web.Razor.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\bin\Release\System.Web.WebPages.Deployment.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\bin\Release\System.Web.WebPages.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\bin\Release\System.Web.WebPages.Razor.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\bin\Release\EPPlus.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\bin\Release\itextsharp.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\bin\Release\System.Web.Helpers.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\bin\Release\System.Web.Mvc.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\bin\Release\System.Web.Razor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\bin\Release\System.Web.WebPages.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\bin\Release\System.Web.WebPages.Deployment.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\bin\Release\System.Web.WebPages.Razor.xml
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\obj\Release\CC.Extensions.csproj.AssemblyReference.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\obj\Release\CC.Extensions.csproj.CoreCompileInputs.cache
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\obj\Release\CC.Extensions.csproj.CopyComplete
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\obj\Release\CC.Extensions.dll
+C:\Users\Lena Kunisky\3D Objects\T\Current\Late_Dev\DIA_Development_Current\2\Code - Copy\CC.Core\obj\Release\CC.Extensions.pdb

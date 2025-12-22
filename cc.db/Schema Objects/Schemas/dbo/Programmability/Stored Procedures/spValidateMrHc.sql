@@ -16,10 +16,21 @@ AS
 
 	declare @rt table(clientid int, reportdate date, q money, c money, co money);
 
+	--- new way
+	DECLARE @HcPlusResult TABLE (
+	clientid int,
+    ReportDate date, 
+    MrId int,
+    q decimal(38,6),
+    c decimal(38,6) ,
+    wc decimal(38,6))
+
+	INSERT INTO @HcPlusResult(clientid,ReportDate, MrId, q, c, wc)
+EXEC [dbo].[spHcPlus] @mainreportid
 
 	declare c cursor for
 		select mrid, clientid, reportdate, COALESCE(q, 0) AS Q, COALESCE(c, 0) AS C, COALESCE(WC, 0) AS WC
-		from viewHcPlus
+		 from @HcPlusResult--viewHcPlus
 		where mrid = @mainreportid
 		order by clientid, reportdate;
 	open c;

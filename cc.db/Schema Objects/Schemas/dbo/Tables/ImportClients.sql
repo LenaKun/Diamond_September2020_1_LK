@@ -90,8 +90,23 @@
     [MAFDate] DATETIME NULL, 
     [MAF105Date] DATETIME NULL, 
     [UnableToSign] BIT NULL, 
-    [HAS2Date] DATETIME NULL ,    --personalDetails
-
+    [HAS2Date] DATETIME NULL, 
+    [NursingHome] BIT NULL, 
+    [AssistedLiving] BIT NULL, 
+    [NursingStartDate] DATETIME NULL, 
+    [NursingEndDate] DATETIME NULL ,    --personalDetails
+	[BMFViewOverride] INT NULL default(0), 
+    [KibbutzMoshav] INT NULL DEFAULT (0), 
+    [AuthorizedContactName] [dbo].[mediumString] NULL, 
+    [AuthorizedContactRelation] [dbo].[mediumString] NULL, 
+    [AuthorizedContactEmail] [dbo].[mediumString] NULL ,
+	[Email] [dbo].[mediumString] NULL, 
+    [BNFApplicationSentDate] DATETIME NULL, 
+    [BNFEligibleStartDate] DATETIME NULL, 
+    [BNFEligibleEndDate] DATETIME NULL ,
+	[BNFEndDateReasonId] INT NULL,
+	[BNFConfirmed] BIT NULL,
+	
 )
 GO
 

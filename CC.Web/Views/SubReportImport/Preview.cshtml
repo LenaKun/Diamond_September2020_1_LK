@@ -31,15 +31,18 @@
 
 		$(document).ready(function(){
 			var model = JSON.parse('@Html.Raw(Json.Encode(Model))');
-			var showStatus = function(data){
+            var showStatus = function (data) {
+               
 				if(data.Finished)
 				{
 					$('div.processing').hide();
 					$('div.finished').show();
+                   
 					if(data.IsValid){
 						//show the preview button
 						$('div#import').show();
 						$('div.validation-summary-errors ul').html('');
+                        
 					}
 					else{
 						//show error message
@@ -78,11 +81,14 @@
 						showStatus(data);
 						if(!data.Finished)
 						{
-							var handle = setTimeout(statusUpdate, 3000);
+                            setTimeout(statusUpdate, 30000);
+                         //  
+						//	var handle = setTimeout(statusUpdate, 30000);
 						}
 					});
 				};
-				var handle = setTimeout(statusUpdate, 3000);
+				//var handle = setTimeout(statusUpdate, 30000);
+                setTimeout(statusUpdate, 30000);
 			}
 
 			showStatus(model);

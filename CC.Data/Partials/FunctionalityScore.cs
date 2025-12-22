@@ -16,6 +16,7 @@ namespace CC.Data
             StartDate = DateTime.Now;
         }
 
+       
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {			
             //1.4.2.7.1.6.3.	Validations- the application will not allow to enter any new records where the Functionality Level score start date is included in one or more reports that the client is included in.

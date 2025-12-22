@@ -10,7 +10,7 @@ using System.Web.Mvc;
 
 namespace CC.Web.Areas.Admin.Controllers
 {
-	[CcAuthorize(CC.Data.FixedRoles.Admin)]
+	[CcAuthorize(CC.Data.FixedRoles.Admin, CC.Data.FixedRoles.SuperUser)]
 	public class LandingPageSettingsController : AdminControllerBase
     {
         public ActionResult Index(string msg, string successMsg)

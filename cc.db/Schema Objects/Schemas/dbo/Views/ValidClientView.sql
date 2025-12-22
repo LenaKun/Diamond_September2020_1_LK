@@ -64,6 +64,9 @@
 	  ,[i].MAF105Date
 	  ,[i].HAS2Date
 	  ,[i].UnableToSign
+	  ,[i].NursingHome
+	  ,[i].AssistedLiving
+	  ,[i].KibbutzMoshav
   from ImportClients as i
 		join ApprovalStatuses as approvalStatus on i.ApprovalStatusId = approvalStatus.Id
 		join Agencies as agency on i.AgencyId = agency.Id
@@ -84,7 +87,7 @@ where
 			and nullif(LTRIM(RTRIM(i.lastname)),'') is not null
 			and i.AgencyId is not null
 			and nullif(LTRIM(RTRIM(i.city)),'') is not null
-			and nullif(LTRIM(RTRIM(i.[address])),'') is not null
+			--and nullif(LTRIM(RTRIM(i.[address])),'') is not null
 			and i.BirthDate is not null
 			and i.JoinDate is not null
 			and bc.Id is not null

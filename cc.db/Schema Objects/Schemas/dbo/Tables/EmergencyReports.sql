@@ -11,6 +11,7 @@
 	Remarks nvarchar(255),
 	[Total]  as  (Amount + Discretionary) persisted, 
     [UniqueCircumstances] NVARCHAR(MAX) NULL, 
+    [PurposeGrantId] int NULL references dbo.EmergencyReportPurposeOfGrant(Id), 
 )
 
 go

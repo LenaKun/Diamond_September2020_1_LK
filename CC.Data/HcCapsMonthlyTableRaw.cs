@@ -72,6 +72,18 @@ namespace CC.Data
             get;
             set;
         }
+    
+        public virtual int HcHours
+        {
+            get;
+            set;
+        }
+    
+        public virtual bool SubstractGovHours
+        {
+            get;
+            set;
+        }
 
         #endregion
 

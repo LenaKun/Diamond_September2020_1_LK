@@ -1,12 +1,13 @@
-﻿@{
-	Layout = "~/Views/Shared/_Layout.cshtml";
-	var s = new Dictionary<string, string>();
-	s.Add("Budgets List", Url.Action("Index", new { controller = "AppBudgets", area = string.Empty }));
-	s.Add("New Budget", Url.Action("Create", new { controller = "AppBudgets", area = string.Empty }));
-    
+﻿
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var s = new Dictionary<string, string>();
+    s.Add("Budgets List", Url.Action("Index", new { controller = "AppBudgets", area = string.Empty }));
+    s.Add("New Budget", Url.Action("Create", new { controller = "AppBudgets", area = string.Empty }));
+
 }
 @section Header{
-	@RenderSection("Header",false)
+    @RenderSection("Header", false)
 }
 @section SubMenu{
     @{
@@ -14,14 +15,55 @@
     }
 <ul id="subMenu" class="menu">
     <li>@Html.ActionLink("Clients List", "Index", "Clients")</li>
-    @if (roleId == FixedRoles.Admin || roleId == FixedRoles.AgencyUser || roleId == FixedRoles.AgencyUserAndReviewer || roleId == FixedRoles.AgencyOfficer || roleId == FixedRoles.Ser || roleId == FixedRoles.SerAndReviewer || roleId == FixedRoles.RegionAssistant)
+    @if (roleId == FixedRoles.Admin || roleId == FixedRoles.AgencyUser || roleId == FixedRoles.AgencyUserAndReviewer || roleId == FixedRoles.AgencyOfficer || roleId == FixedRoles.Ser || roleId == FixedRoles.SerAndReviewer || roleId == FixedRoles.RegionAssistant || roleId == FixedRoles.SuperUser)
     {
         <li><a href="@Url.Action("ImportHome", "Clients")">Import</a></li>
     }
+    @if (roleId != FixedRoles.BMF)
+    {
+        <li>@Html.ActionLink("Agency Portal", "AgencyPortal", "Clients")</li>
+    }
     @RenderSection("SubMenu", false)
-    <li><a href="https://grantreporting.claimscon.org/DiamondHelp/client-management/index.html" target="_blank">Help</a></li>
-    <!--<li><a href="https://grdev.claimscon.org/DiamondHelpDev/client-management/index.html" target="_blank">Help_Test</a></li>-->
+    @*@if (roleId == FixedRoles.Admin || roleId == FixedRoles.SuperUser)
+        {
+            <li><a href="https://grdev.claimscon.org/DiamondHelpDev/en/index.html?status=mod&content=client-management.html" target="_blank">New Help Version</a></li>
+        }
+        else
+        {
+            <li><a href="https://grdev.claimscon.org/DiamondHelpDev/en/index.html?status=normal&content=client-management.html" target="_blank">New Help Version</a></li>
+        }*@
+
+
+    @*@{
+        var username = this.Context.User.Identity.Name;
+    }
+    @if (roleId == FixedRoles.Admin || roleId == FixedRoles.SuperUser)
+    {
+        <li><a href="https://grdev.claimscon.org/DiamondHelpDev/en/index.html?status=mod&userid=@username&content=client-management.html" target="_blank">New Help Version</a></li>
+    }
+    else
+    {
+        <li><a href="https://grdev.claimscon.org/DiamondHelpDev/en/index.html?status=normal&userid=@username&content=client-management.html" target="_blank">New Help Version</a></li>
+    }*@
+
+    @*for production:*@
+               @if (roleId == FixedRoles.Admin || roleId == FixedRoles.SuperUser)
+               {
+                   var username = this.Context.User.Identity.Name;
+           <li><a href="https://grantreporting.claimscon.org/DiamondHelp/en/index.html?status=mod&userid=@username&content=client-management.html" target="_blank">Help</a></li>
+               }
+               else
+               {
+                   var username = this.Context.User.Identity.Name;
+        <li><a href="https://grantreporting.claimscon.org/DiamondHelp/en/index.html?status=normal&userid=@username&content=client-management.html" target="_blank">Help</a></li>
+               }
+
+    @*<li><a href="https://grdev.claimscon.org/DiamondHelpDev/client-management/index.html" target="_blank">Help_Test</a></li>*@
+
+    <li></li>
     <!--<li><a href="http://diamondhelp.claimscon.org.s10567.gridserver.com/" target="_blank">Help_Test</a></li>-->
 </ul>
-}
-@RenderBody()
+
+        }
+
+        @RenderBody()

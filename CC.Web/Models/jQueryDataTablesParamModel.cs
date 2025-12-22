@@ -129,7 +129,8 @@ namespace CC.Web.Models
 	{
 		public string sEcho { get; set; }
 		public int iTotalRecords { get; set; }
-		public int iTotalDisplayRecords { get; set; }
+        public int iTotalRecords1 { get; set; }
+        public int iTotalDisplayRecords { get; set; }
 		public object aaData { get; set; }
 	}
 	public class jQueryDataTableResult<T>

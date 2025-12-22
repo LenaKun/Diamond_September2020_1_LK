@@ -72,6 +72,70 @@ namespace CC.Data
             }
         }
         private ICollection<EmergencyReport> _emergencyReports;
+    
+        public virtual ICollection<EmergencyTypePurposeOfGrant> EmergencyTypePurposeOfGrant
+        {
+            get
+            {
+                if (_emergencyTypePurposeOfGrant == null)
+                {
+                    var newCollection = new FixupCollection<EmergencyTypePurposeOfGrant>();
+                    newCollection.CollectionChanged += FixupEmergencyTypePurposeOfGrant;
+                    _emergencyTypePurposeOfGrant = newCollection;
+                }
+                return _emergencyTypePurposeOfGrant;
+            }
+            set
+            {
+                if (!ReferenceEquals(_emergencyTypePurposeOfGrant, value))
+                {
+                    var previousValue = _emergencyTypePurposeOfGrant as FixupCollection<EmergencyTypePurposeOfGrant>;
+                    if (previousValue != null)
+                    {
+                        previousValue.CollectionChanged -= FixupEmergencyTypePurposeOfGrant;
+                    }
+                    _emergencyTypePurposeOfGrant = value;
+                    var newValue = value as FixupCollection<EmergencyTypePurposeOfGrant>;
+                    if (newValue != null)
+                    {
+                        newValue.CollectionChanged += FixupEmergencyTypePurposeOfGrant;
+                    }
+                }
+            }
+        }
+        private ICollection<EmergencyTypePurposeOfGrant> _emergencyTypePurposeOfGrant;
+    
+        public virtual ICollection<EmergencyReportPurposeOfGrant> EmergencyReportPurposeOfGrant
+        {
+            get
+            {
+                if (_emergencyReportPurposeOfGrant == null)
+                {
+                    var newCollection = new FixupCollection<EmergencyReportPurposeOfGrant>();
+                    newCollection.CollectionChanged += FixupEmergencyReportPurposeOfGrant;
+                    _emergencyReportPurposeOfGrant = newCollection;
+                }
+                return _emergencyReportPurposeOfGrant;
+            }
+            set
+            {
+                if (!ReferenceEquals(_emergencyReportPurposeOfGrant, value))
+                {
+                    var previousValue = _emergencyReportPurposeOfGrant as FixupCollection<EmergencyReportPurposeOfGrant>;
+                    if (previousValue != null)
+                    {
+                        previousValue.CollectionChanged -= FixupEmergencyReportPurposeOfGrant;
+                    }
+                    _emergencyReportPurposeOfGrant = value;
+                    var newValue = value as FixupCollection<EmergencyReportPurposeOfGrant>;
+                    if (newValue != null)
+                    {
+                        newValue.CollectionChanged += FixupEmergencyReportPurposeOfGrant;
+                    }
+                }
+            }
+        }
+        private ICollection<EmergencyReportPurposeOfGrant> _emergencyReportPurposeOfGrant;
 
         #endregion
 
@@ -94,6 +158,50 @@ namespace CC.Data
                     if (ReferenceEquals(item.EmergencyReportType, this))
                     {
                         item.EmergencyReportType = null;
+                    }
+                }
+            }
+        }
+    
+        private void FixupEmergencyTypePurposeOfGrant(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.NewItems != null)
+            {
+                foreach (EmergencyTypePurposeOfGrant item in e.NewItems)
+                {
+                    item.EmergencyReportTypes = this;
+                }
+            }
+    
+            if (e.OldItems != null)
+            {
+                foreach (EmergencyTypePurposeOfGrant item in e.OldItems)
+                {
+                    if (ReferenceEquals(item.EmergencyReportTypes, this))
+                    {
+                        item.EmergencyReportTypes = null;
+                    }
+                }
+            }
+        }
+    
+        private void FixupEmergencyReportPurposeOfGrant(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.NewItems != null)
+            {
+                foreach (EmergencyReportPurposeOfGrant item in e.NewItems)
+                {
+                    item.EmergencyReportTypes = this;
+                }
+            }
+    
+            if (e.OldItems != null)
+            {
+                foreach (EmergencyReportPurposeOfGrant item in e.OldItems)
+                {
+                    if (ReferenceEquals(item.EmergencyReportTypes, this))
+                    {
+                        item.EmergencyReportTypes = null;
                     }
                 }
             }

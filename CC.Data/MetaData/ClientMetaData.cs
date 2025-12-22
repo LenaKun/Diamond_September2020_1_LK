@@ -147,7 +147,12 @@ namespace CC.Data.MetaData
 		[RegularExpression(@"^[\u0020-\u003e\u0040-\u007F]+$$")]
 		public string CompensationProgramName { get; set; }
 
-		[UIHint("Gender")]
+        [DisplayName("Email")]
+        [MaxLength(50)]
+        
+        public string Email { get; set; }
+
+        [UIHint("Gender")]
         [Required]
 		public int? Gender { get; set; }
 		#region personal details
@@ -185,8 +190,22 @@ namespace CC.Data.MetaData
 		[RegularExpression(@"^[\u0020-\u003e\u0040-\u007F]+$$")]
 		public string OtherLastName { get; set; }
 
+        [DisplayName("Authorized Contact Name")]
+        [MaxLength(50)]
+        [RegularExpression(@"^[\u0020-\u003e\u0040-\u007F]+$$")]
+        public string AuthorizedContactName { get; set; }
 
-		[DisplayName("Other date of birth")]
+        [DisplayName("Authorized Contact Email")]
+        [MaxLength(50)]
+        //[RegularExpression(@"^[\u0020-\u003e\u0040-\u007F]+$$")]
+        public string AuthorizedContactEmail { get; set; }
+
+        [DisplayName("Authorized Contact Relation")]
+        [MaxLength(50)]
+        [RegularExpression(@"^[\u0020-\u003e\u0040-\u007F]+$$")]
+        public string AuthorizedContactRelation { get; set; }
+
+        [DisplayName("Other date of birth")]
 		[DateFormat()]
 		[DataType(DataType.Date)]
 		[UIHint("BirthDate")]
@@ -218,6 +237,17 @@ namespace CC.Data.MetaData
 
         [DisplayName("Unable To Sign")]
         public bool UnableToSign{ get; set; }
+
+        [DisplayName("Nursing Home/Old Age Home")]
+        public bool NursingHome { get; set; }
+
+        [DisplayName("Assisted Living")]
+        public bool AssistedLiving { get; set; }
+        [DisplayName("BMF View Override")]
+        public int? BMFViewOverride { get; set; }
+
+        [DisplayName("Kibbutz/Moshav")]
+        public int? KibbutzMoshav { get; set; }
 
         [DisplayName("Other Services Waitlist")]
 		public bool OtherServicesWaitlist { get; set; }
@@ -296,6 +326,39 @@ namespace CC.Data.MetaData
         [DataType(DataType.Date)]
         public DateTime? HAS2Date { get; set; }
 
+        [Display(Name = "Nursing Start Date")]
+        [DateFormat()]
+        [DataType(DataType.Date)]
+        public DateTime? NursingStartDate { get; set; }
+
+        [Display(Name = "Nursing End Date")]
+        [DateFormat()]
+        [DataType(DataType.Date)]
+        public DateTime? NursingEndDate { get; set; }
+
+        [Display(Name = "BNF Letter Sent Date")]
+        [DateFormat()]
+        [DataType(DataType.Date)]
+        public DateTime? BNFApplicationSentDate { get; set; }
+
+        [Display(Name = "BNF Eligible Start Date")]
+        [DateFormat()]
+        [DataType(DataType.Date)]
+        public DateTime? BNFEligibleStartDate { get; set; }
+
+        [Display(Name = "BNF Eligible End Date")]
+        [DateFormat()]
+        [DataType(DataType.Date)]
+        public DateTime? BNFEligibleEndDate { get; set; }
+
+        [DisplayName("BNF Confirmed")]
+        public bool BNFConfirmed { get; set; }
+
+        [DisplayName("BNF End Date Reason")]
+        public string BNFEndDateReasonId { get; set; }
+
+        // [DisplayName("BNF End Date Reason")]
+        //  public string BNFEndDateReasonId { get; set; }
         #endregion
     }
 

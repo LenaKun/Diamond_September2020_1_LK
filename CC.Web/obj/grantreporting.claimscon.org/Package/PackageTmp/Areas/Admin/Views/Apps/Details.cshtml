@@ -38,6 +38,12 @@
         @Html.DisplayFor(model => model.CcGrant)
     </div>
 
+    <div class="display-label">@Html.LabelFor(model => model.BNFGrant, "BNF Grant") </div>
+    <div class="display-field">
+        @Html.DisplayFor(model => model.BNFGrant)
+        
+    </div>
+
     <div class="display-label">@Html.LabelFor(model => model.RequiredMatch)</div>
     <div class="display-field">
         @Html.DisplayFor(model => model.RequiredMatch)
@@ -63,10 +69,19 @@
         @Html.DisplayFor(model => model.AdminMax)
     </div>
     <div>Admin% and Other % are only in effect if the total NONE homecare services amount allowed is zero/ empty.</div>
-    <div class="display-label">@Html.LabelFor(model => model.MaxHcCaseManagementPersonnel, "Cap for Homecare - Case Management Personnel")</div>
+    <div class="display-label">@Html.LabelFor(model => model.MaxHcCaseManagementPersonnel, "Cap for Homecare - Case Management Personnel")</div> @*Fluxx*@
     <div class="display-field">
         @Html.DisplayFor(model => model.MaxHcCaseManagementPersonnel)
     </div>
+    @if (@HttpContext.Current.User.IsInRole("admin") || @HttpContext.Current.User.IsInRole("GlobalOfficer") || @HttpContext.Current.User.IsInRole("SuperUser") || @HttpContext.Current.User.IsInRole("RegionalOfficer") || @HttpContext.Current.User.IsInRole("RegionalAssistant") || @HttpContext.Current.User.IsInRole("GlobalReadOnly"))
+    {
+        <div class="display-label">@Html.LabelFor(model => model.AllowableHcCapCaseManagementPersonnel, "Allowable Cap for Homecare – Case Management Personnel")</div> @*102%Fluxx + 102% new field*@
+        <div class="display-field">
+
+            @Html.DisplayFor(model => model.AllowableHcCapCaseManagementPersonnel)
+            @*@Html.DisplayFor(model => (model.MaxHcCaseManagementPersonnel/100) *2 + model.MaxHcCaseManagementPersonnel)*@
+        </div>
+    }
     <div class="display-label">@Html.LabelFor(model => model.MaxServicesPersonnelOther, "Cap for Other Services - Personnel - Other and Other Services - Personnel - Other with names")</div>
     <div class="display-field">
         @Html.DisplayFor(model => model.MaxServicesPersonnelOther)
@@ -87,8 +102,8 @@
     <div class="display-field"> @Html.DisplayFor(model => model.MaxAdminAmount) </div>
     <div class="display-label">@Html.LabelFor(model => model.MaxNonHcAmount)</div>
     <div class="display-field"> @Html.DisplayFor(model => model.MaxNonHcAmount) </div>
-    <div class="display-label">@Html.LabelFor(model => model.HistoricalExpenditureAmount)</div>
-    <div class="display-field"> @Html.DisplayFor(model => model.HistoricalExpenditureAmount) </div>
+    @*<div class="display-label">@Html.LabelFor(model => model.HistoricalExpenditureAmount)</div>*@
+    @*<div class="display-field"> @Html.DisplayFor(model => model.HistoricalExpenditureAmount) </div>*@
     <div class="display-label">@Html.LabelFor(model => model.AvgReimbursementCost)</div>
     <div class="display-field"> @Html.DisplayFor(model => model.AvgReimbursementCost) </div>
     <div class="display-label">Exchange Rates:</div>
@@ -120,7 +135,7 @@
     </div>
 </fieldset>
 <p>
-    @if (@HttpContext.Current.User.IsInRole("admin") || @HttpContext.Current.User.IsInRole("GlobalOfficer"))
+    @if (@HttpContext.Current.User.IsInRole("admin") || @HttpContext.Current.User.IsInRole("GlobalOfficer") || @HttpContext.Current.User.IsInRole("SuperUser"))
     { 
         @Html.ActionLink("Edit", "Edit", new { id=Model.Id })
     }

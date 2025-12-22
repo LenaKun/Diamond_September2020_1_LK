@@ -8,15 +8,39 @@
 	@{
 		var roleId = (CC.Data.FixedRoles)(((CC.Web.Security.CcPrincipal)HttpContext.Current.User).CcUser.RoleId);
 	}
-	<ul id="subMenu" class="menu">
-		<li>@Html.ActionLink("CFS List", "Default", "Cfs")</li>
-		@if (roleId == FixedRoles.Admin || roleId == FixedRoles.CfsAdmin)
-		{
-			<li><a href="@Url.Action("CfsWaitingApproval", "Cfs")">CFS Waiting Approval</a></li>
-			<li><a href="@Url.Action("Upload", "Cfs")">Import</a></li>
-			<li><a href="@Url.Action("Exports", "Cfs")">Exports</a></li>
-		}
-		@RenderSection("SubMenu", false)
-	</ul>
+<ul id="subMenu" class="menu">
+    <li>@Html.ActionLink("CFS List", "Default", "Cfs")</li>
+    @if (roleId == FixedRoles.Admin || roleId == FixedRoles.CfsAdmin || roleId == FixedRoles.RegionOfficer || roleId == FixedRoles.RegionAssistant || roleId == FixedRoles.GlobalOfficer || roleId == FixedRoles.BMF
+        || roleId == FixedRoles.GlobalReadOnly || roleId == FixedRoles.DafEvaluator || roleId == FixedRoles.DafReviewer || roleId == FixedRoles.AgencyUserAndReviewer || roleId == FixedRoles.SuperUser || roleId == FixedRoles.AuditorReadOnly)
+    {
+        if (roleId != FixedRoles.BMF)
+        {
+            @*<li><a href="@Url.Action("CfsWaitingApproval", "Cfs")">CFS Waiting Approval</a></li>*@
+
+            if (roleId == FixedRoles.Admin || roleId == FixedRoles.CfsAdmin || roleId == FixedRoles.SuperUser)
+            {
+                <li><a href="@Url.Action("Upload", "Cfs")">Import</a></li>
+
+            }
+
+            if (roleId == FixedRoles.Admin || roleId == FixedRoles.CfsAdmin)
+            {
+                <li>
+                    @Html.ActionLink("CFS Amounts", "Index", "CfsAmounts", new { area = "admin" }, null)
+                </li>
+            }
+        }
+        @*<li>
+            @Html.ActionLink("CFS Amounts", "Index", "CfsAmounts", new { area = "admin" }, null)
+        </li>*@
+    }
+    @if (roleId == FixedRoles.Admin || roleId == FixedRoles.CfsAdmin || roleId == FixedRoles.SuperUser)
+    {
+
+        <li><a href="@Url.Action("Exports", "Cfs")">Exports</a></li>
+    }
+
+    @RenderSection("SubMenu", false)
+</ul>
 }
 @RenderBody()
